@@ -542,6 +542,77 @@ export function createNanzhanCenterGlassTexture() {
       return tex;
     }
 
+export function createGlazedRoofTileTexture(baseHex = '#1d4ed8', ribHex = '#1e3a8a', highlightHex = 'rgba(255, 255, 255, 0.28)') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // 纵向筒瓦垄线 (Vertical Glazed Tile Ribs)
+      const cols = 16;
+      const cw = 256 / cols;
+      for (let c = 0; c < cols; c++) {
+        const x = c * cw;
+        ctx.fillStyle = ribHex;
+        ctx.fillRect(x, 0, cw * 0.25, 256);
+        ctx.fillStyle = highlightHex;
+        ctx.fillRect(x + cw * 0.35, 0, cw * 0.22, 256);
+      }
+
+      // 横向瓦当叠压阴影 (Horizontal Overlapping Tile Rows)
+      const rows = 12;
+      const rh = 256 / rows;
+      for (let r = 0; r < rows; r++) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+        ctx.fillRect(0, r * rh, 256, 2.5);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+      tex.anisotropy = 8;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+export function createStonePlazaTexture(baseHex = '#e2e8f0', jointHex = 'rgba(100, 116, 139, 0.28)') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      const step = 32;
+      for (let y = 0; y < 256; y += step) {
+        for (let x = 0; x < 256; x += step) {
+          const jitter = ((x * 7 + y * 13) % 10) - 5;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.06 + Math.abs(jitter) * 0.01})`;
+          ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
+        }
+      }
+
+      ctx.strokeStyle = jointHex;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i <= 256; i += step) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 6);
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
 export function createNanzhanGoldLouverTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512;

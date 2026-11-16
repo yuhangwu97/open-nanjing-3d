@@ -8,7 +8,9 @@ import {
   createNanzhanGoldLouverTexture,
   createNanzhanCenterGlassTexture,
   createKasayaCopperCanopyTexture,
-  createManiDomeDiamondTexture
+  createManiDomeDiamondTexture,
+  createGlazedRoofTileTexture,
+  createStonePlazaTexture
 } from './textures.js';
 
 export const wutongCrownMats = [
@@ -31,29 +33,38 @@ export const yangtzeShimmerTex = createShimmeringWaterTexture('#0369a1', '#0284c
     const ancientRedLatticeTex = createAncientLatticeWindowTexture('#991b1b', '#7f1d1d', '#fef08a');
     const jimingYellowLatticeTex = createAncientLatticeWindowTexture('#eab308', '#991b1b', '#fef9c3');
 
+    const blueTileTex = createGlazedRoofTileTexture('#1d4ed8', '#1e3a8a', 'rgba(191, 219, 254, 0.35)');
+    const greenTileTex = createGlazedRoofTileTexture('#047857', '#064e3b', 'rgba(167, 243, 208, 0.30)');
+    const yellowTileTex = createGlazedRoofTileTexture('#eab308', '#a16207', 'rgba(254, 249, 195, 0.42)');
+    const darkTileTex = createGlazedRoofTileTexture('#334155', '#1e293b', 'rgba(148, 163, 184, 0.24)');
+    const stonePlazaTex = createStonePlazaTexture('#e2e8f0', 'rgba(100, 116, 139, 0.26)');
+
     export const mats = {
       sandboxBase: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 }),
       sandboxRim: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6, metalness: 0.3 }),
       grassLand: new THREE.MeshStandardMaterial({ color: 0x2c472b, roughness: 0.92 }),
       islandGrass: new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.88 }),
-      whiteMarble: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.08 }),
-      platformInlay: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 }),
+      whiteMarble: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.08 }),
+      platformInlay: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, map: stonePlazaTex, roughness: 0.48 }),
       memorialGreyConcrete: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.78, metalness: 0.08 }),
       memorialDarkSlate: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.82, metalness: 0.12 }),
       pebbleGravel: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.95 }),
       stepRiser: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 }),
       stepTread: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 }),
       stepNosing: new THREE.MeshBasicMaterial({ color: 0xffffff }),
-      blueGlaze: new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.2, metalness: 0.28 }),
-      greenGlaze: new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.2, metalness: 0.28 }),
+      blueGlaze: new THREE.MeshStandardMaterial({ color: 0xffffff, map: blueTileTex, bumpMap: blueTileTex, bumpScale: 0.18, roughness: 0.2, metalness: 0.28 }),
+      greenGlaze: new THREE.MeshStandardMaterial({ color: 0xffffff, map: greenTileTex, bumpMap: greenTileTex, bumpScale: 0.18, roughness: 0.2, metalness: 0.28 }),
       imperialYellowGlaze: new THREE.MeshStandardMaterial({
-        color: 0xeab308,
+        color: 0xffffff,
+        map: yellowTileTex,
+        bumpMap: yellowTileTex,
+        bumpScale: 0.18,
         roughness: 0.24,
         metalness: 0.35,
         emissive: new THREE.Color(0xa16207),
         emissiveIntensity: 0.14
       }),
-      darkGreyTile: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.15 }),
+      darkGreyTile: new THREE.MeshStandardMaterial({ color: 0xffffff, map: darkTileTex, bumpMap: darkTileTex, bumpScale: 0.16, roughness: 0.42, metalness: 0.15 }),
       goldTrim: new THREE.MeshStandardMaterial({
         color: 0xfbbf24,
         roughness: 0.2,
@@ -164,8 +175,10 @@ export const yangtzeShimmerTex = createShimmeringWaterTexture('#0369a1', '#0284c
       yangtzeWater: new THREE.MeshStandardMaterial({
         color: 0x38bdf8,
         map: yangtzeShimmerTex,
-        roughness: 0.10,
-        metalness: 0.68,
+        bumpMap: yangtzeShimmerTex,
+        bumpScale: 0.25,
+        roughness: 0.09,
+        metalness: 0.72,
         side: THREE.DoubleSide,
         emissive: new THREE.Color(0x0284c7),
         emissiveMap: yangtzeShimmerTex,
@@ -174,8 +187,10 @@ export const yangtzeShimmerTex = createShimmeringWaterTexture('#0369a1', '#0284c
       lakeWater: new THREE.MeshStandardMaterial({
         color: 0x2dd4bf,
         map: lakeShimmerTex,
-        roughness: 0.10,
-        metalness: 0.62,
+        bumpMap: lakeShimmerTex,
+        bumpScale: 0.2,
+        roughness: 0.09,
+        metalness: 0.66,
         side: THREE.DoubleSide,
         emissive: new THREE.Color(0x0d9488),
         emissiveMap: lakeShimmerTex,
@@ -184,8 +199,10 @@ export const yangtzeShimmerTex = createShimmeringWaterTexture('#0369a1', '#0284c
       qinhuaiWater: new THREE.MeshStandardMaterial({
         color: 0x14b8a6,
         map: lakeShimmerTex,
-        roughness: 0.12,
-        metalness: 0.58,
+        bumpMap: lakeShimmerTex,
+        bumpScale: 0.18,
+        roughness: 0.11,
+        metalness: 0.62,
         side: THREE.DoubleSide,
         emissive: new THREE.Color(0x0f766e),
         emissiveIntensity: 0.32

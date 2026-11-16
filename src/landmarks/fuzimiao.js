@@ -61,9 +61,9 @@ export default {
       streamTube.position.y = 0.05;
       group.add(streamTube);
 
-      // 夫子庙泮池与核心河段加宽水面
+      // 夫子庙泮池与核心河段加宽水面（避免与 streamTube 发生 Z-fighting）
       const riverWater = new THREE.Mesh(new THREE.BoxGeometry(126, 0.5, 22), mats.qinhuaiWater);
-      riverWater.position.set(FX, -0.04, FZ + 6);
+      riverWater.position.set(FX, -0.02, FZ + 6);
       riverWater.receiveShadow = true;
       group.add(riverWater);
 

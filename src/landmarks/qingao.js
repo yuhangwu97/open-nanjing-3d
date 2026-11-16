@@ -258,6 +258,13 @@ export default {
       const eyeRedWalkway = new THREE.Mesh(new THREE.BoxGeometry(58, 0.15, 3.6), mats.aotiCrimsonArch);
       eyeRedWalkway.position.y = 9.28;
       nanjingEye.add(eyeDeck, eyeRedWalkway);
+      for (let lx = -24; lx <= 24; lx += 8) {
+        [-2.4, 2.4].forEach(lz => {
+          const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.1, 6), mats.magnoliaLamp);
+          bollard.position.set(lx, 9.75, lz);
+          nanjingEye.add(bollard);
+        });
+      }
 
       // 两座标志性向外倾斜的【巨型白色钢椭圆塔环】（分别位于 X = -12 与 X = +12）
       [-12, 12].forEach((rx, idx) => {
@@ -287,7 +294,7 @@ export default {
         eyeRing.castShadow = true;
         towerUnit.add(eyeRing);
 
-        // 椭圆环外侧发光霓虹灯带
+        // 椭圆环外侧发光霓虹灯带与双环内侧横向支撑肋
         const neonRing = new THREE.Mesh(
           new THREE.TorusGeometry(ringRadius + 0.2, 0.22, 8, 48),
           mats.qingaoGlassMat
@@ -295,7 +302,10 @@ export default {
         neonRing.rotation.y = Math.PI / 2;
         neonRing.scale.set(scaleZ, scaleY, 1.0);
         neonRing.position.y = 4.2;
-        towerUnit.add(neonRing);
+        const topBrace = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 12.5, 8), mats.zahaWhiteFacade);
+        topBrace.rotation.x = Math.PI / 2;
+        topBrace.position.y = 14.5;
+        towerUnit.add(neonRing, topBrace);
 
         nanjingEye.add(towerUnit);
 

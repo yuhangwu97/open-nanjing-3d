@@ -2,12 +2,58 @@ import * as THREE from 'three';
 import { mats, wutongCrownMats } from './materials.js';
 import { autumnGolds } from './constants.js';
 
-let currentScene, hemiLight, sunLight, cloudMatGlobal, leafMat;
+let currentScene, hemiLight, sunLight, cloudMatGlobal, leafMat, skyDomeMat, nightStarsMat;
 const nightPointLights = [];
 const summerGreens = [0x15803d, 0x16a34a, 0x166534, 0x14532d];
 
 export function setupLighting(scene) {
   currentScene = scene;
+
+  // 渐变天空穹顶（支持金秋/翠夏/金陵夜景平滑过渡）
+  skyDomeMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      topColor: { value: new THREE.Color(0x3b82f6) },
+      bottomColor: { value: new THREE.Color(0xfef3c7) }
+    },
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 topColor;
+      uniform vec3 bottomColor;
+      varying vec3 vWorldPos;
+      void main() {
+        float h = clamp(normalize(vWorldPos).y, 0.0, 1.0);
+        gl_FragColor = vec4(mix(bottomColor, topColor, pow(h, 0.55)), 1.0);
+      }
+    `
+  });
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2800, 24, 16), skyDomeMat);
+  scene.add(skyDome);
+
+  // 夜景星空粒子层
+  const starCount = 650;
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const theta = (i * 2.3999632) % (Math.PI * 2);
+    const phi = Math.acos(0.15 + ((i * 17) % 100) / 120);
+    const r = 2100;
+    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    starPos[i * 3 + 1] = r * Math.cos(phi);
+    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  nightStarsMat = new THREE.PointsMaterial({ color: 0xf8fafc, size: 4.5, transparent: true, opacity: 0.0, depthWrite: false });
+  scene.add(new THREE.Points(starGeo, nightStarsMat));
+
     hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x365314, 0.8);
     scene.add(hemiLight);
 
@@ -261,6 +307,8 @@ export function applyEnvironmentMode(mode, targetScene) {
 
       if (mode === 'autumn') {
         wutongCrownMats.forEach((m, i) => m.color.setHex(autumnGolds[i]));
+        if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x3b82f6); skyDomeMat.uniforms.bottomColor.value.setHex(0xfef3c7); }
+        if (nightStarsMat) nightStarsMat.opacity = 0.0;
         if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0xfffbeb); cloudMatGlobal.emissive.setHex(0xfef3c7); cloudMatGlobal.opacity = 0.86; }
         if (scene.background && scene.background.setHex) scene.background.setHex(0xfde68a);
         if (scene.fog && scene.fog.color) scene.fog.color.setHex(0xfef3c7);
@@ -284,6 +332,8 @@ export function applyEnvironmentMode(mode, targetScene) {
         nightPointLights.forEach(pl => (pl.intensity = 0));
       } else if (mode === 'summer') {
         wutongCrownMats.forEach((m, i) => m.color.setHex(summerGreens[i]));
+        if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x1d4ed8); skyDomeMat.uniforms.bottomColor.value.setHex(0xdbeafe); }
+        if (nightStarsMat) nightStarsMat.opacity = 0.0;
         if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0xffffff); cloudMatGlobal.emissive.setHex(0xe0f2fe); cloudMatGlobal.opacity = 0.90; }
         if (scene.background && scene.background.setHex) scene.background.setHex(0xdbeafe);
         if (scene.fog && scene.fog.color) scene.fog.color.setHex(0xdbeafe);
@@ -306,6 +356,8 @@ export function applyEnvironmentMode(mode, targetScene) {
         mats.jimingWallMat.emissiveIntensity = 0.18;
         nightPointLights.forEach(pl => (pl.intensity = 0));
       } else if (mode === 'night') {
+        if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x020617); skyDomeMat.uniforms.bottomColor.value.setHex(0x0f172a); }
+        if (nightStarsMat) nightStarsMat.opacity = 0.85;
         if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0x1e293b); cloudMatGlobal.emissive.setHex(0x0f172a); cloudMatGlobal.opacity = 0.45; }
         if (scene.background && scene.background.setHex) scene.background.setHex(0x060c18);
         if (scene.fog && scene.fog.color) scene.fog.color.setHex(0x060c18);

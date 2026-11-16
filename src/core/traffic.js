@@ -77,7 +77,6 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
         } else {
           const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.58, 3.0), bodyMat);
           chassis.position.y = 0.48;
-          chassis.castShadow = true;
           const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.48, 1.65), cabinGlassMat);
           cabin.position.set(0, 0.92, -0.15);
           veh.add(chassis, cabin);
@@ -142,7 +141,6 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
         const p = new THREE.Group();
         const torso = new THREE.Mesh(torsoGeo, clothMats[cIdx % clothMats.length]);
         torso.position.y = 0.55;
-        torso.castShadow = true;
         const head = new THREE.Mesh(headGeo, skinMat);
         head.position.y = 1.28;
         p.add(torso, head);

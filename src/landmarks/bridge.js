@@ -87,6 +87,11 @@ export default {
             diag.rotation.x = 0.72;
             group.add(diag);
           }
+          if (sideX < 0) {
+            const crossStrut = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.45, 0.45), mats.bridgeSteel);
+            crossStrut.position.set(bridgeCenterX, 22.8, z);
+            group.add(crossStrut);
+          }
         }
       });
 

@@ -144,14 +144,28 @@ export default {
       lanternCrown2.position.set(-1.8, 104.5, -1.6);
       group.add(lanternCrown1, lanternCrown2);
 
-      // 偏心矗立在西北最高筒顶端的纯白通信桅杆尖塔 (Iconic Off-Center Tall White Mast Antenna)
+      // 72层观光平台外围透明玻璃护栏环
+      const obsParapet = new THREE.Mesh(new THREE.CylinderGeometry(9.3, 9.3, 1.1, 24, 1, true), mats.qingaoGlassMat);
+      obsParapet.position.set(2.2, 67.3, 2.0);
+      group.add(obsParapet);
+
+      // 偏心矗立在西北最高筒顶端的纯白通信桅杆尖塔 + 航空警示呼吸信标
       const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.35, 8.5, 12), mats.whiteMarble);
       mastBase.position.set(-1.8, 111.2, -1.6);
+      const mastCollar = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.16, 6, 16), mats.zifengCrownGlow);
+      mastCollar.rotation.x = Math.PI / 2;
+      mastCollar.position.set(-1.8, 115.5, -1.6);
       const mastSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.52, 18.5, 10), mats.whiteMarble);
       mastSpire.position.set(-1.8, 124.5, -1.6);
-      const topBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 10), mats.zifengCrownGlow);
+      const topBeaconMat = mats.zifengCrownGlow.clone();
+      const topBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 10), topBeaconMat);
       topBeacon.position.set(-1.8, 134.0, -1.6);
-      group.add(mastBase, mastSpire, topBeacon);
+      group.add(mastBase, mastCollar, mastSpire, topBeacon);
+      if (ctx && ctx.addUpdater) {
+        ctx.addUpdater((_, elapsed) => {
+          topBeaconMat.emissiveIntensity = 0.7 + Math.sin(elapsed * 4.2) * 0.6;
+        });
+      }
 
       // 4. 西南侧明代【鼓楼红墙重檐歇山碑楼】（保持适当间距，构成经典“古今同框”）
       const gulou = new THREE.Group();

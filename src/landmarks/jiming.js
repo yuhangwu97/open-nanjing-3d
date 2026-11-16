@@ -165,9 +165,15 @@ export default {
         const balcony = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.14, r * 1.12, 0.42, 8), mats.vermilionRed);
         balcony.position.y = yBase + 0.2;
 
-        // 黛瓦八角翘角飞檐与金色角梁风铎
+        // 黛瓦八角翘角飞檐与八角鎏金风铎铃铛
         const pRoof = createChineseRoof(r * 2.55, r * 2.55, 1.35, mats.darkGreyTile, lv === 6);
         pRoof.position.y = yBase + h;
+        for (let b = 0; b < 8; b++) {
+          const bAng = (b / 8) * Math.PI * 2 + Math.PI / 8;
+          const bell = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 5), mats.goldTrim);
+          bell.position.set(Math.cos(bAng) * r * 1.45, yBase + h + 0.15, Math.sin(bAng) * r * 1.45);
+          yaoshiPagoda.add(bell);
+        }
 
         yaoshiPagoda.add(octYellow, octWindow, balcony, pRoof);
       }

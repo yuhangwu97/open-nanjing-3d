@@ -172,11 +172,22 @@ export default {
         });
       }
 
-      // 260米超长多股道高铁高架桥面板 + 东西两端 100% 严丝合缝合拢的接地斜坡引桥板！
+      // 260米超长多股道高铁高架桥面板 + 高铁接触网龙门架 + 东西两端 100% 严丝合缝合拢的接地斜坡引桥板！
       const hsrViaduct = new THREE.Mesh(new THREE.BoxGeometry(260, 1.3, 38), mats.memorialGreyConcrete);
       hsrViaduct.position.set(0, 7.1, 0);
       hsrViaduct.receiveShadow = true;
       group.add(hsrViaduct);
+
+      [-116, -92, -68, 68, 92, 116].forEach(gx => {
+        const gantryCross = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 36.5), mats.bridgeSteel);
+        gantryCross.position.set(gx, 13.6, 0);
+        [-18.0, 18.0].forEach(gz => {
+          const gantryPost = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 6.2, 6), mats.bridgeSteel);
+          gantryPost.position.set(gx, 10.6, gz);
+          group.add(gantryPost);
+        });
+        group.add(gantryCross);
+      });
 
       // 采用 createExactBridgeApproachRamp 四元数精确坡向对齐算法 + 端头盖梁过渡墩，彻底解决两端面板没合拢的问题！
       [-1, 1].forEach(dirX => {
@@ -367,12 +378,17 @@ export default {
       flatTopCap.castShadow = true;
       roofGroup.add(flatTopCap);
 
-      // 屋檐下方深古铜金格栅藻井横梁带
+      // 屋檐下方深古铜金格栅藻井横梁带与放射状屋檐桁架肋条
       [-26.5, 26.5].forEach(rz => {
         const soffitBeam = new THREE.Mesh(new THREE.BoxGeometry(102, 0.75, 3.2), bronzeSoffitMat);
         soffitBeam.position.set(0, 0.15, rz);
         roofGroup.add(soffitBeam);
       });
+      for (let tx = -54; tx <= 54; tx += 18) {
+        const trussRib = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, 72), bronzeSoffitMat);
+        trussRib.position.set(tx, 1.5, 0);
+        roofGroup.add(trussRib);
+      }
 
       group.add(roofGroup);
 

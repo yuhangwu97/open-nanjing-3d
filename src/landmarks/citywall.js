@@ -78,9 +78,14 @@ export default {
         gateWall.position.set(0, wallH / 2, gz);
         gateWall.castShadow = true;
         gateWall.receiveShadow = true;
-        const gateArch = new THREE.Mesh(new THREE.BoxGeometry(4.6, 6.2, thickness + 0.4), mats.darkDoor);
-        gateArch.position.set(0, 3.1, gz);
-        group.add(gateWall, gateArch);
+        const gateArch = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.4, thickness + 0.4), mats.darkDoor);
+        gateArch.position.set(0, 2.2, gz);
+        const gateVault = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, thickness + 0.42, 16), mats.darkDoor);
+        gateVault.rotation.x = Math.PI / 2;
+        gateVault.position.set(0, 4.4, gz);
+        const archTrim = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.28, 6, 18, Math.PI), mats.whiteMarble);
+        archTrim.position.set(0, 4.4, gz + (gIdx === 0 ? thickness * 0.5 + 0.08 : -thickness * 0.5 - 0.08));
+        group.add(gateWall, gateArch, gateVault, archTrim);
 
         // 瓮城内壁上下两层共 27 个【藏兵洞拱券门】（朝向北侧瓮城院落内部）
         [-11.5, -7.8, 7.8, 11.5].forEach(cx => {
@@ -131,16 +136,18 @@ export default {
       // 5. 南侧外立面主城台（Z = +14.5）之上的重檐歇山朱红【中华门敌楼 / 谯楼】（面向南侧外秦淮河与长干桥）
       const watchtower = new THREE.Group();
       watchtower.position.set(0, wallH, 14.5);
+      const wtPlinth = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.8, 9.2), mats.whiteMarble);
+      wtPlinth.position.y = 0.4;
       const wtBase = new THREE.Mesh(new THREE.BoxGeometry(18, 4.8, 8.2), mats.ancientLatticeMat);
-      wtBase.position.y = 2.4;
+      wtBase.position.y = 3.0;
       wtBase.castShadow = true;
       const wtWin = new THREE.Mesh(new THREE.BoxGeometry(14.5, 2.8, 8.5), mats.ancientLatticeMat);
-      wtWin.position.y = 2.6;
+      wtWin.position.y = 3.2;
       const wtRoof1 = createChineseRoof(21.5, 11.2, 2.2, mats.darkGreyTile, false);
-      wtRoof1.position.y = 4.8;
+      wtRoof1.position.y = 5.4;
       const wtRoof2 = createChineseRoof(17.5, 8.8, 2.8, mats.darkGreyTile, true);
-      wtRoof2.position.y = 6.8;
-      watchtower.add(wtBase, wtWin, wtRoof1, wtRoof2);
+      wtRoof2.position.y = 7.4;
+      watchtower.add(wtPlinth, wtBase, wtWin, wtRoof1, wtRoof2);
       group.add(watchtower);
 
       scene.add(group);

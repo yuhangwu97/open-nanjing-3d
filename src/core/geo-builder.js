@@ -217,7 +217,7 @@ export const sharedGeos = {
 
     export function createChineseRoof(width, depth, height, tileMat, withGoldRidge = true) {
       const group = new THREE.Group();
-      // 额枋斗拱铺作垫层 (Dougong Eave Bracket Frieze)
+      // 额枋斗拱铺作垫层与立体斗拱挑块 (Dougong Eave Bracket Frieze & Stepped Brackets)
       const dougongBelt = new THREE.Mesh(
         new THREE.BoxGeometry(width * 0.92, Math.max(0.22, height * 0.14), depth * 0.92),
         mats.vermilionRed
@@ -225,13 +225,26 @@ export const sharedGeos = {
       dougongBelt.position.y = height * 0.05;
       group.add(dougongBelt);
 
+      if (width >= 6.5) {
+        const bracketGeo = new THREE.BoxGeometry(Math.max(0.32, width * 0.045), Math.max(0.22, height * 0.14), Math.max(0.32, depth * 0.06));
+        const bCount = Math.min(7, Math.max(3, Math.floor(width / 3.5)));
+        for (let bi = 0; bi < bCount; bi++) {
+          const bx = -width * 0.36 + (bi / Math.max(1, bCount - 1)) * width * 0.72;
+          [-depth * 0.46, depth * 0.46].forEach(bz => {
+            const bracket = new THREE.Mesh(bracketGeo, mats.goldTrim);
+            bracket.position.set(bx, height * 0.07, bz);
+            group.add(bracket);
+          });
+        }
+      }
+
       // 飞檐裙边（四角带微微上翘反宇弧度）
       const skirtGeo = new THREE.BoxGeometry(width * 1.06, height * 0.16, depth * 1.06, 6, 1, 6);
       const sPos = skirtGeo.attributes.position;
       for (let i = 0; i < sPos.count; i++) {
         const vx = sPos.getX(i), vy = sPos.getY(i), vz = sPos.getZ(i);
         const edgeDist = Math.pow(vx / (width * 0.53), 2) * Math.pow(vz / (depth * 0.53), 2);
-        sPos.setY(i, vy + edgeDist * height * 0.42);
+        sPos.setY(i, vy + edgeDist * height * 0.45);
       }
       skirtGeo.computeVertexNormals();
       const skirt = new THREE.Mesh(skirtGeo, tileMat);
@@ -257,12 +270,23 @@ export const sharedGeos = {
       roof.castShadow = true;
       group.add(roof);
 
-      // 四条垂脊与翼角翘起仙人走兽 (Corner Ridges & Upturned Eave Tips)
+      // 四条立体斜垂脊 + 翼角翘起仙人走兽 (Diagonal Hip Ridges & Upturned Eave Tips)
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-        const horn = new THREE.Mesh(new THREE.ConeGeometry(Math.max(0.18, width * 0.022), height * 0.42, 4), withGoldRidge ? mats.goldTrim : tileMat);
-        horn.position.set(sx * width * 0.52, height * 0.34, sz * depth * 0.52);
-        horn.rotation.z = -sx * 0.55;
-        horn.rotation.x = sz * 0.55;
+        const hipStart = new THREE.Vector3(sx * width * 0.30, height * 0.94, 0);
+        const hipEnd = new THREE.Vector3(sx * width * 0.53, height * 0.24, sz * depth * 0.53);
+        const hipLen = hipStart.distanceTo(hipEnd);
+        const hipRidge = new THREE.Mesh(
+          new THREE.CylinderGeometry(Math.max(0.08, width * 0.012), Math.max(0.11, width * 0.015), hipLen, 5),
+          withGoldRidge ? mats.goldTrim : tileMat
+        );
+        hipRidge.position.copy(hipStart).lerp(hipEnd, 0.5);
+        hipRidge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hipEnd.clone().sub(hipStart).normalize());
+        group.add(hipRidge);
+
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(Math.max(0.18, width * 0.022), height * 0.44, 4), withGoldRidge ? mats.goldTrim : tileMat);
+        horn.position.set(sx * width * 0.53, height * 0.36, sz * depth * 0.53);
+        horn.rotation.z = -sx * 0.58;
+        horn.rotation.x = sz * 0.58;
         group.add(horn);
       });
 
