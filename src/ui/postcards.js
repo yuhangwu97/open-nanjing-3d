@@ -48,24 +48,7 @@ export function setupPostcards(ctx, flyTo, setImmersive, routes) {
   };
   document.getElementById('photo-prev').onclick = () => show(-1);
   document.getElementById('photo-next').onclick = () => show(1);
-  save.onclick = () => {
-    const { renderer, scene, camera } = ctx;
-    const name = views[index][0];
-    // Read in the same task as render. Keep preserveDrawingBuffer off during navigation.
-    renderer.render(scene, camera);
-    renderer.domElement.toBlob((blob) => {
-      if (!blob) {
-        save.textContent = '保存失败，重试';
-        return;
-      }
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = '金陵漫游-' + name + '.png';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-      save.textContent = '保存图片';
-    });
-  };
+  save.onclick = () => saveFrame(ctx, views[index][0], save);
   return () => {
     if (!previous) return;
     strip.classList.add('hidden');
@@ -74,4 +57,23 @@ export function setupPostcards(ctx, flyTo, setImmersive, routes) {
     previous = undefined;
     button.focus({ preventScroll: true });
   };
+}
+
+export function saveFrame(ctx, name, save) {
+  const { renderer, scene, camera } = ctx;
+  const label = save.textContent;
+  // Read in the same task as render. Keep preserveDrawingBuffer off during navigation.
+  renderer.render(scene, camera);
+  renderer.domElement.toBlob((blob) => {
+    if (!blob) {
+      save.textContent = '保存失败，重试';
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = '金陵漫游-' + name + '.png';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    save.textContent = label;
+  });
 }

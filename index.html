@@ -6,6 +6,7 @@
   <title>金陵漫游 · 南京 3D 城市地图</title>
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/transit.css">
 </head>
 <body>
   <main id="canvas-container" aria-label="南京三维地图"></main>
@@ -17,6 +18,9 @@
       <button id="btn-toggle-route-panel" aria-controls="route-panel">搜索地标 <span id="route-badge"></span></button>
     </div>
     <div class="paper modes">
+      <button id="btn-cruise" data-cruise>秦淮夜游</button>
+      <button id="btn-avenue">梧桐大道</button>
+      <button data-metro>地铁</button>
       <button id="btn-streets">主城路网</button>
       <button id="btn-walk">自由漫游</button>
     </div>
@@ -34,6 +38,11 @@
     </div>
     <input id="sun-time" type="range" aria-label="一天中的时间" min="0" max="1439" value="930">
     <div class="row hours"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="row street-presets" aria-label="街景时段">
+      <button data-preset="autumn">深秋</button>
+      <button data-preset="summer">盛夏</button>
+      <button data-preset="night">夜游</button>
+    </div>
     <div class="row sky">
       <button data-weather="clear" aria-pressed="true">晴天</button>
       <button data-weather="rain" aria-pressed="false">降雨</button>
@@ -54,10 +63,11 @@
   </div>
   <div class="paper street-foot">
     <span id="street-hint">点击地图落地 · 拖动旋转 · 右键平移</span>
-    <button id="street-reset">全览</button><button id="street-land">从中心漫游</button>
+    <button data-metro>地铁</button><button id="street-reset">全览</button><button id="street-land">从中心漫游</button>
   </div>
-  <div class="paper walk-head"><button id="walk-back">← 路网</button><strong id="here"></strong></div>
+  <div class="paper walk-head"><button id="walk-back">← 路网</button><strong id="here"></strong><button data-metro>地铁</button></div>
   <div class="radar"><canvas id="mini-map" width="176" height="176"></canvas><span id="mini-arrow">▲</span></div>
+  <button class="paper" id="station-trip" hidden></button>
   <button class="paper" id="walk-target" hidden title="转向地标"><span id="bearing">↑</span><span id="destination"></span><small id="distance"></small></button>
   <div class="pad" aria-label="移动方向">
     <button data-move="KeyW" aria-label="前进">↑</button>
@@ -101,6 +111,7 @@
       <button id="btn-close-guide" aria-label="关闭导览">×</button>
     </div>
     <div id="guide-actions">
+      <button id="guide-cruise" data-cruise hidden>乘画舫夜游</button>
       <button id="guide-street" hidden>主城定位</button>
       <button id="guide-walk" hidden>街面漫游</button>
     </div>
@@ -124,6 +135,39 @@
     </section>
     <div class="row pager"><button id="btn-prev-spot">← 上一站</button><button id="btn-next-spot">下一站 →</button></div>
   </aside>
+  <div id="cruise-hud" hidden>
+    <button class="paper" id="cruise-back">← 结束夜游</button>
+    <section class="paper" id="cruise-player" aria-label="画舫游览">
+      <div class="row"><strong>秦淮夜游</strong><span id="cruise-scene"></span><output id="cruise-time"></output></div>
+      <div class="row">
+        <button id="cruise-play">暂停</button>
+        <input id="cruise-progress" aria-label="游船进度" type="range" min="0" max="1000" value="0">
+        <select aria-label="游船速度" id="cruise-rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        <button id="cruise-save">拍照</button>
+      </div>
+    </section>
+  </div>
+  <dialog id="metro" aria-labelledby="metro-title">
+    <section class="transit-sidebar">
+      <div class="row"><h2 id="metro-title">南京地铁</h2><small>主城区段 · 模拟</small><button id="metro-close" aria-label="关闭地铁图">×</button></div>
+      <div class="station-pair">
+        <label>起点<select id="metro-from"></select></label>
+        <button id="metro-swap" aria-label="交换起终点">⇄</button>
+        <label>终点<select id="metro-to"></select></label>
+      </div>
+      <strong id="metro-summary" role="status"></strong>
+      <div id="metro-legs"></div>
+      <div class="row">
+        <button id="metro-play">模拟乘车</button>
+        <button id="metro-land">出站漫游</button>
+      </div>
+      <p>点站名选择终点，优先少换乘。站间连线与行车速度为示意，仅在收录区段内计算。</p>
+      <div id="metro-lines"></div>
+      <small><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a></small>
+    </section>
+    <div id="metro-chart"><svg id="metro-map" viewBox="0 0 1100 1100" aria-label="主城地铁线路示意图"></svg></div>
+    <div class="paper metro-zoom"><button aria-label="放大线路图" id="metro-plus">＋</button><button id="metro-fit">全图</button><button aria-label="缩小线路图" id="metro-minus">−</button></div>
+  </dialog>
   <div id="loading" role="status">正在绘制金陵地图…</div>
   <script type="module" src="/src/main.js"></script>
 </body>

@@ -1,3 +1,5 @@
+import { setupCruise } from './ui/cruise.js';
+import { setupMetro } from './ui/metro.js';
 import { setupFraming } from './ui/framing.js';
 import { setBaoenNight } from './landmarks/baoen.js';
 import { setupClimate } from './ui/climate.js';
@@ -68,6 +70,8 @@ let routesCtrl = null;
 let walkthroughCtrl = null;
 
 const ctx = {
+  night: 0,
+  cruise: null,
   scene,
   camera,
   renderer,
@@ -165,14 +169,17 @@ const env = setupEnvControls(ctx.applyEnvironmentMode, visible => pinsCtrl.setPi
 const exitPhoto = setupPostcards(ctx, flyToCamera, env.toggleImmersiveCleanMode, routesCtrl);
 document.addEventListener('exit-immersive', exitPhoto);
 
-const explore=setupExplore(ctx,sandbox,()=>{
-  const guideWasOpen = !document.getElementById('guide-drawer').classList.contains('panel-hidden-right');
+function stopMotion() {
   walkthroughCtrl.setPlaying(false);
   if (camTween) {
     camera.position.copy(camTween.endPos);
     controls.target.copy(camTween.endLook);
     ctx.stopTween();
   }
+}
+const explore=setupExplore(ctx,sandbox,()=>{
+  const guideWasOpen = !document.getElementById('guide-drawer').classList.contains('panel-hidden-right');
+  stopMotion();
   routesCtrl.setRoutePanelOpen(false);
   guideCtrl.setGuideDrawerOpen(false);
   pinsCtrl.setPinActive(null);
@@ -182,6 +189,8 @@ const explore=setupExplore(ctx,sandbox,()=>{
   };
 });
 
+const metro = setupMetro(explore);
+const cruise = setupCruise(ctx, climate, routesCtrl, explore, stopMotion);
 setupFraming(camera);
 const overviewBtn = document.getElementById('btn-sandbox-overview');
 if (overviewBtn) overviewBtn.addEventListener('click', goToFullSandboxOverview);
@@ -225,6 +234,11 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.1);
   const elapsed = clock.getElapsed();
 
+  if (metro.active) {
+    metro.update(dt);
+    return;
+  }
+  cruise.update(dt);
   // 执行所有注册的动态更新器
   for (let i = 0; i < updaters.length; i++) {
     updaters[i](dt, elapsed);
@@ -240,7 +254,7 @@ function animate() {
     if (t >= 1) camTween = null;
   }
 
-  if (!explore.walking) {
+  if (!explore.walking && ctx.cruise === null) {
     // Allow upward-looking close-ups while keeping the orbit above ground.
     const elevation = controls.target.y - (explore.active ? 0.05 : 0.5);
     const range = Math.max(camera.position.distanceTo(controls.target), 0.1);
@@ -248,9 +262,10 @@ function animate() {
     controls.update();
   }
   const night=climate.tick(dt,explore.active,explore.walking);
+  ctx.night = night;
   setBaoenNight(night);
   explore.update(dt,elapsed,night);
-  if (!explore.active) pinsCtrl.update3DMapPins();
+  if (!explore.active && ctx.cruise === null) pinsCtrl.update3DMapPins();
   renderer.render(scene, camera);
 }
 
@@ -266,6 +281,11 @@ routesCtrl.rebuild3DRouteSpline('all');
 const initialSpot = new URLSearchParams(location.search).get('spot');
 if (Object.hasOwn(SPOTS_DB, initialSpot)) selectSpotAndOpenGuide(initialSpot);
 else goToFullSandboxOverview();
+const mode = new URLSearchParams(location.search).get('mode');
+if (mode === 'cruise') cruise.start();
+if (mode === 'metro') metro.open();
+if (mode === 'avenue') explore.avenue();
+if (mode === 'walk') explore.enter(true);
 animate();
 document.getElementById('loading').remove();
 

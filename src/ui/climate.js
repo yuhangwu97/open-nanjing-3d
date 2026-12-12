@@ -106,6 +106,8 @@ export function setupClimate(ctx, setCityMode) {
   };
   let weatherTimer = 0;
   const auto = byId('auto-weather');
+  const shortcuts = panel.querySelectorAll('[data-preset]');
+  for (const b of shortcuts) b.onclick = () => preset(b.dataset.preset);
   const choices = panel.querySelectorAll('[data-weather]');
   function selectWeather(b) {
     sky = b.dataset.weather;
@@ -118,7 +120,7 @@ export function setupClimate(ctx, setCityMode) {
       selectWeather(b);
     };
   auto.onchange = () => (weatherTimer = 0);
-  let lastTime;
+  let lastTime, lastPreset;
   function tick(dt, streets, walking) {
     if (auto.checked && (weatherTimer += dt) >= 30) {
       weatherTimer = 0;
@@ -136,8 +138,15 @@ export function setupClimate(ctx, setCityMode) {
       byId('time-label').textContent = byId('time-readout').textContent = time;
       slider.setAttribute('aria-valuetext', time);
     }
-    for (const name of ['summer', 'autumn', 'night'])
-      byId('btn-env-' + name).classList.toggle('active', name === (night > 0.6 ? 'night' : season));
+    const active = night > 0.6 ? 'night' : season;
+    if (lastPreset !== active) {
+      lastPreset = active;
+      for (const b of shortcuts) {
+        const pressed = b.dataset.preset === active;
+        b.classList.toggle('active', pressed);
+        byId('btn-env-' + b.dataset.preset).classList.toggle('active', pressed);
+      }
+    }
     let cloud = 0,
       mist = 0;
     for (const name in amounts) {
@@ -155,10 +164,19 @@ export function setupClimate(ctx, setCityMode) {
       walking ? ctx.camera.position : ctx.controls.target,
       walking || ctx.camera.position.distanceTo(ctx.controls.target) < (streets ? 45 : 165),
     );
+    ctx.summer = season === 'summer';
     setCityMode(season, night);
     rain(ctx.camera, dt, amounts.rain, walking);
     snow(ctx.camera, dt, amounts.snow, walking);
     return night;
   }
-  return { tick, preset };
+  function nightTour() {
+    const previous = { minutes, running };
+    preset('night');
+    return () => {
+      minutes = previous.minutes;
+      setRunning(previous.running);
+    };
+  }
+  return { tick, preset, nightTour };
 }

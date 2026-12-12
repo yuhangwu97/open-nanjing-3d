@@ -1,3 +1,5 @@
+import { setMode } from './mode.js';
+import { stations, stationLabel } from '../data/metro.js';
 import { streetLabels } from './street-labels.js';
 import { places, bearing } from '../data/places.js';
 import * as THREE from 'three';
@@ -36,7 +38,25 @@ export function setupExplore(ctx, sandbox, prepare) {
   const hint = el('street-hint'),
     land = el('street-land');
   const defaultHint = '点击地图落地 · 拖动旋转 · 右键平移';
-  let selected;
+  let selected,
+    exitName,
+    streetMode = null;
+  const excursion = el('station-trip');
+  function pauseForCruise() {
+    if (!walking) return;
+    reset();
+    active = walking = false;
+    world.group.visible = false;
+    sandbox.visible = true;
+    document.body.classList.remove('streets', 'walking');
+    return () => {
+      active = walking = true;
+      world.group.visible = true;
+      sandbox.visible = false;
+      controls.enabled = false;
+      document.body.classList.add('streets', 'walking');
+    };
+  }
   function focus(place) {
     selected = place;
     target.hidden = !place?.walk;
@@ -85,6 +105,9 @@ export function setupExplore(ctx, sandbox, prepare) {
     camera.updateProjectionMatrix();
   }
   function aerial(x, z, altitude, place) {
+    if (streetMode) setMode(null);
+    streetMode = null;
+    world.station(null);
     focus(place);
     walking = false;
     keys.clear();
@@ -120,7 +143,7 @@ export function setupExplore(ctx, sandbox, prepare) {
       return;
     }
     status.hidden = true;
-    if (document.body.classList.contains('immersive-clean')) return;
+    if (document.body.matches('.immersive-clean,.cruising')) return;
     const restoreGuide = prepare();
     previous = {
       restoreGuide,
@@ -135,7 +158,12 @@ export function setupExplore(ctx, sandbox, prepare) {
     document.body.classList.add('streets');
     input.value = place?.name || '';
     if (startWalking && place?.walk) walkTo(place);
-    else if (startWalking) walk(-155, 193);
+    else if (startWalking) {
+      if (walk(-155, 193)) {
+        streetMode = 'walk';
+        setMode(streetMode);
+      }
+    }
     else aerial(place?.x ?? center.x, place?.z ?? center.z, place ? 100 : 500, place);
   }
   function back() {
@@ -161,17 +189,46 @@ export function setupExplore(ctx, sandbox, prepare) {
     const [dx, dz] = camera.aspect < 0.64 && place.portrait ? place.portrait : place.walk;
     walk(place.x + dx, place.z + dz, place);
   }
-  function walk(x, z, place) {
-    const point = place && world.free(x, z) ? { x, z } : world.landing(x, z);
+  async function exitStation(name) {
+    const p = stations[name];
+    if (!p || pending) return false;
+    if (!active) await enter(false);
+    if (!active) return false;
+    input.value = '';
+    return walk(p.x, p.z, null, name);
+  }
+  async function avenue() {
+    if (!active) await enter(false);
+    if (!active) return;
+    input.value = '陵园路';
+    // Start on the sidewalk and look north-east along the mapped road.
+    const pose = { x: 4767.44, z: -91.83, yaw: 0.75 };
+    if (walk(pose.x, pose.z, null, null, world.free(pose.x, pose.z) ? pose : null)) {
+      streetMode = 'avenue';
+      setMode(streetMode);
+    }
+  }
+  function walk(x, z, place, station, pose) {
+    const point = pose || (place && world.free(x, z) ? { x, z } : world.landing(x, z));
     if (!point) {
       hint.textContent = '附近无可用道路';
       return;
     }
+    reset();
+    streetMode = null;
+    exitName = station;
+    excursion.hidden = !['夫子庙', '苜蓿园', '下马坊'].includes(station);
+    if (!excursion.hidden) {
+      const river = station === '夫子庙';
+      excursion.textContent = river ? '乘画舫夜游 →' : '去梧桐大道 →';
+      excursion.onclick = river ? () => el('btn-cruise').click() : avenue;
+    }
+    const stationYaw = world.station(station, point, camera.aspect);
     walking = true;
     loc.x = point.x;
     loc.z = point.z;
-    yaw = point.yaw ?? 0;
-    pitch = 0.055;
+    yaw = stationYaw ?? point.yaw ?? 0;
+    pitch = pose ? 0.16 : 0.055;
     focus(place);
     faceTarget();
     step = 0;
@@ -180,12 +237,13 @@ export function setupExplore(ctx, sandbox, prepare) {
     controls.enabled = false;
     document.body.classList.add('walking');
     lens(76, 0.018);
+    return true;
   }
   function updateMap() {
     const { x, z } = loc;
     const street = closest(world.names, x, z);
     currentName = street && street.distance < 75 ? street.label : '主城漫游';
-    el('here').textContent = currentName;
+    el('here').textContent = exitName && step < 35 ? stationLabel(exitName) + '附近' : currentName;
     map.fillStyle = '#173736';
     map.fillRect(0, 0, 176, 176);
     map.lineCap = 'round';
@@ -258,6 +316,7 @@ export function setupExplore(ctx, sandbox, prepare) {
   }
   el('street-search').onsubmit = locate;
   el('btn-streets').onclick = () => enter(false);
+  el('btn-avenue').onclick = avenue;
   el('btn-walk').onclick = () => enter(true);
   el('street-back').onclick = back;
   el('walk-back').onclick = back;
@@ -274,7 +333,7 @@ export function setupExplore(ctx, sandbox, prepare) {
   };
   window.addEventListener('blur', reset);
   window.addEventListener('keydown', (e) => {
-    if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.getElementById('metro').open || !active || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') {
       back();
       return;
@@ -325,7 +384,14 @@ export function setupExplore(ctx, sandbox, prepare) {
   function update(dt, elapsed, night) {
     if (!active) return;
     world.walls.emissiveIntensity = 0.02 + night * 0.86;
-    world.detail(walking, loc.x, loc.z, night, el('btn-env-summer').classList.contains('active'));
+    world.detail(
+      walking || camera.position.y < 35,
+      walking ? loc.x : controls.target.x / SCALE,
+      walking ? loc.z : controls.target.z / SCALE,
+      night,
+      ctx.summer,
+      dt,
+    );
     if (!walking) {
       world.labels(camera);
       controls.target.x = THREE.MathUtils.clamp(controls.target.x, -900, 900);
@@ -366,6 +432,20 @@ export function setupExplore(ctx, sandbox, prepare) {
   }
   return {
     enter,
+    exitStation,
+    avenue,
+    reset,
+    pauseForCruise,
+    get streetMode() {
+      return streetMode;
+    },
+    get location() {
+      return walking
+        ? loc
+        : active
+          ? { x: controls.target.x / SCALE, z: controls.target.z / SCALE }
+          : center;
+    },
     get active() {
       return active;
     },

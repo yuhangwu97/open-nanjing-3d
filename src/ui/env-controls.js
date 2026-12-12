@@ -35,7 +35,7 @@ export function setupEnvControls(applyEnvMode, onTogglePins) {
   if (exitImmersiveBtn) exitImmersiveBtn.addEventListener('click', () => toggleImmersiveCleanMode(false));
 
   window.addEventListener('keydown', (e) => {
-    if (document.body.classList.contains('streets')) return;
+    if (document.body.matches('.streets, .cruising') || document.getElementById('metro').open) return;
     if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape' && document.body.classList.contains('immersive-clean')) toggleImmersiveCleanMode(false);
     if (e.key === 'h' || e.key === 'H') toggleImmersiveCleanMode();

@@ -1,51 +1,22 @@
-import { dragonWall } from './details.js';
+import { dragonWall, plaque } from './details.js';
+import { addRiverLife } from './qinhuai.js';
 import * as THREE from 'three';
-import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
-import {
-  sharedGeos,
-  createChineseRoof,
-  createBalustradeSegment,
-  createWutongTree,
-  createChinesePine,
-  createCeremonialCypress,
-  createWeepingWillow,
-  createCherryTree,
-  createRedMapleTree,
-  createLushGreenTree,
-  createNiushouLushTree,
-  createExactBridgeApproachRamp,
-  createCurvedTriangularPrism
-} from '../core/geo-builder.js';
-import {
-  ZX_OFFSET_X,
-  STAIR_START_Z,
-  STAIR_END_Z,
-  STAIR_START_Y,
-  STAIR_END_Y,
-  MEILING_CENTER_Z,
-  getAxisElevation,
-  getStairHalfWidth,
-  getPurpleMountainHeight
-} from '../core/constants.js';
-import {
-  createMingXiaolingPlaqueTexture,
-  createJimingPlaqueTexture
-} from '../core/textures.js';
+import { mats } from '../core/materials.js';
+import { createChineseRoof, createBalustradeSegment, createWutongTree } from '../core/geo-builder.js';
+import { createMingXiaolingPlaqueTexture } from '../core/textures.js';
 
 export default {
   id: 'fuzimiao',
   name: '夫子庙 · 十里秦淮 & 天下文枢',
   build(scene, ctx) {
-  const animatedQinhuaiBoats = [];
-
-    // buildConfuciusTempleQinhuai
       const group = new THREE.Group();
       const FX = 145, FZ = 195;
 
       // 10.1 蜿蜒流淌的【外秦淮河与十里内秦淮水系】（串联东侧夫子庙泮池与西侧中华门外秦淮护城河长干桥）
       const qinhuaiCurvePts = [
         new THREE.Vector3(265, 0.1, 228),
-        new THREE.Vector3(205, 0.1, 206),
+        new THREE.Vector3(223, 0.1, 203),
+        new THREE.Vector3(205, 0.1, 201),
         new THREE.Vector3(FX,  0.1, FZ + 6),
         new THREE.Vector3(82,  0.1, 212),
         new THREE.Vector3(32,  0.1, 232),
@@ -58,7 +29,7 @@ export default {
         new THREE.TubeGeometry(qinhuaiCurve, 96, 6.5, 8, false),
         mats.qinhuaiWater
       );
-      streamTube.scale.set(1, 0.05, 1);
+      streamTube.scale.set(1, 0.021, 1);
       streamTube.position.y = 0.05;
       group.add(streamTube);
 
@@ -74,7 +45,7 @@ export default {
         mats.whiteMarble
       );
       panchiArc.rotation.x = Math.PI / 2;
-      panchiArc.scale.set(1.3, 0.55, 1);
+      panchiArc.scale.set(1.3, 0.15, 0.48);
       panchiArc.position.set(FX, 1.2, FZ - 4.8);
       group.add(panchiArc);
 
@@ -88,7 +59,10 @@ export default {
 
       // 10.2 南岸标志性【110米夫子庙双龙戏珠大照壁】与西侧【乌衣巷】门坊
       const screenWall = new THREE.Group();
-      const wallBody = new THREE.Mesh(new THREE.BoxGeometry(48, 7.8, 1.6), mats.vermilionRed);
+      const vermilion = mats.vermilionRed.clone();
+      vermilion.emissive.setHex(0x851812);
+      ctx.addUpdater(() => { vermilion.emissiveIntensity = 0.04 + (ctx.night || 0) * 0.74; });
+      const wallBody = new THREE.Mesh(new THREE.BoxGeometry(48, 7.8, 1.6), vermilion);
       wallBody.position.y = 3.9;
       wallBody.castShadow = true;
       const wallRoof = createChineseRoof(51, 3.8, 1.9, mats.darkGreyTile, true);
@@ -116,49 +90,19 @@ export default {
       const kuiguang = new THREE.Group();
       for (let lv = 0; lv < 3; lv++) {
         const r = 4.2 - lv * 0.8;
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 3.2, 8), mats.vermilionRed);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 3.2, 8), vermilion);
         body.position.y = 1.6 + lv * 3.2;
         const roof = createChineseRoof(r * 2.5, r * 2.5, 1.5, mats.goldTrim, lv === 2);
         roof.position.y = 3.2 + lv * 3.2;
-        kuiguang.add(body, roof);
+        const gallery = new THREE.Mesh(
+          new THREE.CylinderGeometry(r+.04,r+.04,1.66,8),
+          mats.ancientLatticeMat
+        );
+        gallery.position.y=body.position.y+.08;
+        kuiguang.add(body, gallery, roof);
       }
       kuiguang.position.set(FX + 32, 0.8, FZ + 20);
       group.add(kuiguang);
-
-      // 10.4 【文德桥】与东侧【桃叶渡古桥】
-      [-22, 42].forEach((bridgeX, bIdx) => {
-        const qBridge = new THREE.Group();
-        const bWidth = bIdx === 0 ? 5.8 : 4.6;
-        const archDeck = new THREE.Mesh(
-          new THREE.CylinderGeometry(14.5, 13.6, bWidth, 28, 1, false, -Math.PI * 0.28, Math.PI * 0.56),
-          mats.whiteMarble
-        );
-        archDeck.rotation.z = Math.PI / 2;
-        archDeck.position.set(0, -9.2, 0);
-        qBridge.add(archDeck);
-
-        [-(bWidth * 0.46), (bWidth * 0.46)].forEach(bx => {
-          const archRail = new THREE.Mesh(
-            new THREE.CylinderGeometry(15.3, 14.5, 0.42, 28, 1, false, -Math.PI * 0.27, Math.PI * 0.54),
-            mats.goldTrim
-          );
-          archRail.rotation.z = Math.PI / 2;
-          archRail.position.set(bx, -9.2, 0);
-          qBridge.add(archRail);
-        });
-
-        [-11.2, 11.2].forEach(az => {
-          const abut = new THREE.Mesh(new THREE.BoxGeometry(bWidth + 1.2, 2.2, 4.2), mats.mingStoneBase);
-          abut.position.set(0, 0.9, az);
-          const stepRamp = new THREE.Mesh(new THREE.BoxGeometry(bWidth, 1.4, 3.8), mats.whiteMarble);
-          stepRamp.position.set(0, 1.4, az + (az > 0 ? 1.8 : -1.8));
-          stepRamp.rotation.x = az > 0 ? 0.32 : -0.32;
-          qBridge.add(abut, stepRamp);
-        });
-
-        qBridge.position.set(FX + bridgeX, 0, FZ + 6);
-        group.add(qBridge);
-      });
 
       // -------------------------------------------------------------------------
       // 10.5 新增恢弘的 66 米宽【夫子庙天下文枢礼仪大广场】（位于天下文枢牌坊 Z=FZ-6.5 与六柱棂星门 Z=FZ-28.5 之间）
@@ -281,7 +225,7 @@ export default {
       // 10.6 北岸中轴线：【天下文枢牌坊 (Z=FZ-6.5)】 → 【66米天下文枢大广场】 → 六柱三门石坊【棂星门 (Z=FZ-28.5)】 → 【大成殿 (Z=FZ-42)】
       const archPailou = new THREE.Group();
       [-5.8, -2.1, 2.1, 5.8].forEach(px => {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.78, 7.8, 0.78), mats.vermilionRed);
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.78, 7.8, 0.78), vermilion);
         p.position.set(px, 3.9, 0);
         archPailou.add(p);
       });
@@ -344,74 +288,8 @@ export default {
       mingyuan.position.set(FX + 42, 0, FZ - 22);
       group.add(mingyuan);
 
-      // 10.8 沿河两侧鳞次栉比的【粉墙黛瓦马头墙秦淮河房（得月台、秦淮人家）】
-      [-48, -38, 38, 50].forEach((dx, idx) => {
-        const house = new THREE.Group();
-        const hHeight = 5.2 + (idx % 2) * 1.4;
-        const hBody = new THREE.Mesh(new THREE.BoxGeometry(10.5, hHeight, 8.5), mats.whiteMarble);
-        hBody.position.y = hHeight / 2;
-        const hWin = new THREE.Mesh(new THREE.BoxGeometry(9.2, 2.5, 8.8), mats.ancientLatticeMat);
-        hWin.position.y = hHeight - 1.8;
-        const hRoof = createChineseRoof(12.2, 10.2, 2.2, mats.darkGreyTile, false);
-        hRoof.position.y = hHeight;
-        [-5.3, 5.3].forEach(gx => {
-          const gable = new THREE.Mesh(new THREE.BoxGeometry(0.45, hHeight + 2.2, 8.8), mats.whiteMarble);
-          gable.position.set(gx, (hHeight + 2.2) / 2, 0);
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.35, 9.2), mats.darkGreyTile);
-          cap.position.set(gx, hHeight + 2.3, 0);
-          house.add(gable, cap);
-        });
-        house.add(hBody, hWin, hRoof);
-        house.position.set(FX + dx, 0.8, FZ - 11.5);
-        group.add(house);
-      });
-
-      for (let lx = FX - 50; lx <= FX + 50; lx += 5.0) {
-        const lantern1 = new THREE.Mesh(sharedGeos.lanternSphere, mats.redLantern);
-        lantern1.position.set(lx, 3.6, FZ - 5.2);
-        const lantern2 = new THREE.Mesh(sharedGeos.lanternSphere, mats.redLantern);
-        lantern2.position.set(lx, 3.6, FZ + 17.2);
-        group.add(lantern1, lantern2);
-      }
-
-      // 动态巡游的发光【秦淮画舫】
-      [-32, 0, 32].forEach((startX, idx) => {
-        const boat = new THREE.Group();
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.8, 3.0), mats.vermilionRed);
-        hull.position.y = 0.4;
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.8, 2.4), mats.warmWindowGlow);
-        cabin.position.y = 1.5;
-        const roof = createChineseRoof(7.2, 3.4, 1.2, mats.goldTrim, true);
-        roof.rotation.y = Math.PI / 2;
-        roof.position.y = 2.4;
-        [-3.8, 3.8].forEach(bx => {
-          const l = new THREE.Mesh(sharedGeos.lanternSphere, mats.redLantern);
-          l.position.set(bx, 1.8, 0);
-          boat.add(l);
-        });
-        boat.add(hull, cabin, roof);
-        boat.position.set(FX + startX, 0.2, FZ + 6 + (idx % 2 === 0 ? -3.2 : 3.2));
-        group.add(boat);
-        animatedQinhuaiBoats.push({
-          mesh: boat,
-          baseX: FX,
-          offsetX: startX,
-          dir: idx % 2 === 0 ? 1 : -1,
-          speed: 4.8 + idx * 0.8
-        });
-      });
-
+      addRiverLife(group,ctx,plaque);
       scene.add(group);
-    if (ctx && ctx.addUpdater) {
-      ctx.addUpdater((dt, elapsed) => {
-      animatedQinhuaiBoats.forEach(qb => {
-        qb.offsetX += qb.dir * qb.speed * dt;
-        if (qb.dir > 0 && qb.offsetX > 48) qb.offsetX = -48;
-        if (qb.dir < 0 && qb.offsetX < -48) qb.offsetX = 48;
-        qb.mesh.position.x = qb.baseX + qb.offsetX;
-      });
-      });
-    }
-    return group;
+      return group;
   }
 };

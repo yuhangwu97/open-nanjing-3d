@@ -12,13 +12,15 @@ export function avenues(group, segments, clear) {
   const laneMat = new THREE.MeshBasicMaterial({ color: 0xeee8d5 });
   const crown = new THREE.IcosahedronGeometry(1, 1);
   let lastX = Infinity,
-    lastZ = Infinity;
-  return (walking, x, z, night, summer) => {
+    lastZ = Infinity,
+    lastEntrance;
+  return (walking, x, z, night, summer, entrance) => {
     objects.visible = walking;
     if (!walking) return;
     lightMat.emissiveIntensity = night * 3;
     treeMat.color.setHex(summer ? 0x69ab5b : 0xeab458);
-    if (Math.hypot(lastX - x, lastZ - z) < 80) return;
+    if (entrance === lastEntrance && Math.hypot(lastX - x, lastZ - z) < 80) return;
+    lastEntrance = entrance;
     lastX = x;
     lastZ = z;
     for (const obj of objects.children) obj.dispose();
@@ -27,8 +29,8 @@ export function avenues(group, segments, clear) {
       posts = [],
       lamps = [],
       markings = [];
-    for (const { x: cx, z: cz, angle, w, d } of segments) {
-      if (w < 8 || Math.hypot(cx - x, cz - z) > 380 + d / 2) continue;
+    for (const { x: cx, z: cz, angle, w, d, avenue } of segments) {
+      if (avenue || w < 8 || Math.hypot(cx - x, cz - z) > 380 + d / 2) continue;
       const sx = Math.sin(angle),
         sz = Math.cos(angle);
       const count = Math.max(1, Math.floor(d / 14));
@@ -50,6 +52,7 @@ export function avenues(group, segments, clear) {
               h: 0.02,
               d: Math.min(5, d * 0.75),
             });
+          if (entrance && Math.hypot(a - entrance.x, b - entrance.z) < 7) continue;
           if (d < 8 || !clear(a, b)) continue;
           if (i % 3 === 1) {
             posts.push({ x: a, z: b, y: 3.5, w: 0.19, h: 7, d: 0.19 });

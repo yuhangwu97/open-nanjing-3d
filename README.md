@@ -24,6 +24,18 @@
 
 ![金陵漫游全景](docs/atlas.jpg)
 
+### 坐地铁去逛南京
+
+| [秦淮夜游](https://yuhangwu97.github.io/open-nanjing-3d/?mode=cruise) | [陵园路梧桐大道](https://yuhangwu97.github.io/open-nanjing-3d/?mode=avenue) | [南京地铁](https://yuhangwu97.github.io/open-nanjing-3d/?mode=metro) |
+| --- | --- | --- |
+| ![从画舫看文德桥](docs/cruise.jpg) | ![深秋的梧桐树荫](docs/avenue.jpg) | ![主城地铁换乘图](docs/metro.jpg) |
+
+- **傍晚去夫子庙**。在地铁图里点选「夫子庙」，从新街口出发，模拟乘车到站后选「出站漫游」。从小地图下方登船，用 50 秒穿过文德桥，看两岸灯市、天下文枢、双龙照壁和来往画舫。可以暂停、拖动进度、变速、重播或拍照。结束时回到刚才的街面，恢复上船前的时间。
+- **走进梧桐树荫**。在「苜蓿园」或「下马坊」出站，按「去梧桐大道」到陵园路。沿道路转弯的树冠、枝干上的斑纹和飘落的叶片随视角变化。在手机上点开右上角的时间菜单，即可切换盛夏、深秋或夜游。
+- **[在中山东路看车流](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk)**。从「自由漫游」出发，行人沿步道走动，轿车、出租车和公交车沿路行驶，接近前车或路口时会减速。夜间可见尾灯和车灯照在路面上的光斑。
+
+地铁图收录 1–7、10 号线的主城区段，共 73 个站点，优先少换乘，再比较站数。站间连线、出站位置、交通和夜游航线为游览模拟。线路范围与车速不代表实际运营情况，不能用来规划出行。部分设备会使用基础水面代替动态倒影。
+
 ### 从地标走上街面
 
 | [总统府门楼](https://yuhangwu97.github.io/open-nanjing-3d/?spot=presidential_palace) | [大报恩寺塔](https://yuhangwu97.github.io/open-nanjing-3d/?spot=baoen_temple) | [狮子山阅江楼](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yuejiang_tower) |
@@ -51,7 +63,7 @@
 
 [OpenFreeMap](https://openfreemap.org/) · [© OpenMapTiles](https://openmaptiles.org/) · Data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [数据范围、坐标与 ODbL 许可](public/map/README.md)
 
-路网数据按需加载。运行 `node --test tests/*.test.js` 可检查楼体避让、地标视线、昼夜循环和地图数据边界。
+路网数据按需加载。运行 `node --test tests/*.test.js` 可检查楼体避让、地标视线、昼夜循环、地图边界、车流步态、夜游镜头及全部地铁站对的连通性。
 
 ## 🌟 项目简介 (Overview)
 

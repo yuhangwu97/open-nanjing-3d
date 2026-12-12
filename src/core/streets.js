@@ -1,3 +1,6 @@
+import { planeTrees } from './wutong.js';
+import { streetLife } from './street-life.js';
+import { stationEntrance } from './station.js';
 import { gardens, clearView } from './gardens.js';
 import { places, occupies } from '../data/places.js';
 import { avenues } from './avenues.js';
@@ -35,7 +38,9 @@ function ground(group, data) {
   c.lineJoin = c.lineCap = 'round';
   const surface = [],
     stripes = [];
+  const avenueStarts = data.names.filter((line) => line[0] === '陵园路');
   for (const line of data.roads) {
+    const avenue = line[0] === 8 && avenueStarts.some((a) => a[1] === line[1] && a[2] === line[2]);
     const w = line[0];
     c.beginPath();
     c.moveTo(line[1], line[2]);
@@ -48,6 +53,7 @@ function ground(group, data) {
       if (!len) continue;
       c.lineTo(x, z);
       const road = {
+        avenue,
         x: x - dx / 2,
         z: z - dz / 2,
         y: 0.04,
@@ -292,15 +298,25 @@ export function makeStreets(data, landmarks) {
     terrain(x, z) !== 1 &&
     !inside(x, z) &&
     !places.some((p) => occupies(p, x, z));
+  const displayEntrance = stationEntrance(group, free);
+  let entrance;
+  function station(...args) {
+    entrance = displayEntrance(...args);
+    return entrance?.yaw;
+  }
+  const canopy = planeTrees(group, surface, free);
+  const traffic = streetLife(group, surface, free);
   const plantings = gardens(group, terrain, free);
   const streetscape = avenues(
     group,
     surface,
     (x, z) => terrain(x, z) === 0 && free(x, z) && clearView(x, z),
   );
-  function detail(walking, x, z, night, summer) {
+  function detail(walking, x, z, night, summer, dt) {
     plantings(night, summer);
-    streetscape(walking, x, z, night, summer);
+    traffic(walking, x, z, dt, night);
+    canopy(walking, x, z, summer, dt, night);
+    streetscape(walking, x, z, night, summer, entrance);
   }
   const landing = (x, z) =>
     closest(
@@ -309,5 +325,5 @@ export function makeStreets(data, landmarks) {
       z,
       (a, b) => free(a, b) && free(a + 1, b) && free(a - 1, b) && free(a, b + 1) && free(a, b - 1),
     );
-  return { group, walls, free, roads: data.roads, names: data.names, landing, detail };
+  return { group, station, walls, free, roads: data.roads, names: data.names, landing, detail };
 }

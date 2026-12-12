@@ -155,7 +155,7 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
   }
 
   window.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || document.body.matches('.immersive-clean, .streets')) return;
+    if (e.key !== 'Escape' || document.body.matches('.immersive-clean, .streets, .cruising') || document.getElementById('metro').open) return;
     setRoutePanelOpen(false);
     closeGuide();
   });

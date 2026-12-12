@@ -23,6 +23,7 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
     const place = places.find((p) => (p.guide || p.id) === spotId);
     const street = document.getElementById('guide-street');
     const walk = document.getElementById('guide-walk');
+    document.getElementById('guide-cruise').hidden = spotId !== 'fuzimiao';
     street.hidden = !place;
     walk.hidden = !place?.walk;
     street.onclick = () => onExplore(place, false);

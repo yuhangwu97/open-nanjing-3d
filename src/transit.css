@@ -1,0 +1,84 @@
+.modes button { padding:10px; white-space:nowrap }
+#btn-cruise,#guide-actions #guide-cruise { background:#34365a; color:#ffedb9 }
+#btn-avenue { color:#92462a }
+.walk-head [data-metro] { margin-left:6px; background:#1646350c }
+#metro { padding:0; width:min(1280px,96vw); height:94dvh; border:0; border-radius:20px; color:inherit; background:#fffdf5; max-width:none; max-height:none }
+#metro[open] { display:grid; grid-template-columns:305px 1fr }
+#metro::backdrop { background:#0a2526a8; backdrop-filter:blur(5px) }
+.transit-sidebar { padding:24px 20px; display:flex; flex-direction:column; gap:20px; overflow:auto }
+.transit-sidebar h2 { font-size:24px }
+#metro-close { font-size:21px; line-height:1.1 }
+.station-pair { display:flex; align-items:end; gap:6px }
+.station-pair label { flex:1; min-width:0; color:#58726b; font-size:12px }
+.station-pair select { display:block; width:100%; background:#edf1e9; font:600 14px system-ui; border-radius:9px; padding:10px 4px; margin-top:6px; color:var(--pine); border:0 }
+#metro-swap { font-size:20px; padding:4px }
+#metro-summary { font-size:17px }
+#metro-legs { display:flex; flex-direction:column; gap:10px }
+#metro-legs div { display:flex; align-items:center; gap:8px; font-size:13px }
+#metro-legs b { display:grid; place-items:center; width:23px; height:23px; border-radius:6px; color:white }
+#metro-legs small { margin-left:auto; white-space:nowrap }
+#metro-play,#metro-land { flex:1; height:43px; background:#e8eee3 }
+#metro-land { background:var(--pine); color:white }
+#metro button:disabled { cursor:default; opacity:.55 }
+.transit-sidebar p { margin:0; color:#607571 }
+.transit-sidebar>small { font-size:10px; letter-spacing:0; margin-top:auto; white-space:nowrap }
+.transit-sidebar a { display:inline; padding:0; font-weight:400; text-decoration:underline }
+#metro-lines { display:grid; gap:8px; grid-template-columns:repeat(3,1fr); font-size:12px }
+#metro-lines span::before { content:""; display:inline-block; background:var(--line); width:18px; height:4px; vertical-align:middle; margin-right:5px }
+#metro-chart { overflow:auto; cursor:grab; user-select:none; overscroll-behavior:contain; background-color:#eef1e9; background-image:radial-gradient(#a5b4a580 0.7px,transparent 0.8px); background-size:18px 18px; display:flex; min-height:0 }
+#metro-map { margin:auto; flex:none; display:block; stroke:none; fill:#17413f }
+#metro-map text { font:600 17px system-ui; stroke:#eef1e9; stroke-width:5px; paint-order:stroke }
+#metro-map .dot { fill:#fff }
+#metro-map .end .dot,#metro-map [data-station]:hover .dot { fill:#f8b637; r:11px }
+#metro-map .end text { font-size:18px; font-weight:800; fill:#a63820 }
+#metro-map [data-station] { cursor:pointer }
+.metro-zoom { position:absolute; bottom:14px; right:16px; display:flex; padding:3px; font-size:14px }
+@media (max-width:1160px) {
+  .seasons svg,#route-badge {display:none}
+  .seasons button,.modes button {padding:8px}
+}
+@media(max-width:1020px),(max-height:550px){
+  .modes {position:fixed; bottom:94px; left:50%; transform:translateX(-50%); max-width:96vw; gap:2px; font-size:13px }
+  body:has(aside:not(.panel-hidden-left,.panel-hidden-right)) .modes { display:none }
+}
+@media(max-width:700px){
+  .modes {bottom:84px;font-size:clamp(11px,3.4vw,13px)}
+  .modes button {padding:9px 1.35vw}
+  .street-foot {padding:5px;gap:2px}
+  .street-foot button {padding:7px}
+  .walk-head {padding-right:3px}
+  .walk-head [data-metro] {margin:0}
+  #metro { width:100vw; height:100dvh; border-radius:0 }
+  #metro[open] {grid-template-columns:100%; grid-template-rows:minmax(0,1fr) auto}
+  .transit-sidebar {grid-row:2; display:grid; grid-template-columns:1fr 1fr; padding:10px 14px 12px; gap:8px; max-height:49dvh}
+  .transit-sidebar>* {grid-column:1/-1}
+  #metro-legs {max-height:64px; overflow:auto; gap:4px}
+  .transit-sidebar p,#metro-lines {display:none}
+  .transit-sidebar h2 {font-size:20px}
+  #metro-summary {font-size:14px}
+  .station-pair label {display:flex; align-items:center; gap:6px; white-space:nowrap}
+  .station-pair select {margin:0; padding:8px 3px; min-width:0}
+  .metro-zoom {bottom:auto; top:6px; right:6px; font-size:12px}
+  .metro-zoom button {padding:6px}
+}
+.cruising :is(#top-header,#routes,aside,.tools,#map-pins-container,#climate) {display:none!important}
+#cruise-hud {position:fixed;inset:0; pointer-events:none}
+#cruise-hud .paper {background:#131938ee; color:#fff8e8; border-color:#faf0c336; box-shadow:0 6px 24px #090d2850}
+#cruise-back {position:absolute; top:var(--gap); left:var(--gap); padding:11px 16px}
+#cruise-player {position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(530px,94vw);padding:14px 18px 10px}
+#cruise-player strong {font:bold 21px "Songti SC",serif;letter-spacing:3px; color:#ffd186}
+#cruise-time {font:13px monospace}
+#cruise-player .row {gap:9px}
+#cruise-player .row+.row {margin-top:10px}
+#cruise-player button {background:#ffffff1a}
+#cruise-player #cruise-play {background:#ffd186;color:#31243d;padding-inline:14px}
+#cruise-rate {border:0; color:inherit; background:#252b48; font:inherit; padding:6px 3px;border-radius:6px}
+#cruise-progress {flex:1; min-width:0; accent-color:#ffc776;cursor:pointer}
+@media(max-height:520px) { #cruise-player {bottom:10px; padding:9px 14px} #cruise-player .row+.row {margin-top:4px} }
+
+.street-presets { display:none }
+@media(max-width:900px),(max-height:550px) {
+  .streets .street-presets { display:flex; margin-bottom:10px }
+  .street-presets button { flex:1 }
+  .street-presets button.active { background:var(--pine); color:white }
+}
