@@ -288,6 +288,7 @@ export function setupSkyClouds(scene, ctx) {
   if (ctx && ctx.addUpdater && result && result.animatedClouds) {
     ctx.addUpdater((dt, elapsed) => {
       result.animatedClouds.forEach(cl => {
+        cl.mesh.visible = ctx.camera.position.y < 460;
         cl.mesh.position.x += cl.speed * dt;
         cl.mesh.position.y = cl.baseY + Math.sin(elapsed * 0.45 + cl.phase) * 1.2;
         if (cl.mesh.position.x > 760) cl.mesh.position.x = -760;

@@ -1,220 +1,99 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  user-select: none;
+:root { --pine:#124e47; --red:#b74728; --paper:#fffcf1f5; --edge:#183c3521; --gap:clamp(12px,2vw,30px); }
+* { box-sizing:border-box }
+body { margin:0; overflow:hidden; background:#ede4c9; color:#203d37; font:14px/1.55 system-ui,"PingFang SC",sans-serif }
+button,input,a { font:inherit; color:inherit; border:0; background:none; text-decoration:none }
+button,a { cursor:pointer; padding:8px; border-radius:10px; font-weight:600; display:flex; gap:6px; align-items:center; justify-content:center }
+button:hover,a:hover { background:#134e4712 }
+button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid #ed854c }
+svg { width:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+#canvas-container,#map-pins-container { position:fixed; inset:0; overflow:hidden }
+#map-pins-container,#top-header { pointer-events:none }
+.paper,.route-pill,#loading { background:var(--paper); box-shadow:0 5px 22px #172f3430,0 1px 3px #14231f23; border:1px solid #fff9; border-radius:17px; pointer-events:auto }
+#top-header,.tools,aside,#routes,#btn-exit-immersive,#loading { position:fixed }
+#top-header { inset:var(--gap) var(--gap) auto; display:flex; justify-content:space-between; align-items:center }
+.brand,.seasons,.row { display:flex; align-items:center; gap:9px }
+.brand { padding:10px 13px }
+.brand strong { display:block; font: bold 23px/1.25 "Songti SC",serif; letter-spacing:4px }
+small { display:block; font-size:11px; font-weight:500; letter-spacing:1px }
+.brand small { font:10px monospace; letter-spacing:1.35px }
+#btn-toggle-route-panel { margin-left:12px; background:#eaece1; padding:10px 14px }
+#route-badge { font-size:12px; opacity:.7 }
+.seasons,.tools { padding:5px; gap:1px }
+.seasons button { padding:9px 14px }
+.active,.active:hover,#btn-next-spot,#btn-walk-toggle { background:var(--pine); color:white }
+.tools { right:var(--gap); top:44%; transform:translateY(-50%); font-size:12px }
+.tools button { flex-direction:column; gap:3px; width:100%; padding:11px 9px }
+.tools svg { width:20px }
+.tools a { border-top:1px solid var(--edge); margin-top:4px }
+#routes { bottom:0; left:0; right:0; display:flex; justify-content:safe center; gap:10px; padding:16px var(--gap) var(--gap); overflow-x:auto; scrollbar-width:none; pointer-events:none }
+.route-pill { color:var(--ink); text-align:left; padding:14px 17px; gap:12px; flex:none; white-space:nowrap; font-size:15px; transition:transform .2s }
+.route-pill svg { width:46px; stroke-width:1.7 }
+.route-pill small { opacity:.82; margin-top:2px }
+.route-pill:hover { background:#fff; transform:translateY(-3px) }
+.route-pill.active { background:var(--ink); color:#fffdf0 }
+.route-pill.active svg { color:#ffd795 }
+aside { top:calc(var(--gap) + 78px); left:var(--gap); width:min(365px,100vw - 24px); max-height:calc(100dvh - 194px - 2 * var(--gap)); padding:18px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain }
+#guide-drawer { left:auto; right:calc(var(--gap) + 70px) }
+.row { justify-content:space-between }
+.row button { flex:none; background:#17392c0e; padding:6px 11px }
+h2 { font: bold 20px/1.35 "Songti SC",serif; margin:0 auto 0 0 }
+h3 { font-size:14px; color:var(--red); margin:16px 0 7px }
+#spot-search,dl,#mausoleum-walk-box { background:#1646350c; border-radius:12px; padding:12px; width:100%; margin:12px 0; accent-color:var(--pine) }
+#route-subtitle,#route-tip { color:#57716b; font-size:13px }
+#route-steps-list button { padding:12px 5px; border-bottom:1px solid var(--edge); text-align:left; width:100%; justify-content:start; gap:12px }
+#route-steps-list small { letter-spacing:0; font-size:12px; opacity:.75 }
+#route-tip { margin-top:14px }
+#guide-camera-btns,dl { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+.subview-btn { border:1px solid var(--edge); font-size:13px; text-align:left }
+dl { grid-template-columns:auto 1fr; gap:8px 13px; font-size:13px }
+dt { color:#627671 }
+dd { margin:0 }
+ul { padding-left:17px }
+li,p { margin:6px 0; font-size:13px; line-height:1.75 }
+.pager { margin-top:14px }
+.pager button,#walk-slider { flex:1 }
+#mausoleum-walk-box { flex-direction:column; gap:8px; font-size:13px }
+.map-pin { position:absolute; left:0; top:0; padding:0; pointer-events:auto; font-size:13px; white-space:nowrap; background:none }
+.map-pin:hover,.map-pin.active { background:none; z-index:1 }
+.map-pin-inner { display:flex; align-items:center; gap:6px; padding:5px 10px 5px 6px; background:var(--paper); color:#123933; border-radius:18px; box-shadow:0 2px 9px #102d3850 }
+.map-pin-inner:after { content:""; position:absolute; height:16px; width:2px; top:100%; left:50%; background:#fff }
+.map-pin-inner:before { content:""; position:absolute; left:calc(50% - 4px); top:calc(100% + 12px); width:7px; height:7px; background:var(--red); border:2px solid white; border-radius:50% }
+.map-pin.active span,.map-pin:hover span { background:var(--red); color:white }
+.map-pin b,#route-steps-list b { width:21px; height:21px; display:grid; place-items:center; flex:none; border-radius:50%; background:var(--pine); color:#fff; font-size:11px }
+#btn-exit-immersive { top:12px; right:12px; padding:9px 15px }
+.hidden,.panel-hidden-left,.panel-hidden-right,.immersive-clean :is(#top-header,#routes,aside,.tools,#map-pins-container) { display:none!important }
+#loading { left:50%; top:50%; transform:translate(-50%,-50%); padding:16px 24px }
+@media(max-width:960px) {
+  .route-pill { padding:10px; gap:6px; font-size:14px }
+  .route-pill svg { width:33px }
+  #routes { gap:6px }
 }
-
-body {
-  overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  background: #0f172a;
-  color: #f8fafc;
+@media(max-width:700px),(max-height:550px) {
+  .brand { padding:6px; gap:5px }
+  .brand img { width:32px; height:32px }
+  .brand strong { font-size:17px; letter-spacing:1px }
+  .brand small,#route-badge,.seasons svg { display:none }
+  #btn-toggle-route-panel { margin:0; padding:7px; font-size:0; gap:0 }
+  .seasons button { font-size:13px; padding:7px }
+  .tools { right:8px; padding:3px }
+  .tools button { padding:7px 5px }
+  .map-pin { font-size:12px }
+  .map-pin-inner { padding:4px 8px 4px 4px }
+  aside,#guide-drawer { top:auto; left:12px; right:12px; bottom:12px; width:auto; max-height:48dvh; padding:13px }
+  #route-panel { top:76px; bottom:auto; max-height:calc(100dvh - 162px) }
+  body:has(#guide-drawer:not(.panel-hidden-right)) #routes { display:none }
+  #routes { padding-bottom:max(12px,env(safe-area-inset-bottom)) }
 }
-
-#canvas-container {
-  width: 100vw;
-  height: 100vh;
-  display: block;
+@media(max-height:550px) {
+  #guide-drawer,#route-panel { top:68px; bottom:8px; max-height:none; width:min(350px,56vw) }
+  body:has(#route-panel:not(.panel-hidden-left)) #routes { display:none }
+  .tools { top:50% }
 }
-
-/* 毛玻璃面板 */
-.glass-panel {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-}
-
-/* 自定义滚动条 */
-.custom-scroll::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-.custom-scroll::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.35);
-  border-radius: 4px;
-}
-.custom-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 4px;
-}
-.custom-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.6);
-}
-
-/* 路线胶囊按钮 */
-.route-pill {
-  background: rgba(30, 41, 59, 0.85);
-  color: #cbd5e1;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.route-pill:hover {
-  background: rgba(51, 65, 85, 0.95);
-  color: #fff;
-  border-color: #fbbf24;
-}
-.route-pill.active {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #0f172a;
-  border-color: #fde68a;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
-}
-
-/* 环境模式按钮 */
-.env-btn {
-  background: rgba(30, 41, 59, 0.85);
-  color: #cbd5e1;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 11px;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  white-space: nowrap;
-}
-.env-btn:hover {
-  background: rgba(51, 65, 85, 0.95);
-  color: #fff;
-}
-.env-btn.active {
-  background: #2563eb;
-  color: #fff;
-  border-color: #93c5fd;
-  font-weight: 600;
-}
-
-/* 面板平滑折叠动画与沉浸模式 */
-.side-panel-transition {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
-}
-.panel-hidden-left {
-  transform: translateX(-115%);
-  opacity: 0;
-  pointer-events: none !important;
-}
-.panel-hidden-right {
-  transform: translateX(115%);
-  opacity: 0;
-  pointer-events: none !important;
-}
-body.immersive-clean #top-header,
-body.immersive-clean #route-panel,
-body.immersive-clean #guide-drawer {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-/* 子视角切换小按钮 */
-.subview-btn {
-  background: rgba(30, 41, 59, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  color: #e2e8f0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 11.5px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  text-align: center;
-}
-.subview-btn:hover {
-  background: rgba(51, 65, 85, 1);
-  border-color: #fbbf24;
-  color: #fff;
-}
-.subview-btn.active {
-  background: #2563eb;
-  border-color: #93c5fd;
-  color: #fff;
-}
-
-/* 自定义进度滑块 */
-input[type="range"].timeline-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  outline: none;
-  cursor: pointer;
-}
-input[type="range"].timeline-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: #fbbf24;
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-  cursor: grab;
-}
-
-/* 3D 沙盘地图交互式地标气泡牌 */
-.map-pin {
-  position: absolute;
-  transform: translate(-50%, -100%);
-  pointer-events: auto;
-  cursor: pointer;
-  z-index: 8;
-  transition: transform 0.18s ease, opacity 0.18s ease;
-}
-.map-pin:hover {
-  transform: translate(-50%, -108%) scale(1.08);
-  z-index: 20;
-}
-.map-pin-inner {
-  background: rgba(15, 23, 42, 0.78);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  border-radius: 999px;
-  padding: 2.5px 8px 2.5px 6px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
-}
-.map-pin.active .map-pin-inner {
-  background: linear-gradient(135deg, #1d4ed8, #1e40af);
-  border-color: #fbbf24;
-  box-shadow: 0 0 18px rgba(251, 191, 36, 0.6);
-}
-.map-pin-order {
-  background: #f59e0b;
-  color: #0f172a;
-  font-weight: 800;
-  font-size: 10px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-}
-.map-pin.in-route .map-pin-order {
-  display: inline-flex;
-}
-.map-pin.in-route .map-pin-inner {
-  border-color: #fbbf24;
-}
-.map-pin-stem {
-  width: 2px;
-  height: 10px;
-  background: linear-gradient(to bottom, #fbbf24, transparent);
-  margin: 0 auto;
+#btn-line[aria-pressed="true"] { color:var(--red) }
+@media(max-height:420px) {
+  .tools { display:flex; top:72px; transform:none; right:12px }
+  .tools svg { display:none }
+  .tools a { margin:0; border:0 }
+  .tools button { white-space:nowrap }
+  aside { z-index:1 }
 }

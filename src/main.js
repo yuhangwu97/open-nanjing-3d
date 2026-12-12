@@ -1,3 +1,4 @@
+import { buildAtlas } from './ui/atlas.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -29,16 +30,16 @@ const container = document.getElementById('canvas-container');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xfde68a);
-scene.fog = new THREE.FogExp2(0xfef3c7, 0.00078);
+scene.fog = new THREE.FogExp2(0xfef3c7, 0.00039);
 
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 4500);
-camera.position.set(10, 690, 1045);
+camera.position.set(10, 810, 1180);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 container.appendChild(renderer.domElement);
@@ -47,7 +48,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
 controls.maxPolarAngle = Math.PI / 2 - 0.015;
-controls.target.set(-55, 8, 70);
+controls.target.set(10, 8, 66);
 
 // ============================================================================
 // 2. 动画调度中心与上下文对象 (App Context)
@@ -115,13 +116,14 @@ function flyToCamera(targetPos, targetLook) {
 
 function selectSpotAndOpenGuide(spotId, customViewIdx = -1) {
   currentSpotId = spotId;
+  routesCtrl?.resolveSpot(spotId);
   if (pinsCtrl) pinsCtrl.setPinActive(spotId);
   if (guideCtrl) guideCtrl.showSpotGuide(spotId, customViewIdx);
   if (routesCtrl) routesCtrl.setRoutePanelOpen(false);
 }
 
 function goToFullSandboxOverview() {
-  flyToCamera([10, 690, 1045], [10, 8, 45]);
+  flyToCamera([10, 810, 1180], [10, 8, 66]);
   if (guideCtrl) guideCtrl.setGuideDrawerOpen(false);
   if (routesCtrl) routesCtrl.setRoutePanelOpen(false);
   if (pinsCtrl) pinsCtrl.setPinActive(null);
@@ -130,14 +132,15 @@ function goToFullSandboxOverview() {
 // ============================================================================
 // 6. UI 系统绑定与交互
 // ============================================================================
-  pinsCtrl = setupMapPins(camera, SPOTS_DB, (spotId, viewIdx) => {
+buildAtlas(ROUTES_DB);
+pinsCtrl = setupMapPins(camera, SPOTS_DB, (spotId, viewIdx) => {
   selectSpotAndOpenGuide(spotId, viewIdx);
 });
 ctx.updatePinRouteBadges = (stops) => pinsCtrl.updatePinRouteBadges(stops);
 
-guideCtrl = setupGuideDrawer(SPOTS_DB, ROUTES_DB, (camPos, camLook) => {
+guideCtrl = setupGuideDrawer(SPOTS_DB, (camPos, camLook) => {
   flyToCamera(camPos, camLook);
-}, selectSpotAndOpenGuide);
+});
 
 routesCtrl = setupRoutes(
   scene,
@@ -145,7 +148,8 @@ routesCtrl = setupRoutes(
   ROUTES_DB,
   (spotId) => selectSpotAndOpenGuide(spotId),
   goToFullSandboxOverview,
-  ctx
+  ctx,
+  () => guideCtrl.setGuideDrawerOpen(false)
 );
 
 walkthroughCtrl = setupWalkthrough(camera, controls, ctx);
@@ -184,12 +188,14 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 // ============================================================================
 // 7. 动画主循环 (60FPS Main Loop)
 // ============================================================================
-const clock = new THREE.Clock();
+const clock = new THREE.Timer();
+clock.connect(document);
 
 function animate() {
   requestAnimationFrame(animate);
+  clock.update();
   const dt = Math.min(clock.getDelta(), 0.1);
-  const elapsed = clock.getElapsedTime();
+  const elapsed = clock.getElapsed();
 
   // 执行所有注册的动态更新器
   for (let i = 0; i < updaters.length; i++) {
@@ -219,8 +225,9 @@ window.addEventListener('resize', () => {
 });
 
 // 初始化默认全览路线并启动主循环
-routesCtrl.rebuild3DRouteSpline('all', false);
+routesCtrl.rebuild3DRouteSpline('all');
 goToFullSandboxOverview();
 animate();
+document.getElementById('loading').remove();
 
 console.log('🌟 Open Nanjing 3D (南京全域景点 3D 沙盘) 初始化成功！欢迎在 GitHub 提交 PR 共建更多金陵地标。');

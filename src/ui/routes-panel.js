@@ -1,37 +1,57 @@
 import * as THREE from 'three';
 
-export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview, ctx) {
+export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview, ctx, closeGuide) {
   const routeCurveGroup = new THREE.Group();
   scene.add(routeCurveGroup);
 
   let routePulseMeshes = [];
   let activeRouteCurve = null;
   let currentRouteId = 'all';
-  let showRoute3DLines = false;
+  const lineToggle = document.getElementById("btn-line");
 
   const routePanelEl = document.getElementById('route-panel');
 
+  const search = document.getElementById('spot-search');
+  const list = document.getElementById('route-steps-list');
+  const tabs = document.querySelectorAll('.route-pill');
+
   function setRoutePanelOpen(open) {
+    if (open) closeGuide();
+    if (!open && search.value) {
+      search.value = '';
+      renderStops();
+    }
+    document.getElementById('btn-toggle-route-panel').setAttribute('aria-expanded', open);
     if (routePanelEl) routePanelEl.classList.toggle('panel-hidden-left', !open);
   }
 
-  function rebuild3DRouteSpline(routeId, render3DLine = showRoute3DLines) {
-    while (routeCurveGroup.children.length > 0) {
-      routeCurveGroup.remove(routeCurveGroup.children[0]);
+  function rebuild3DRouteSpline(routeId) {
+    // Pulse meshes share geometry and material.
+    const resources = new Set();
+    for (const mesh of routeCurveGroup.children) {
+      resources.add(mesh.geometry);
+      resources.add(mesh.material);
+    }
+    routeCurveGroup.clear();
+    for (const resource of resources) resource.dispose();
+    currentRouteId = routeId;
+    search.value = '';
+    for (const tab of tabs) {
+      const selected = tab.dataset.route === routeId;
+      tab.classList.toggle('active', selected);
+      tab.setAttribute('aria-pressed', selected);
     }
     routePulseMeshes = [];
     activeRouteCurve = null;
 
-    if (!routeId || routeId === 'none' || !ROUTES_DB[routeId]) {
-      setRoutePanelOpen(false);
-      if (ctx && ctx.updatePinRouteBadges) ctx.updatePinRouteBadges([]);
-      return;
-    }
+    lineToggle.classList.toggle('hidden', routeId === 'all');
+    routeCurveGroup.visible = true;
+    lineToggle.setAttribute('aria-pressed', 'true');
 
     const route = ROUTES_DB[routeId];
     const stops = route.stops;
 
-    const shouldDraw3DSpline = render3DLine && (routeId !== 'all') && stops.length >= 2;
+    const shouldDraw3DSpline = (routeId !== 'all') && stops.length >= 2;
     if (shouldDraw3DSpline) {
       const curvePts = [];
       for (let i = 0; i < stops.length; i++) {
@@ -83,62 +103,68 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
       }
     }
 
-    const titleEl = document.getElementById('route-title');
-    const subTitleEl = document.getElementById('route-subtitle');
-    const badgeEl = document.getElementById('route-badge');
-    const tipEl = document.getElementById('route-tip');
-    if (titleEl) titleEl.textContent = route.title;
-    if (subTitleEl) subTitleEl.textContent = route.subtitle;
-    if (badgeEl) badgeEl.textContent = `${stops.length} 站`;
-    if (tipEl) tipEl.innerHTML = route.tip;
-
-    const listEl = document.getElementById('route-steps-list');
-    if (listEl) {
-      listEl.innerHTML = '';
-      stops.forEach((spotKey, idx) => {
-        const spot = SPOTS_DB[spotKey];
-        const item = document.createElement('div');
-        item.className = 'flex items-center justify-between p-2 rounded-xl cursor-pointer transition border bg-slate-800/70 border-slate-700/70 text-slate-300 hover:bg-slate-700/80';
-        item.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
-            <span class="text-sm shrink-0">${spot.icon}</span>
-            <div class="truncate">
-              <div class="font-semibold text-xs truncate">${spot.name}</div>
-              <div class="text-[10px] text-slate-400">${spot.duration} · ${spot.badge}</div>
-            </div>
-          </div>
-          <span class="text-[10px] text-amber-300 font-medium shrink-0 ml-1">飞往 ➔</span>
-        `;
-        item.addEventListener('click', () => onSelectSpot(spotKey));
-        listEl.appendChild(item);
-      });
-    }
-
-    if (ctx && ctx.updatePinRouteBadges) ctx.updatePinRouteBadges(stops);
+    document.getElementById('route-badge').textContent = stops.length + ' 站';
+    renderStops();
+    ctx.updatePinRouteBadges(stops);
   }
 
-  // Bind top route pills
-  document.querySelectorAll('.route-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.route-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentRouteId = btn.dataset.route;
-      showRoute3DLines = (currentRouteId !== 'none' && currentRouteId !== 'all');
-      rebuild3DRouteSpline(currentRouteId, showRoute3DLines);
-
-      if (currentRouteId === 'night' && ctx && ctx.applyEnvironmentMode) {
-        ctx.applyEnvironmentMode('night');
-      }
-      if (onOverview) onOverview();
+  function renderStops() {
+    const query = search.value.trim().toLowerCase();
+    const route = ROUTES_DB[currentRouteId];
+    const stops = query ? Object.values(SPOTS_DB).filter(spot =>
+      [spot.name, spot.badge, ...spot.tags].join(' ').toLowerCase().includes(query)
+    ).map(spot => spot.id) : route.stops;
+    document.getElementById('route-title').textContent = query ? '全城搜索' :
+      currentRouteId === 'all' ? '南京地标' : route.title.slice(route.title.indexOf(' ') + 1);
+    document.getElementById('route-subtitle').textContent = query ?
+      (stops.length ? '找到 ' + stops.length + ' 个地标' : '没找到，试试「长江」或「中山陵」') :
+      '选择地标，飞往现场查看机位与攻略';
+    document.getElementById('route-tip').innerHTML = query || currentRouteId === 'all' ? '' : route.tip;
+    list.replaceChildren();
+    stops.forEach((id, i) => {
+      const spot = SPOTS_DB[id];
+      const item = document.createElement('button');
+      item.innerHTML = `<b>${i + 1}</b><span>${spot.name}<small>${spot.duration} · ${spot.badge}</small></span>`;
+      item.onclick = () => onSelectSpot(id);
+      list.append(item);
     });
+    routePanelEl.scrollTop = 0;
+  }
+
+  search.addEventListener('input', renderStops);
+  search.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) list.firstElementChild?.click();
+
   });
+
+  for (const tab of tabs) {
+    tab.onclick = () => {
+      const id = tab.dataset.route;
+      rebuild3DRouteSpline(id);
+      if (id === 'night') ctx.applyEnvironmentMode('night');
+      onOverview();
+      setRoutePanelOpen(true);
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    setRoutePanelOpen(false);
+    closeGuide();
+  });
+
+  lineToggle.onclick = () => {
+    routeCurveGroup.visible = !routeCurveGroup.visible;
+    lineToggle.setAttribute('aria-pressed', routeCurveGroup.visible);
+  };
 
   const toggleBtn = document.getElementById('btn-toggle-route-panel');
   if (toggleBtn) {
     toggleBtn.addEventListener('click', () => {
       const isHidden = routePanelEl.classList.contains('panel-hidden-left');
       setRoutePanelOpen(isHidden);
+      if (isHidden) search.focus();
     });
   }
 
@@ -147,7 +173,7 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
 
   if (ctx && ctx.addUpdater) {
     ctx.addUpdater((dt, elapsed) => {
-      if (activeRouteCurve && routePulseMeshes.length > 0) {
+      if (routeCurveGroup.visible && activeRouteCurve && routePulseMeshes.length > 0) {
         routePulseMeshes.forEach(item => {
           const u = (item.offset + elapsed * 0.075) % 1.0;
           const pt = activeRouteCurve.getPointAt(u);
@@ -160,6 +186,9 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
   return {
     setRoutePanelOpen,
     rebuild3DRouteSpline,
+    resolveSpot(id) {
+      if (!ROUTES_DB[currentRouteId].stops.includes(id)) rebuild3DRouteSpline('all');
+    },
     getCurrentRouteId: () => currentRouteId
   };
 }

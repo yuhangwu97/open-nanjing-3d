@@ -18,6 +18,14 @@
 
 ---
 
+## 金陵漫游
+
+[打开三维地图](https://yuhangwu97.github.io/open-nanjing-3d/) · [查看交互代码](src/ui/atlas.js)
+
+![金陵漫游全景](docs/atlas.jpg)
+
+选择底部路线查看各站，或用左上角搜索全城地标。点选地标切换机位，手机上可以横滑路线栏。按 H 切换纯享模式，按 Esc 收起导览。地图以示意布局呈现，街区纹理和路线连线仅用于展示。
+
 ## 🌟 项目简介 (Overview)
 
 **Open Nanjing 3D** 是由 [@yuhangwu97](https://github.com/yuhangwu97) 发起的完全开源项目，致力于利用 WebGL 与现代前端工程，构建覆盖**南京全域 11 个行政区**的 3D 高拟真数字孪生沙盘与互动文旅导览系统。
@@ -26,7 +34,7 @@
 
 ```mermaid
 graph TD
-    User["游客 / 开发者 / 3D 爱好者"] --> UI["现代毛玻璃交互界面 (Tailwind CSS)"]
+    User["游客 / 开发者 / 3D 爱好者"] --> UI["金陵漫游 · 地标搜索与主题路线"]
     UI --> App["核心沙盘引擎 (Three.js + Vite)"]
     
     subgraph CoreEngine ["3D 核心沙盘系统 (src/core/)"]
@@ -152,7 +160,7 @@ npm run new:landmark "阅江楼" yuejiang_tower
 
 - **3D 渲染引擎**：[Three.js](https://threejs.org/) (r160)
 - **构建工具**：[Vite](https://vitejs.dev/) 6.x
-- **UI 样式设计**：[Tailwind CSS](https://tailwindcss.com/)
+- **UI 样式设计**：原生 CSS、响应式布局与内联 SVG
 - **工作流与部署**：GitHub Actions + GitHub Pages
 - **编程语言**：现代标准 JavaScript (ES Modules)
 

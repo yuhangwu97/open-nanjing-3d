@@ -250,6 +250,31 @@ export function createMasterplanGroundTexture() {
         ctx.beginPath(); ctx.moveTo(0, v); ctx.lineTo(2048, v); ctx.stroke();
       }
 
+      // Stylized neighbourhood texture only, independent of navigable roads.
+      for (const [x, z, angle, columns, rows] of [
+        [-114, -120, -0.12, 7, 9], [-242, 120, 0.18, 4, 6],
+        [78, -80, 0.14, 5, 8], [-102, 228, -0.04, 6, 6],
+        [-745, -362, -0.28, 7, 9], [-727, 180, 0.2, 5, 6],
+        [140, 154, 0.31, 6, 6], [180, -402, 0.14, 7, 4]
+      ]) {
+        ctx.save();
+        ctx.translate(toU(x), toV(z));
+        ctx.rotate(angle);
+        for (let i = 0; i < columns; i++) {
+          for (let j = 0; j < rows; j++) {
+            const park = (i * 3 + j * 7) % 9 === 0;
+            ctx.fillStyle = park ? '#11613980' : '#dcd6bc32';
+            ctx.fillRect(i * 29, j * 37, 26, 34);
+            if (park) continue;
+            ctx.fillStyle = '#1e374535';
+            for (let k = 0; k < 3; k++) {
+              ctx.fillRect(i * 29 + 3, j * 37 + 3 + k * 10, 12 + (j + k) % 8, 6);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
       // 4. 在沙盘底图上同步绘制半圆弧形长江深蓝河床与浅水滩涂光晕，增强江水纵深层次感
       ctx.save();
       ctx.lineCap = 'round';

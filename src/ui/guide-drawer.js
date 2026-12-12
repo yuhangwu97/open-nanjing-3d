@@ -1,4 +1,4 @@
-export function setupGuideDrawer(SPOTS_DB, ROUTES_DB, onFlyTo, onSelectSpot) {
+export function setupGuideDrawer(SPOTS_DB, onFlyTo) {
   const guideDrawerEl = document.getElementById('guide-drawer');
   let isGuideTextCollapsed = false;
 
@@ -11,29 +11,21 @@ export function setupGuideDrawer(SPOTS_DB, ROUTES_DB, onFlyTo, onSelectSpot) {
     if (!spot) return;
 
     setGuideDrawerOpen(true);
+    guideDrawerEl.scrollTop = 0;
 
-    const iconEl = document.getElementById('guide-icon');
     const nameEl = document.getElementById('guide-name');
     const durEl = document.getElementById('guide-duration');
     const ticketEl = document.getElementById('guide-ticket');
     const timeEl = document.getElementById('guide-besttime');
     const tipsEl = document.getElementById('guide-tips');
-    const tagsBox = document.getElementById('guide-tags');
     const hlBox = document.getElementById('guide-highlights');
     const walkBox = document.getElementById('mausoleum-walk-box');
 
-    if (iconEl) iconEl.textContent = spot.icon;
     if (nameEl) nameEl.textContent = spot.name;
     if (durEl) durEl.textContent = spot.duration;
     if (ticketEl) ticketEl.textContent = spot.ticket;
     if (timeEl) timeEl.textContent = spot.bestTime;
     if (tipsEl) tipsEl.innerHTML = spot.tips;
-
-    if (tagsBox) {
-      tagsBox.innerHTML = spot.tags.map(t =>
-        `<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">${t}</span>`
-      ).join('');
-    }
 
     if (hlBox) {
       hlBox.innerHTML = spot.highlights.map(h => `<li>${h}</li>`).join('');
@@ -49,7 +41,7 @@ export function setupGuideDrawer(SPOTS_DB, ROUTES_DB, onFlyTo, onSelectSpot) {
       spot.subViews.forEach((sv, idx) => {
         const b = document.createElement('button');
         b.className = `subview-btn ${idx === customViewIdx ? 'active' : ''}`;
-        b.textContent = sv.label;
+        b.textContent = sv.label.replace(/^\S+\s+/, '');
         b.addEventListener('click', () => {
           camBtnsBox.querySelectorAll('.subview-btn').forEach(el => el.classList.remove('active'));
           b.classList.add('active');

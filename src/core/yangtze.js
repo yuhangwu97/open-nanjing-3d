@@ -62,6 +62,24 @@ export function buildYangtzeRiver(scene, mats, ctx) {
       curvedRiverMesh.receiveShadow = true;
       group.add(curvedRiverMesh);
 
+      // Extend both ends to the tabletop rim without changing the river's
+      // arc-length coordinates used for bridge alignments and ship paths.
+      const extensions = [];
+      for (const end of [0, riverSegs]) {
+        const left = leftBankPts[end];
+        const right = rightBankPts[end];
+        const edge = point => end === 0 ? [point.x, 0.22, 1070] : [1280, 0.22, point.z + 14];
+        const vertices = [...edge(left), ...edge(right), left.x, 0.22, left.z, right.x, 0.22, right.z];
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+        geometry.setAttribute('uv', new THREE.Float32BufferAttribute(
+          end === 0 ? [-6, 0, -6, 3.5, 0, 0, 0, 3.5] : [25, 0, 25, 3.5, 24, 0, 24, 3.5], 2));
+        geometry.setIndex(end === 0 ? [0, 1, 2, 1, 3, 2] : [2, 3, 0, 3, 1, 0]);
+        geometry.computeVertexNormals();
+        extensions.push(geometry);
+        group.add(new THREE.Mesh(geometry, mats.yangtzeWater));
+      }
+
       // 叠加第二层半透明流动波峰高光带，营造层层推进的江水波浪感
       const waveOverlayMat = new THREE.MeshBasicMaterial({
         map: yangtzeShimmerTex,
@@ -71,9 +89,11 @@ export function buildYangtzeRiver(scene, mats, ctx) {
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending
       });
-      const waveOverlayMesh = new THREE.Mesh(riverRibbonGeo, waveOverlayMat);
-      waveOverlayMesh.position.y = 0.08;
-      group.add(waveOverlayMesh);
+      for (const geometry of [riverRibbonGeo, ...extensions]) {
+        const overlay = new THREE.Mesh(geometry, waveOverlayMat);
+        overlay.position.y = 0.08;
+        group.add(overlay);
+      }
 
       // 1,600 颗“波光粼粼”阳光碎金闪烁粒子（沿半圆弧形长江表面实时律动闪烁）
       const SPARKLE_COUNT = 1600;
@@ -360,14 +380,16 @@ export function buildYangtzeRiver(scene, mats, ctx) {
         for (let i = 0; i < yangtzeSparkleData.length; i++) {
           const d = yangtzeSparkleData[i];
           d.u = (d.u + d.speed * dt) % 1.0;
-          const pt = YANGTZE_MAIN_CURVE.getPointAt(d.u);
-          const tan = YANGTZE_MAIN_CURVE.getTangentAt(d.u).normalize();
-          const normal = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
-          const hw = getYangtzeHalfWidth(d.u) * 0.86;
-          const p = pt.clone().addScaledVector(normal, d.latRatio * hw);
-          spArr[i * 3]     = p.x;
+          // Bilinear interpolation within the existing river ribbon.
+          const segment = d.u * riverSegs;
+          const j = Math.floor(segment);
+          const t = segment - j;
+          const v = 0.5 + 0.43 * d.latRatio;
+          const a = leftBankPts[j], b = leftBankPts[j + 1];
+          const c = rightBankPts[j], e = rightBankPts[j + 1];
+          spArr[i * 3] = (a.x + (b.x - a.x) * t) * (1 - v) + (c.x + (e.x - c.x) * t) * v;
           spArr[i * 3 + 1] = 0.42 + Math.sin(elapsed * 4.5 + i) * 0.12;
-          spArr[i * 3 + 2] = p.z;
+          spArr[i * 3 + 2] = (a.z + (b.z - a.z) * t) * (1 - v) + (c.z + (e.z - c.z) * t) * v;
         }
         yangtzeSparkleGeo.attributes.position.needsUpdate = true;
       }

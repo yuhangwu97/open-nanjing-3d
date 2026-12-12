@@ -14,6 +14,7 @@ export function setupEnvControls(applyEnvMode, onTogglePins) {
   if (btnPins) {
     btnPins.addEventListener('click', () => {
       pinsActive = !pinsActive;
+      btnPins.setAttribute('aria-pressed', pinsActive);
       btnPins.classList.toggle('active', pinsActive);
       if (onTogglePins) onTogglePins(pinsActive);
     });
@@ -29,6 +30,7 @@ export function setupEnvControls(applyEnvMode, onTogglePins) {
   if (exitImmersiveBtn) exitImmersiveBtn.addEventListener('click', () => toggleImmersiveCleanMode(false));
 
   window.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'h' || e.key === 'H') toggleImmersiveCleanMode();
   });
 
