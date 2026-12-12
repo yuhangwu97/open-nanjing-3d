@@ -97,3 +97,22 @@ li,p { margin:6px 0; font-size:13px; line-height:1.75 }
   .tools button { white-space:nowrap }
   aside { z-index:1 }
 }
+
+#photo-strip { position:fixed; bottom:max(22px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:6px; white-space:nowrap }
+#photo-strip strong { min-width:6em; text-align:center }
+#photo-strip button { min-height:42px; min-width:42px }
+#photo-save { color:white; background:var(--pine) }
+@media(max-height:650px) {
+  .tools button { padding:5px }
+  .tools svg { width:16px }
+}
+@media(max-width:700px) and (min-height:421px) {
+  body:has(#guide-drawer:not(.panel-hidden-right)) .tools {
+    top:73px; transform:none; display:flex; width:auto; gap:3px;
+  }
+  body:has(#guide-drawer:not(.panel-hidden-right)) .tools :is(button,a) {
+    min-width:42px; padding:9px 7px; border:0; margin:0; white-space:nowrap;
+  }
+  body:has(#guide-drawer:not(.panel-hidden-right)) .tools svg { display:none }
+  body:has(#route-panel:not(.panel-hidden-left)) .tools { display:none }
+}

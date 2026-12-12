@@ -15,7 +15,7 @@ export function setupLighting(scene) {
     depthWrite: false,
     uniforms: {
       topColor: { value: new THREE.Color(0x3b82f6) },
-      bottomColor: { value: new THREE.Color(0xfef3c7) }
+      bottomColor: { value: new THREE.Color(0xffe3c1) }
     },
     vertexShader: `
       varying vec3 vWorldPos;
@@ -32,6 +32,7 @@ export function setupLighting(scene) {
       void main() {
         float h = clamp(normalize(vWorldPos).y, 0.0, 1.0);
         gl_FragColor = vec4(mix(bottomColor, topColor, pow(h, 0.55)), 1.0);
+        #include <colorspace_fragment>
       }
     `
   });
@@ -58,7 +59,7 @@ export function setupLighting(scene) {
     scene.add(hemiLight);
 
     sunLight = new THREE.DirectionalLight(0xfffbeb, 1.55);
-    sunLight.position.set(220, 310, 210);
+    sunLight.position.set(-940, 820, 470);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
@@ -69,7 +70,8 @@ export function setupLighting(scene) {
     sunLight.shadow.camera.right = sb;
     sunLight.shadow.camera.top = sb;
     sunLight.shadow.camera.bottom = -sb;
-    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.bias = -0.00015;
+    sunLight.shadow.normalBias = 0.4;
     scene.add(sunLight);
 
     // 夜景专属点光源组（同步适配 21 大地标新坐标）
@@ -77,6 +79,7 @@ export function setupLighting(scene) {
     function addNightGlowLight(x, y, z, colorHex, distance = 110, intensity = 0) {
       const pl = new THREE.PointLight(colorHex, intensity, distance);
       pl.position.set(x, y, z);
+      pl.visible = false;
       scene.add(pl);
       nightPointLights.push(pl);
     }
@@ -143,7 +146,7 @@ export function buildLeafParticles(scene, ctx) {
     leafGeo.setAttribute('color', new THREE.BufferAttribute(leafColArr, 3));
 
     leafMat = new THREE.PointsMaterial({
-      size: 1.15,
+      size: 0.5,
       vertexColors: true,
       transparent: true,
       opacity: 0.88
@@ -183,7 +186,7 @@ export function buildSkyClouds(scene) {
         metalness: 0.0,
         transparent: true,
         opacity: 0.88,
-        emissive: new THREE.Color(0xfef3c7),
+        emissive: new THREE.Color(0xffe3c1),
         emissiveIntensity: 0.25
       });
       const cloudBellyMat = new THREE.MeshStandardMaterial({
@@ -301,6 +304,8 @@ export function setupSkyClouds(scene, ctx) {
 export function applyEnvironmentMode(mode, targetScene) {
   const scene = targetScene || currentScene;
   if (!scene) return;
+  nightPointLights.forEach(light => { light.visible = mode === 'night'; });
+  mats.yangtzeWater.emissiveIntensity = mode === 'night' ? 0.06 : 0.25;
   ['btn-env-autumn', 'btn-env-summer', 'btn-env-night'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle('active', id === `btn-env-${mode}`);
@@ -308,11 +313,11 @@ export function applyEnvironmentMode(mode, targetScene) {
 
       if (mode === 'autumn') {
         wutongCrownMats.forEach((m, i) => m.color.setHex(autumnGolds[i]));
-        if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x3b82f6); skyDomeMat.uniforms.bottomColor.value.setHex(0xfef3c7); }
+        if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x3b82f6); skyDomeMat.uniforms.bottomColor.value.setHex(0xffe3c1); }
         if (nightStarsMat) nightStarsMat.opacity = 0.0;
-        if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0xfffbeb); cloudMatGlobal.emissive.setHex(0xfef3c7); cloudMatGlobal.opacity = 0.86; }
-        if (scene.background && scene.background.setHex) scene.background.setHex(0xfde68a);
-        if (scene.fog && scene.fog.color) scene.fog.color.setHex(0xfef3c7);
+        if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0xfffbeb); cloudMatGlobal.emissive.setHex(0xffe3c1); cloudMatGlobal.opacity = 0.86; }
+        if (scene.background && scene.background.setHex) scene.background.setHex(0xffe3c1);
+        if (scene.fog && scene.fog.color) scene.fog.color.setHex(0xffe3c1);
         if (hemiLight) hemiLight.intensity = 0.8;
         if (sunLight) {
           sunLight.intensity = 1.55;
@@ -360,11 +365,11 @@ export function applyEnvironmentMode(mode, targetScene) {
         if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x020617); skyDomeMat.uniforms.bottomColor.value.setHex(0x0f172a); }
         if (nightStarsMat) nightStarsMat.opacity = 0.85;
         if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0x1e293b); cloudMatGlobal.emissive.setHex(0x0f172a); cloudMatGlobal.opacity = 0.45; }
-        if (scene.background && scene.background.setHex) scene.background.setHex(0x060c18);
-        if (scene.fog && scene.fog.color) scene.fog.color.setHex(0x060c18);
-        if (hemiLight) hemiLight.intensity = 0.24;
+        if (scene.background && scene.background.setHex) scene.background.setHex(0x203958);
+        if (scene.fog && scene.fog.color) scene.fog.color.setHex(0x203958);
+        if (hemiLight) hemiLight.intensity = 0.34;
         if (sunLight) {
-          sunLight.intensity = 0.3;
+          sunLight.intensity = 0.47;
           sunLight.color.setHex(0x60a5fa);
         }
         if (leafMat) leafMat.opacity = 0.35;

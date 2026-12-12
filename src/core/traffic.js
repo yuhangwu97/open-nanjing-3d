@@ -12,6 +12,8 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
       const doubleYellowMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
       const laneDashMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.65 });
 
+      const dashGeometry = new THREE.BoxGeometry(0.14, 0.18, 4.2);
+
       // 1. 构建统一的 3D 实体城市路网网格（含中央双黄线柏油机动车道与两侧浅灰人行道）
       CITY_ROAD_SEGMENTS.forEach((seg) => {
         const vec = new THREE.Vector3().subVectors(seg.p2, seg.p1);
@@ -37,13 +39,15 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
         });
 
         // 机动车道两侧白色虚线分道线
-        for (let z = -len * 0.46; z <= len * 0.46; z += 10) {
-          [-2.35, 2.35].forEach(lx => {
-            const dash = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 4.2), laneDashMat);
-            dash.position.set(lx, 0.09, z);
-            roadUnit.add(dash);
-          });
+        const count = Math.ceil(len * 0.92 / 10);
+        const dashes = new THREE.InstancedMesh(dashGeometry, laneDashMat, count * 2);
+        const offset = new THREE.Matrix4();
+        for (let i = 0; i < count; i++) {
+          const z = -len * 0.46 + i * 10;
+          dashes.setMatrixAt(i * 2, offset.makeTranslation(-2.35, 0.09, z));
+          dashes.setMatrixAt(i * 2 + 1, offset.makeTranslation(2.35, 0.09, z));
         }
+        roadUnit.add(dashes);
 
         // 两侧抬高式浅灰花岗岩人行道 (宽 2.2m, 位于 X = ±5.8m)
         [-5.8, 5.8].forEach(sx => {

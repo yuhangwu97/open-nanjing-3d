@@ -6,8 +6,8 @@
 **A Community-Driven 3D Digital Sand Table & Tour Guide for Nanjing Landmarks**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg?style=flat-square)](LICENSE)
-[![Three.js](https://img.shields.io/badge/Three.js-r160-blue.svg?style=flat-square&logo=three.js)](https://threejs.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF.svg?style=flat-square&logo=vite)](https://vitejs.dev/)
+[![Three.js](https://img.shields.io/badge/Three.js-r186-blue.svg?style=flat-square&logo=three.js)](https://threejs.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.x-646CFF.svg?style=flat-square&logo=vite)](https://vitejs.dev/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
 [![Wishlist](https://img.shields.io/badge/Wishlist-100%2B%20Landmarks-orange.svg?style=flat-square)](LANDMARKS_WISHLIST.md)
 [![GitHub stars](https://img.shields.io/github/stars/yuhangwu97/open-nanjing-3d?style=flat-square)](https://github.com/yuhangwu97/open-nanjing-3d)
@@ -25,6 +25,12 @@
 ![金陵漫游全景](docs/atlas.jpg)
 
 选择底部路线查看各站，或用左上角搜索全城地标。点选地标切换机位，手机上可以横滑路线栏。按 H 切换纯享模式，按 Esc 收起导览。地图以示意布局呈现，街区纹理和路线连线仅用于展示。
+
+右侧「取景」提供长江大桥、河西双塔、紫峰天际线和钟山远眺四个机位。先选深秋、盛夏或夜游，再进入取景。可以手动拖动和缩放，点击「保存图片」下载当前画面的 PNG。退出时会回到原来的机位。
+
+![河西双塔取景](docs/hexi.jpg)
+
+街区由固定种子生成，建筑和道路沿用沙盘坐标。调整地标或机位后运行 `node --test tests/*.test.js`，检查新楼是否侵占主路、预留区域或挡住地标中心视线。
 
 ## 🌟 项目简介 (Overview)
 

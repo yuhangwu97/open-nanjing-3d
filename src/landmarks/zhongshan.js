@@ -56,8 +56,8 @@ export default {
       const cPine = new THREE.Color(0x1b3b22);
       const cMaple = new THREE.Color(0xb45309);
       const cGold = new THREE.Color(0xd97706);
-      const cRock = new THREE.Color(0x64748b);
-      const cPeak = new THREE.Color(0x94a3b8);
+      const cRock = new THREE.Color(0x355439);
+      const cPeak = new THREE.Color(0x537148);
 
       for (let i = 0; i < posAttr.count; i++) {
         const vx = posAttr.getX(i) + 525;

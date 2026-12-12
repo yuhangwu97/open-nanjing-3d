@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
+  foothill,
   sharedGeos,
   createChineseRoof,
   createBalustradeSegment,
@@ -162,7 +163,7 @@ export default {
         if (h > 2.2) {
           h += (Math.sin(lx * 0.11 + lz * 0.09) * 1.3 + Math.cos(lx * 0.08 - lz * 0.11) * 1.0) * Math.min(1, h / 16);
         }
-        return Math.max(0.4, h);
+        return foothill(lx, lz, 110, 92.5, Math.max(0.4, h));
       }
 
       for (let i = 0; i < nsPos.count; i++) {

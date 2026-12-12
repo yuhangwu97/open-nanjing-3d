@@ -149,7 +149,7 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
   }
 
   window.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || document.body.classList.contains('immersive-clean')) return;
     setRoutePanelOpen(false);
     closeGuide();
   });
@@ -186,6 +186,9 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
   return {
     setRoutePanelOpen,
     rebuild3DRouteSpline,
+    setPhotographing(active) {
+      routeCurveGroup.visible = !active && lineToggle.getAttribute('aria-pressed') === 'true';
+    },
     resolveSpot(id) {
       if (!ROUTES_DB[currentRouteId].stops.includes(id)) rebuild3DRouteSpline('all');
     },

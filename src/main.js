@@ -1,3 +1,6 @@
+import { setupPostcards } from './ui/postcards.js';
+import { batchVegetation } from './core/batches.js';
+import { buildCity, buildRidges } from './core/city.js';
 import { buildAtlas } from './ui/atlas.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -29,8 +32,8 @@ import { setupEnvControls } from './ui/env-controls.js';
 const container = document.getElementById('canvas-container');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xfde68a);
-scene.fog = new THREE.FogExp2(0xfef3c7, 0.00039);
+scene.background = new THREE.Color(0xffe3c1);
+scene.fog = new THREE.FogExp2(0xffe3c1, 0.00027);
 
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 4500);
 camera.position.set(10, 810, 1180);
@@ -76,6 +79,7 @@ const ctx = {
     camTween = null;
   },
   applyEnvironmentMode(mode) {
+    setCityMode(mode);
     applyEnvironmentMode(mode);
   }
 };
@@ -90,6 +94,8 @@ controls.addEventListener('start', () => {
 // ============================================================================
 setupLighting(scene);
 buildSandboxTableBase(scene, mats);
+buildRidges(scene);
+const setCityMode = buildCity(scene);
 buildYangtzeRiver(scene, mats, ctx);
 setupSkyClouds(scene, ctx);
 buildLeafParticles(scene, ctx);
@@ -99,6 +105,7 @@ setupTraffic(scene, mats, ctx);
 // 4. 加载全域 22 大地标 3D 模型
 // ============================================================================
 loadAllLandmarks(scene, ctx);
+batchVegetation(scene);
 
 // ============================================================================
 // 5. 相机平滑飞行控制 (Camera Flight Animation)
@@ -153,7 +160,9 @@ routesCtrl = setupRoutes(
 );
 
 walkthroughCtrl = setupWalkthrough(camera, controls, ctx);
-setupEnvControls(applyEnvironmentMode, (visible) => pinsCtrl.setPinsVisible(visible));
+const env = setupEnvControls(ctx.applyEnvironmentMode, visible => pinsCtrl.setPinsVisible(visible));
+const exitPhoto = setupPostcards(ctx, flyToCamera, env.toggleImmersiveCleanMode, routesCtrl);
+document.addEventListener('exit-immersive', exitPhoto);
 
 const overviewBtn = document.getElementById('btn-sandbox-overview');
 if (overviewBtn) overviewBtn.addEventListener('click', goToFullSandboxOverview);

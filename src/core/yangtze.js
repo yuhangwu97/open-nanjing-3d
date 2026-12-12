@@ -68,13 +68,25 @@ export function buildYangtzeRiver(scene, mats, ctx) {
       for (const end of [0, riverSegs]) {
         const left = leftBankPts[end];
         const right = rightBankPts[end];
-        const edge = point => end === 0 ? [point.x, 0.22, 1070] : [1280, 0.22, point.z + 14];
-        const vertices = [...edge(left), ...edge(right), left.x, 0.22, left.z, right.x, 0.22, right.z];
+        // The upstream bank turns west before it reaches the airport.
+        const sections = end === 0
+          ? [[-780,-540,1070],[-772,-530,723],[-730,-482,613],[-651,-442,552],
+             [-573,-407,532],[-538,-323,512],[left.x,right.x,left.z]]
+          : [[left.x,right.x,left.z,right.z],[1280,1280,left.z+14,right.z+14]];
+        const vertices = [], uv = [], indices = [];
+        sections.forEach(([a,b,z1,z2=z1], i) => {
+          vertices.push(a,0.22,z1,b,0.22,z2);
+          const u = end === 0 ? (505-z1)/100 : 24+i;
+          uv.push(u,0,u,3.5);
+          if (i) {
+            const k = 2*i;
+            indices.push(k-2,k-1,k,k-1,k+1,k);
+          }
+        });
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-        geometry.setAttribute('uv', new THREE.Float32BufferAttribute(
-          end === 0 ? [-6, 0, -6, 3.5, 0, 0, 0, 3.5] : [25, 0, 25, 3.5, 24, 0, 24, 3.5], 2));
-        geometry.setIndex(end === 0 ? [0, 1, 2, 1, 3, 2] : [2, 3, 0, 3, 1, 0]);
+        geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geometry.setIndex(indices);
         geometry.computeVertexNormals();
         extensions.push(geometry);
         group.add(new THREE.Mesh(geometry, mats.yangtzeWater));
@@ -85,7 +97,7 @@ export function buildYangtzeRiver(scene, mats, ctx) {
         map: yangtzeShimmerTex,
         color: 0xe0f2fe,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.065,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending
       });
@@ -245,6 +257,31 @@ export function buildYangtzeRiver(scene, mats, ctx) {
 
       // 6.5 长江半圆弧形航道 11 艘豪华游轮与万吨集装箱货轮船队（全部沿 YANGTZE_MAIN_CURVE 实时曲线巡航！）
       // -------------------------------------------------------------------------
+      // Soft V-shaped foam, fading toward the stern trail.
+      const foam = document.createElement('canvas');
+      foam.width = 256;
+      foam.height = 128;
+      const brush = foam.getContext('2d');
+      for (let i=0;i<256;i++) {
+        const spread = 12 + (255-i)*0.17;
+        for (const sign of [-1,1]) {
+          const y = 64 + sign*(spread+Math.sin(i/5)*1.7);
+          brush.fillStyle = `rgba(220,250,255,${0.85*i/256})`;
+          brush.fillRect(i,y,1,2.5+2*Math.sin(i/4));
+          brush.fillStyle = `rgba(190,235,249,${0.46*i/256})`;
+          brush.fillRect(i,y-sign*8,1,5+3*Math.cos(i/7));
+        }
+      }
+      const wakeGeometry = new THREE.PlaneGeometry(29,16);
+      const wakeMaterial = new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(foam),
+        transparent:true, depthWrite:false, side:THREE.DoubleSide});
+      function makeWake() {
+        const wake = new THREE.Mesh(wakeGeometry,wakeMaterial);
+        wake.rotation.x = -Math.PI/2;
+        wake.position.set(-25,0.4,0);
+        return wake;
+      }
+
       function createCargoShipMesh(hullColor, scale = 1.0) {
         const ship = new THREE.Group();
         const hullMat = new THREE.MeshStandardMaterial({ color: hullColor, roughness: 0.55 });
@@ -280,12 +317,7 @@ export function buildYangtzeRiver(scene, mats, ctx) {
           });
         });
 
-        const wake = new THREE.Mesh(
-          new THREE.PlaneGeometry(12, 4.5),
-          new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
-        );
-        wake.rotation.x = -Math.PI / 2;
-        wake.position.set(-19, 0.32, 0);
+        const wake = makeWake();
         ship.add(wake);
 
         ship.scale.setScalar(scale);
@@ -322,12 +354,7 @@ export function buildYangtzeRiver(scene, mats, ctx) {
         const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.85, 2.6, 12), mats.aotiCrimsonArch);
         funnel.rotation.z = 0.22;
         funnel.position.set(-5.5, 8.8, 0);
-        const wake = new THREE.Mesh(
-          new THREE.PlaneGeometry(14, 4.8),
-          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
-        );
-        wake.rotation.x = -Math.PI / 2;
-        wake.position.set(-18.5, 0.32, 0);
+        const wake = makeWake();
         cruise.add(sunCanopy, pool, funnel, wake);
 
         cruise.scale.setScalar(scale);

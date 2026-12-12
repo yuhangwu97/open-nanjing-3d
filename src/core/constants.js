@@ -106,7 +106,10 @@ export function getPurpleMountainHeight(x, z) {
     }
   }
 
-  return Math.max(0, h);
+  // Feather the edges of the 290 × 300 terrain into the surrounding plain.
+  const edge = Math.min(145-Math.abs(x-525), 150-Math.abs(z+130));
+  const foot = THREE.MathUtils.smoothstep(edge, 0, 27);
+  return Math.max(0, h) * foot;
 }
 
 // 半圆弧形长江主航道中心曲线：从西南鱼嘴、江心洲向北流经下关长江大桥，再呈柔美半圆弧线外扩绕过主城北侧（Z = -495 ~ -545，与紫金山 Z=-155 拉开逾 340 单位陆地距离）流向东北栖霞山
@@ -150,6 +153,7 @@ export const CITY_ROAD_SEGMENTS = [
   // (3) 水西门大街—玄武大道东西干线（连接纪念馆南侧、奥体东北侧与钟山北麓）
   { p1: new THREE.Vector3(-115, 0, -82),  p2: new THREE.Vector3(345,  0, -82),  carCount: 10, speed: 25, pedCount: 8 },
   { p1: new THREE.Vector3(345,  0, -265), p2: new THREE.Vector3(790,  0, -315), carCount: 10, speed: 26, pedCount: 8 },
+  { p1: new THREE.Vector3(345, 0, -265), p2: new THREE.Vector3(345, 0, 25), carCount: 8, speed: 21, pedCount: 8 },
   // (4) 夫子庙—紫峰—中华门景观大道（连接中华门北侧、夫子庙天下文枢大广场与紫峰大厦南侧）
   { p1: new THREE.Vector3(-42,  0, 145),  p2: new THREE.Vector3(345,  0, 145),  carCount: 10, speed: 22, pedCount: 10 },
   // (5) 河西新城江东中路南北纵轴大道（从纪念馆南侧 Z=-82 向南延伸至 Z=285，避开纪念馆与奥体中心）

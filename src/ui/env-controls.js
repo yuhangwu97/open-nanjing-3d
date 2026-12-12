@@ -23,7 +23,12 @@ export function setupEnvControls(applyEnvMode, onTogglePins) {
   function toggleImmersiveCleanMode(forceState) {
     const next = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('immersive-clean');
     document.body.classList.toggle('immersive-clean', next);
-    if (exitImmersiveBtn) exitImmersiveBtn.classList.toggle('hidden', !next);
+    if (exitImmersiveBtn) {
+      exitImmersiveBtn.classList.toggle('hidden', !next);
+      exitImmersiveBtn.textContent = document.getElementById('photo-strip').classList.contains('hidden')
+        ? '退出纯享' : '退出取景';
+    }
+    if (!next) document.dispatchEvent(new Event('exit-immersive'));
   }
 
   if (btnImmersive) btnImmersive.addEventListener('click', () => toggleImmersiveCleanMode(true));
@@ -31,6 +36,7 @@ export function setupEnvControls(applyEnvMode, onTogglePins) {
 
   window.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape' && document.body.classList.contains('immersive-clean')) toggleImmersiveCleanMode(false);
     if (e.key === 'h' || e.key === 'H') toggleImmersiveCleanMode();
   });
 

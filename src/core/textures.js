@@ -1,3 +1,4 @@
+import { blocks, blockSize, onLand } from './districts.js';
 import * as THREE from 'three';
 import { YANGTZE_MAIN_CURVE } from './constants.js';
 
@@ -194,8 +195,8 @@ export function createMasterplanGroundTexture() {
 
       // 1. 细腻自然生态基底渐变
       const bgGrad = ctx.createRadialGradient(toU(20), toV(40), 120, toU(0), toV(45), 1750);
-      bgGrad.addColorStop(0, '#34493e');
-      bgGrad.addColorStop(0.55, '#28422b');
+      bgGrad.addColorStop(0, '#3d5945');
+      bgGrad.addColorStop(0.55, '#21462f');
       bgGrad.addColorStop(1, '#1c3120');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, 2048, 2048);
@@ -251,33 +252,20 @@ export function createMasterplanGroundTexture() {
       }
 
       // Stylized neighbourhood texture only, independent of navigable roads.
-      for (const [x, z, angle, columns, rows] of [
-        [-114, -120, -0.12, 7, 9], [-242, 120, 0.18, 4, 6],
-        [78, -80, 0.14, 5, 8], [-102, 228, -0.04, 6, 6],
-        [-745, -362, -0.28, 7, 9], [-727, 180, 0.2, 5, 6],
-        [140, 154, 0.31, 6, 6], [180, -402, 0.14, 7, 4]
-      ]) {
-        ctx.save();
-        ctx.translate(toU(x), toV(z));
-        ctx.rotate(angle);
-        for (let i = 0; i < columns; i++) {
-          for (let j = 0; j < rows; j++) {
-            const park = (i * 3 + j * 7) % 9 === 0;
-            ctx.fillStyle = park ? '#11613980' : '#dcd6bc32';
-            ctx.fillRect(i * 29, j * 37, 26, 34);
-            if (park) continue;
-            ctx.fillStyle = '#1e374535';
-            for (let k = 0; k < 3; k++) {
-              ctx.fillRect(i * 29 + 3, j * 37 + 3 + k * 10, 12 + (j + k) % 8, 6);
-            }
-          }
+      for (const [x,z,nx,nz] of blocks) {
+        for (let i=0; i<nx; i++) for (let j=0; j<nz; j++) {
+          if (!onLand(x+i*blockSize, z+j*blockSize, 18)) continue;
+          const u = toU(x+(i-0.5)*blockSize), v = toV(z+(j-0.5)*blockSize);
+          ctx.fillStyle = '#172e39a0';
+          ctx.fillRect(u,v,toW(blockSize)+1,blockSize+1);
+          ctx.fillStyle = '#495d51';
+          ctx.fillRect(u+2,v+2,toW(blockSize)-4,blockSize-4);
         }
-        ctx.restore();
       }
 
       // 4. 在沙盘底图上同步绘制半圆弧形长江深蓝河床与浅水滩涂光晕，增强江水纵深层次感
       ctx.save();
-      ctx.lineCap = 'round';
+      ctx.lineCap = 'butt';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
       ctx.lineWidth = toW(165);

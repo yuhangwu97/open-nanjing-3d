@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
+  foothill,
   sharedGeos,
   createChineseRoof,
   createBalustradeSegment,
@@ -74,13 +75,13 @@ export default {
         if (h > 2.5) {
           h += (Math.sin(lx * 0.12 + lz * 0.09) * 2.8 + Math.cos(lx * 0.08 - lz * 0.11) * 2.2) * Math.min(1, h / 22);
         }
-        return Math.max(0, h);
+        return foothill(lx, lz, 103, 69, Math.max(0, h));
       }
 
       for (let i = 0; i < qxPos.count; i++) {
         const vx = qxPos.getX(i), vz = qxPos.getZ(i);
         const rawY = getQixiaHeight(vx, vz);
-        const vy = rawY < 0.8 ? 0.45 : rawY + 0.6;
+        const vy = rawY < 0 ? rawY : rawY + 0.6;
         qxPos.setY(i, vy);
 
         // 全山地表铺满落红枫叶毯与丹枫渐变色（漫山红遍、层林尽染）

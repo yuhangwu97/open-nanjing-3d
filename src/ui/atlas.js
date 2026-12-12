@@ -25,6 +25,7 @@ export function buildAtlas(routesDB) {
     'btn-toggle-route-panel': 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
     'btn-sandbox-overview': 'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M16 7l-2 7-6 3 2-7z',
     'btn-toggle-pins': 'M12 22S4 14 4 10a8 8 0 0 1 16 0c0 4-8 12-8 12M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    'btn-photo': 'M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
     'btn-immersive': 'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',
     'btn-env-autumn': 'M3 21L16 8M6 18Q-1 6 21 3Q21 23 6 18Z',
     'btn-env-summer': 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',

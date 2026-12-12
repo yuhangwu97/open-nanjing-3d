@@ -26,10 +26,17 @@
     <button id="btn-sandbox-overview" title="恢复初始视角">全景</button>
     <button id="btn-toggle-pins" class="active" aria-pressed="true">标注</button>
     <button id="btn-line" class="hidden" title="显示或隐藏路线" aria-pressed="true">连线</button>
+    <button id="btn-photo" title="选择城市机位并保存图片">取景</button>
     <button id="btn-immersive" title="隐藏界面 (H)">纯享</button>
     <a href="https://github.com/yuhangwu97/open-nanjing-3d" target="_blank" rel="noopener">源码</a>
   </nav>
   <button id="btn-exit-immersive" class="paper hidden">退出纯享</button>
+  <nav id="photo-strip" class="paper hidden" aria-label="城市取景">
+    <button id="photo-prev" aria-label="上一机位">←</button>
+    <strong id="photo-name" aria-live="polite"></strong>
+    <button id="photo-next" aria-label="下一机位">→</button>
+    <button id="photo-save">保存图片</button>
+  </nav>
   <nav id="routes" aria-label="主题路线"></nav>
   <aside id="route-panel" class="paper panel-hidden-left">
     <div class="row"><h2 id="route-title"></h2><button id="btn-hide-route-panel" aria-label="关闭路线">×</button></div>

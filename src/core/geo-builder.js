@@ -410,3 +410,11 @@ export function createLushGreenTree(scale = 1.0, seed = 0) {
         t.scale.setScalar(scale);
         return t;
       }
+
+// Blend the outer strip of mountain meshes into the table, including the
+// ground height used when placing trees and paths on the slopes.
+export function foothill(x, z, halfWidth, halfDepth, height) {
+  const radius = Math.hypot(x / halfWidth, z / halfDepth);
+  const edge = radius + 0.035 * Math.sin(x / 9 + z / 12);
+  return THREE.MathUtils.lerp(height, -0.7, THREE.MathUtils.smoothstep(edge, 0.72, 1.02));
+}

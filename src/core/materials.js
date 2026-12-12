@@ -24,6 +24,7 @@ export const wutongCrownMats = [
     export const willowFoliageMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.75 });
 
 export const yangtzeShimmerTex = createShimmeringWaterTexture('#0369a1', '#0284c7', 'rgba(254, 249, 195, 0.92)', 'rgba(125, 211, 252, 0.72)');
+yangtzeShimmerTex.repeat.set(1.5, 1);
     export const lakeShimmerTex = createShimmeringWaterTexture('#0d9488', '#0284c7', 'rgba(254, 249, 195, 0.85)', 'rgba(153, 246, 228, 0.65)');
     const mingBrickWallTex = createMingBrickWallTexture();
 
@@ -173,16 +174,16 @@ export const yangtzeShimmerTex = createShimmeringWaterTexture('#0369a1', '#0284c
       pineNeedles: new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.82 }),
       cypressNeedles: new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.85 }),
       yangtzeWater: new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
+        color: 0x68dccb,
         map: yangtzeShimmerTex,
         bumpMap: yangtzeShimmerTex,
         bumpScale: 0.25,
         roughness: 0.09,
-        metalness: 0.72,
+        metalness: 0.18,
         side: THREE.DoubleSide,
-        emissive: new THREE.Color(0x0284c7),
+        emissive: new THREE.Color(0x169698),
         emissiveMap: yangtzeShimmerTex,
-        emissiveIntensity: 0.45
+        emissiveIntensity: 0.25
       }),
       lakeWater: new THREE.MeshStandardMaterial({
         color: 0x2dd4bf,
