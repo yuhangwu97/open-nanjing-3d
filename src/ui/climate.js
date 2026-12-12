@@ -164,6 +164,7 @@ export function setupClimate(ctx, setCityMode) {
       walking ? ctx.camera.position : ctx.controls.target,
       walking || ctx.camera.position.distanceTo(ctx.controls.target) < (streets ? 45 : 165),
     );
+    ctx.rain = amounts.rain;
     ctx.summer = season === 'summer';
     setCityMode(season, night);
     rain(ctx.camera, dt, amounts.rain, walking);

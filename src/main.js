@@ -1,3 +1,4 @@
+import { citySound } from './core/sound.js';
 import { setupCruise } from './ui/cruise.js';
 import { setupMetro } from './ui/metro.js';
 import { setupFraming } from './ui/framing.js';
@@ -98,7 +99,7 @@ controls.addEventListener('start', () => {
 // ============================================================================
 // 3. 构建核心环境、地形、水系与交通
 // ============================================================================
-setupLighting(scene);
+setupLighting(scene,camera);
 const sandbox=new THREE.Group();
 scene.add(sandbox);
 buildSandboxTableBase(sandbox, mats);
@@ -177,6 +178,7 @@ function stopMotion() {
     ctx.stopTween();
   }
 }
+ctx.sound=citySound(ctx);
 const explore=setupExplore(ctx,sandbox,()=>{
   const guideWasOpen = !document.getElementById('guide-drawer').classList.contains('panel-hidden-right');
   stopMotion();
@@ -235,6 +237,7 @@ function animate() {
   const elapsed = clock.getElapsed();
 
   if (metro.active) {
+    ctx.sound.update(false);
     metro.update(dt);
     return;
   }
@@ -265,6 +268,7 @@ function animate() {
   ctx.night = night;
   setBaoenNight(night);
   explore.update(dt,elapsed,night);
+  ctx.sound.update(explore.walking || (ctx.cruise !== null && ctx.sailing));
   if (!explore.active && ctx.cruise === null) pinsCtrl.update3DMapPins();
   renderer.render(scene, camera);
 }
@@ -285,6 +289,9 @@ const mode = new URLSearchParams(location.search).get('mode');
 if (mode === 'cruise') cruise.start();
 if (mode === 'metro') metro.open();
 if (mode === 'avenue') explore.avenue();
+if (mode === 'market') explore.market();
+if (mode === 'jiangbei') explore.jiangbei();
+if (mode === 'ride') explore.ride();
 if (mode === 'walk') explore.enter(true);
 animate();
 document.getElementById('loading').remove();

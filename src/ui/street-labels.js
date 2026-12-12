@@ -1,3 +1,4 @@
+import { northBank } from '../data/banks.js';
 import { Vector3, Matrix4 } from 'three';
 import { places } from '../data/places.js';
 import { SCALE } from '../core/streets.js';
@@ -18,7 +19,7 @@ export function streetLabels(names, locate) {
       y: place.label || (place.id ? 48 : 2),
     });
   }
-  for (const p of places) add(p, false);
+  for (const p of [...places, ...northBank]) add(p, false);
   const longest = new Map();
   for (const [name, ...line] of names) {
     let len = 0;

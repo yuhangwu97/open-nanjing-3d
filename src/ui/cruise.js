@@ -21,7 +21,7 @@ export function setupCruise(ctx, climate, routes, explore, stopMotion) {
     previous,
     restoreTime;
   function setPlaying(value) {
-    playing = value;
+    ctx.sailing = playing = value;
     play.textContent = playing ? '暂停' : ctx.cruise === 1 ? '重播' : '继续';
   }
   function update(dt) {

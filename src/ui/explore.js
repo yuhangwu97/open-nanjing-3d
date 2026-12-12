@@ -1,12 +1,16 @@
+import { setupRide } from './ride.js';
+import { atMarket } from '../data/market.js';
+import { bounds, inMap, mergeBanks, northBank } from '../data/banks.js';
 import { setMode } from './mode.js';
 import { stations, stationLabel } from '../data/metro.js';
 import { streetLabels } from './street-labels.js';
 import { places, bearing } from '../data/places.js';
 import * as THREE from 'three';
-import { closest, makeStreets, EDGE, SCALE } from '../core/streets.js';
+import { closest, makeStreets, SCALE } from '../core/streets.js';
 
 const el = (id) => document.getElementById(id);
 const center = places[0];
+const destinations = places.concat(northBank);
 export function setupExplore(ctx, sandbox, prepare) {
   const { scene, camera, controls, renderer } = ctx;
   const canvas = renderer.domElement;
@@ -28,6 +32,17 @@ export function setupExplore(ctx, sandbox, prepare) {
     currentName = '',
     lastUpdate = -1;
   const loc = { ...center };
+  const cycle = setupRide(
+    camera,
+    (point) => {
+      loc.x = point.x;
+      loc.z = point.z;
+      yaw = point.yaw;
+      pitch = -0.03;
+      lastUpdate = -1;
+    },
+    () => ctx.sound.bell(),
+  );
   let nearby = [],
     mapX = Infinity,
     mapZ = Infinity;
@@ -44,6 +59,7 @@ export function setupExplore(ctx, sandbox, prepare) {
   const excursion = el('station-trip');
   function pauseForCruise() {
     if (!walking) return;
+    cycle.hide();
     reset();
     active = walking = false;
     world.group.visible = false;
@@ -75,11 +91,14 @@ export function setupExplore(ctx, sandbox, prepare) {
   async function load() {
     if (world) return;
     if (!pending)
-      pending = fetch('./map/nanjing.json')
-        .then((r) => {
+      pending = Promise.all(
+        ['nanjing', 'jiangbei'].map(async (name) => {
+          const r = await fetch('./map/' + name + '.json');
           if (!r.ok) throw Error('map ' + r.status);
           return r.json();
-        })
+        }),
+      )
+        .then(([core, outer]) => mergeBanks(core, outer))
         .then((data) => {
           world = makeStreets(data, ctx.landmarks);
           world.labels = streetLabels(data.names, (name) => {
@@ -89,7 +108,10 @@ export function setupExplore(ctx, sandbox, prepare) {
           world.group.visible = false;
           scene.add(world.group);
           const options = document.createDocumentFragment();
-          for (const name of new Set([...places.map((p) => p.name), ...world.names.map((l) => l[0])])) {
+          for (const name of new Set([
+            ...destinations.map((p) => p.name),
+            ...world.names.map((l) => l[0]),
+          ])) {
             const option = document.createElement('option');
             option.value = name;
             options.append(option);
@@ -100,6 +122,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     return pending;
   }
   function lens(fov, near) {
+    camera.far = active ? 15000 : 4500;
     camera.fov = fov;
     camera.near = near;
     camera.updateProjectionMatrix();
@@ -110,6 +133,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     world.station(null);
     focus(place);
     walking = false;
+    cycle.hide();
     keys.clear();
     pad.clear();
     drag = null;
@@ -117,7 +141,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     lens(44, place?.eye ? 0.08 : 0.5);
     controls.enabled = true;
     controls.minDistance = place?.eye ? 2 : 23;
-    controls.maxDistance = 2100;
+    controls.maxDistance = 14000;
     controls.target.set(x * SCALE, 0, z * SCALE);
     camera.position.set(x * SCALE, altitude, z * SCALE + altitude * 0.52);
     if (place?.eye) {
@@ -134,12 +158,12 @@ export function setupExplore(ctx, sandbox, prepare) {
   async function enter(startWalking, place) {
     if (active || pending) return;
     status.hidden = false;
-    status.textContent = '正在加载南京主城…';
+    status.textContent = '正在加载长江两岸路网…';
     try {
       await load();
     } catch (err) {
       console.error(err);
-      status.textContent = '路网加载失败，请重试';
+      status.textContent = '两岸路网加载失败，请重试';
       return;
     }
     status.hidden = true;
@@ -159,12 +183,13 @@ export function setupExplore(ctx, sandbox, prepare) {
     input.value = place?.name || '';
     if (startWalking && place?.walk) walkTo(place);
     else if (startWalking) {
-      if (walk(-155, 193)) {
+      if (walk(-159, 207, null, null, { x: -159, z: 207, yaw: 1.41, pitch: 0.035 })) {
         streetMode = 'walk';
         setMode(streetMode);
       }
-    }
-    else aerial(place?.x ?? center.x, place?.z ?? center.z, place ? 100 : 500, place);
+    } else if (place) aerial(place.x, place.z, 100, place);
+    else if (camera.aspect < 0.7) aerial(-3960, -3850, 3020);
+    else aerial(-5750, -4090, 2240);
   }
   function back() {
     if (!active) return;
@@ -173,6 +198,8 @@ export function setupExplore(ctx, sandbox, prepare) {
       else aerial(loc.x, loc.z, 165);
       return;
     }
+    streetMode = null;
+    setMode(null);
     active = false;
     world.group.visible = false;
     sandbox.visible = true;
@@ -208,27 +235,74 @@ export function setupExplore(ctx, sandbox, prepare) {
       setMode(streetMode);
     }
   }
+  const snack = el('snack'),
+    note = el('snack-note'),
+    toggle = el('snack-toggle');
+  let stall;
+  function showStall(next) {
+    if (next === stall) return;
+    stall = next;
+    snack.hidden = !stall;
+    note.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    if (stall) {
+      toggle.textContent = stall.name + ' · 看招牌';
+      note.textContent = stall.detail;
+    }
+  }
+  toggle.onclick = () => {
+    note.hidden = !note.hidden;
+    toggle.setAttribute('aria-expanded', !note.hidden);
+    toggle.textContent = stall.name + (note.hidden ? ' · 看招牌' : ' · 收起');
+  };
+  async function market() {
+    if (!active) await enter(false);
+    if (!active) return;
+    input.value = '箍桶巷';
+    const pose = { ...atMarket(-10, 0.74), yaw: -0.57, pitch: 0.055 };
+    walk(pose.x, pose.z, null, null, pose);
+    streetMode = 'market';
+    setMode(streetMode);
+  }
+  el('market-hop').onclick = el('market-go').onclick = market;
+  async function ride() {
+    if (!active) await enter(false);
+    if (!active) return;
+    input.value = '南京长江大桥';
+    const point = world.bridge.sample(1680);
+    walk(point.x, point.z, null, null, point);
+    cycle.cross(world.bridge);
+    streetMode = 'ride';
+    setMode(streetMode);
+  }
+  el('bridge-ride').onclick = ride;
   function walk(x, z, place, station, pose) {
     const point = pose || (place && world.free(x, z) ? { x, z } : world.landing(x, z));
     if (!point) {
       hint.textContent = '附近无可用道路';
       return;
     }
+    cycle.hide();
     reset();
+    if (streetMode) setMode(null);
     streetMode = null;
     exitName = station;
-    excursion.hidden = !['夫子庙', '苜蓿园', '下马坊'].includes(station);
+    excursion.hidden = !['夫子庙', '苜蓿园', '下马坊', '长江大桥北'].includes(station);
     if (!excursion.hidden) {
       const river = station === '夫子庙';
       excursion.textContent = river ? '乘画舫夜游 →' : '去梧桐大道 →';
       excursion.onclick = river ? () => el('btn-cruise').click() : avenue;
+    }
+    if (station === '长江大桥北') {
+      excursion.textContent = '去大桥骑行 →';
+      excursion.onclick = ride;
     }
     const stationYaw = world.station(station, point, camera.aspect);
     walking = true;
     loc.x = point.x;
     loc.z = point.z;
     yaw = stationYaw ?? point.yaw ?? 0;
-    pitch = pose ? 0.16 : 0.055;
+    pitch = pose?.pitch ?? (pose ? 0.16 : 0.055);
     focus(place);
     faceTarget();
     step = 0;
@@ -295,9 +369,13 @@ export function setupExplore(ctx, sandbox, prepare) {
     if (!query) return;
     const exactRoad = world.names.some((line) => line[0] === query);
     const place =
-      places.find((p) => p.name === query) ||
+      destinations.find((p) => p.name === query) ||
       (!exactRoad &&
-        places.find((p) => query.length > 1 && (p.name.includes(query) || query.includes(p.name))));
+        destinations.find(
+          (p) => query.length > 1 && (p.name.includes(query) || query.includes(p.name)),
+        ));
+    if (['老门东', '小吃街', '箍桶巷'].includes(query)) return market();
+    if (query === '江北') return jiangbei();
     if (place) {
       input.value = place.name;
       aerial(place.x, place.z, 100, place);
@@ -314,6 +392,16 @@ export function setupExplore(ctx, sandbox, prepare) {
     aerial(road.x, road.z, 120);
     input.blur();
   }
+  async function jiangbei() {
+    if (!active) await enter(false);
+    if (!active) return;
+    input.value = '江北';
+    aerial(-8130, -7500, Math.min(2900, Math.max(1600, 1450 / camera.aspect)));
+    hint.textContent = '江北 · 选择地标或点路面落地';
+    setMode('jiangbei');
+    streetMode = 'jiangbei';
+  }
+  el('north-bank').onclick = jiangbei;
   el('street-search').onsubmit = locate;
   el('btn-streets').onclick = () => enter(false);
   el('btn-avenue').onclick = avenue;
@@ -322,23 +410,31 @@ export function setupExplore(ctx, sandbox, prepare) {
   el('walk-back').onclick = back;
   el('street-reset').onclick = () => {
     input.value = '';
-    aerial(center.x, center.z, 1250);
+    aerial(-8292, -6219, Math.min(11100, Math.max(5300, 5700 / camera.aspect)));
   };
   land.onclick = () =>
     selected?.walk ? walkTo(selected) : walk(controls.target.x / SCALE, controls.target.z / SCALE);
   const reset = () => {
+    cycle.reset();
     keys.clear();
     pad.clear();
     drag = null;
   };
   window.addEventListener('blur', reset);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) reset();
+  });
   window.addEventListener('keydown', (e) => {
     if (document.getElementById('metro').open || !active || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') {
       back();
       return;
     }
-    if (walking && !e.target.matches('input,select') && /^(Key[WASD]|Arrow|Shift)/.test(e.code)) {
+    if (!walking || e.target.matches('select,input:not([type=range])')) return;
+    if (!e.repeat && e.code === 'KeyB') el('bike').click();
+    if (!e.repeat && e.code === 'KeyR' && cycle.riding) el('bell').click();
+    if (e.target.matches('input[type=range]') && e.code.startsWith('Arrow')) return;
+    if (/^(Key[WASD]|Arrow|Shift)/.test(e.code) || (cycle.riding && e.code === 'Space')) {
       e.preventDefault();
       keys.add(e.code);
     }
@@ -358,7 +454,10 @@ export function setupExplore(ctx, sandbox, prepare) {
       return;
     }
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    if (walking) canvas.setPointerCapture(e.pointerId);
+    if (walking) {
+      document.activeElement?.blur();
+      canvas.setPointerCapture(e.pointerId);
+    }
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!walking || drag?.id !== e.pointerId) return;
@@ -378,24 +477,34 @@ export function setupExplore(ctx, sandbox, prepare) {
       camera,
     );
     const hit = ray.ray.intersectPlane(floor, new THREE.Vector3());
-    if (hit && Math.max(Math.abs(hit.x), Math.abs(hit.z)) < EDGE * SCALE)
-      walk(hit.x / SCALE, hit.z / SCALE);
+    if (hit && inMap(hit.x / SCALE, hit.z / SCALE)) walk(hit.x / SCALE, hit.z / SCALE);
   });
   function update(dt, elapsed, night) {
     if (!active) return;
     world.walls.emissiveIntensity = 0.02 + night * 0.86;
-    world.detail(
-      walking || camera.position.y < 35,
-      walking ? loc.x : controls.target.x / SCALE,
-      walking ? loc.z : controls.target.z / SCALE,
-      night,
-      ctx.summer,
-      dt,
+    showStall(
+      world.detail(
+        walking || camera.position.y < 35,
+        walking ? loc.x : controls.target.x / SCALE,
+        walking ? loc.z : controls.target.z / SCALE,
+        night,
+        ctx.summer,
+        dt,
+        yaw,
+      ),
     );
     if (!walking) {
       world.labels(camera);
-      controls.target.x = THREE.MathUtils.clamp(controls.target.x, -900, 900);
-      controls.target.z = THREE.MathUtils.clamp(controls.target.z, -900, 900);
+      controls.target.x = THREE.MathUtils.clamp(
+        controls.target.x,
+        bounds.west * SCALE,
+        bounds.east * SCALE,
+      );
+      controls.target.z = THREE.MathUtils.clamp(
+        controls.target.z,
+        bounds.north * SCALE,
+        bounds.south * SCALE,
+      );
       if (
         selected &&
         Math.hypot(controls.target.x / SCALE - selected.x, controls.target.z / SCALE - selected.z) > 90
@@ -405,22 +514,58 @@ export function setupExplore(ctx, sandbox, prepare) {
       return;
     }
     const held = (code) => Number(keys.has(code) || [...pad.values()].includes(code));
-    yaw += (held('ArrowRight') - held('ArrowLeft')) * dt * 1.7;
-    const f = held('KeyW') - held('KeyS') + held('ArrowUp') - held('ArrowDown');
-    const r = held('KeyD') - held('KeyA');
-    const stride =
-      ((held('ShiftLeft') || held('ShiftRight') ? 11 : 4) * dt) / Math.max(1, Math.hypot(f, r));
-    const dx = (Math.sin(yaw) * f + Math.cos(yaw) * r) * stride;
-    const dz = (-Math.cos(yaw) * f + Math.sin(yaw) * r) * stride;
     const prevX = loc.x,
       prevZ = loc.z;
+    let dx = 0,
+      dz = 0;
+    if (cycle.riding) {
+      const next = cycle.advance(dt, held, yaw);
+      yaw = next.yaw;
+      if (cycle.guided) {
+        loc.x = next.x;
+        loc.z = next.z;
+      } else {
+        dx = next.dx;
+        dz = next.dz;
+      }
+    } else {
+      yaw += (held('ArrowRight') - held('ArrowLeft')) * dt * 1.7;
+      const f = held('KeyW') - held('KeyS') + held('ArrowUp') - held('ArrowDown');
+      const r = held('KeyD') - held('KeyA');
+      const stride =
+        ((held('ShiftLeft') || held('ShiftRight') ? 11 : 4) * dt) / Math.max(1, Math.hypot(f, r));
+      dx = (Math.sin(yaw) * f + Math.cos(yaw) * r) * stride;
+      dz = (-Math.cos(yaw) * f + Math.sin(yaw) * r) * stride;
+    }
     const steps = Math.ceil(Math.hypot(dx, dz) / 0.4);
     for (let i = 0; i < steps; i++) {
       if (dx && world.free(loc.x + dx / steps, loc.z)) loc.x += dx / steps;
       if (dz && world.free(loc.x, loc.z + dz / steps)) loc.z += dz / steps;
     }
-    step += Math.hypot(loc.x - prevX, loc.z - prevZ);
-    camera.position.set(loc.x, 1.72 + 0.035 * Math.sin(step * 3), loc.z).multiplyScalar(SCALE);
+    const moved = Math.hypot(loc.x - prevX, loc.z - prevZ);
+    cycle.update(dt, moved);
+    step += moved;
+    const car = world.car;
+    const source = car && {
+      distance: car.distance,
+      rate: car.rate,
+      pan: THREE.MathUtils.clamp(
+        ((car.x - loc.x) * Math.cos(yaw) + (car.z - loc.z) * Math.sin(yaw)) / Math.max(7, car.distance),
+        -1,
+        1,
+      ),
+    };
+    ctx.motion = {
+      car: source,
+      x: loc.x,
+      z: loc.z,
+      cycling: cycle.riding,
+      speed: dt ? moved / dt : 0,
+      bridge: cycle.guided || world.bridge.onDeck(loc.x, loc.z),
+    };
+    camera.position
+      .set(loc.x, cycle.riding ? 1.84 : 1.72 + 0.035 * Math.sin(step * 3), loc.z)
+      .multiplyScalar(SCALE);
     camera.rotation.set(pitch, -yaw, 0, 'YXZ');
     if (selected?.walk)
       direction.style.transform = 'rotate(' + (bearing(selected, loc).yaw - yaw) + 'rad)';
@@ -432,7 +577,10 @@ export function setupExplore(ctx, sandbox, prepare) {
   }
   return {
     enter,
+    market,
+    jiangbei,
     exitStation,
+    ride,
     avenue,
     reset,
     pauseForCruise,

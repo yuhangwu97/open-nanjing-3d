@@ -1,0 +1,170 @@
+#north-bank {
+  background: var(--pine);
+  color: white;
+}
+#market-go,
+#market-hop {
+  color: #a33820;
+  background: #bc42100c;
+}
+body:not(.walking) :is(#street-actions, #snack) {
+  display: none;
+}
+#street-actions {
+  position: fixed;
+  bottom: 38px;
+  right: var(--gap);
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#snack {
+  position: fixed;
+  bottom: 102px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(330px, 90vw);
+  background: #fff4d7;
+  color: #682513;
+}
+#snack-toggle {
+  margin: auto;
+  font:
+    700 17px 'Songti SC',
+    serif;
+  white-space: nowrap;
+  padding: 12px 20px;
+}
+#snack-note {
+  margin: 0;
+  padding: 0 18px 14px;
+  line-height: 1.7;
+}
+@media (max-width: 980px) {
+  #street-hint {
+    display: none;
+  }
+  .walk-tip {
+    display: none;
+  }
+  #snack {
+    bottom: 170px;
+    width: max-content;
+  }
+  #street-actions {
+    font-size: 13px;
+    gap: 0;
+  }
+}
+@media (max-width: 440px) {
+  .street-foot button {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  #street-actions {
+    flex-direction: column;
+  }
+  #street-actions button {
+    width: 100%;
+  }
+}
+#street-actions [aria-pressed='true'],
+#pedal,
+#cruise-sound[aria-pressed='true'] {
+  color: white;
+  background: var(--pine);
+}
+#speed,
+#bridge-guide {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: 13px;
+}
+#speed {
+  bottom: 94px;
+  padding: 6px 12px;
+  font-variant-numeric: tabular-nums;
+}
+#bridge-guide {
+  top: var(--gap);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 5px 5px 14px;
+}
+#bridge-progress {
+  accent-color: var(--pine);
+  width: clamp(92px, 13vw, 220px);
+}
+#cruise-sound {
+  position: fixed;
+  left: calc(var(--gap) + 122px);
+  top: var(--gap);
+}
+@media (max-width: 1190px) {
+  #bridge-guide {
+    top: calc(var(--gap) + 64px);
+  }
+}
+@media (max-width: 980px) {
+  #speed {
+    bottom: 142px;
+  }
+  #street-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #snack {
+    bottom: 190px;
+  }
+}
+@media (max-width: 700px) {
+  .streets:not(.walking) .street-foot {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(94vw, 390px);
+  }
+  .street-foot button {
+    font-size: 13px;
+    padding: 9px 4px;
+  }
+  #bridge-guide {
+    top: calc(var(--gap) + 63px);
+    left: auto;
+    right: var(--gap);
+    transform: none;
+    font-size: 12px;
+    gap: 5px;
+    padding: 4px 4px 4px 8px;
+  }
+  #bridge-progress {
+    width: min(23vw, 115px);
+  }
+  #pedal {
+    padding: 7px;
+  }
+}
+@media (max-width: 360px) {
+  #bridge-guide {
+    top: calc(var(--gap) + 165px);
+  }
+}
+@media (max-height: 500px) {
+  #bridge-guide {
+    top: auto;
+    bottom: 38px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #speed {
+    bottom: 91px;
+  }
+  #snack {
+    bottom: 130px;
+  }
+}

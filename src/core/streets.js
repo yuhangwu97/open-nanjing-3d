@@ -1,3 +1,8 @@
+import { riverBridge } from './river-bridge.js';
+import { storefronts } from './market.js';
+import { occupyMarket, market } from '../data/market.js';
+import { trafficSignals } from './signals.js';
+import { bounds, inMap } from '../data/banks.js';
 import { planeTrees } from './wutong.js';
 import { streetLife } from './street-life.js';
 import { stationEntrance } from './station.js';
@@ -9,8 +14,9 @@ import { facadeTexture } from './city.js';
 import { instances } from './batches.js';
 
 export const SCALE = 0.15;
-export const EDGE = 6219;
-const RES = 3072;
+const RES = 4096;
+const { west, east, north, south } = bounds;
+const span = east - west;
 
 function polygons(ctx, data, fill) {
   ctx.fillStyle = fill;
@@ -29,10 +35,10 @@ function ground(group, data) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = RES;
   const c = canvas.getContext('2d', { willReadFrequently: true });
-  c.translate(RES / 2, RES / 2);
-  c.scale(RES / (2 * EDGE), RES / (2 * EDGE));
+  c.scale(RES / span, RES / span);
+  c.translate(-west, -north);
   c.fillStyle = '#dcd6bd';
-  c.fillRect(-EDGE, -EDGE, EDGE * 2, EDGE * 2);
+  c.fillRect(west, north, span, span);
   polygons(c, data.green, '#79a979');
   polygons(c, data.water, '#4096ad');
   c.lineJoin = c.lineCap = 'round';
@@ -73,7 +79,9 @@ function ground(group, data) {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(EDGE * 2, EDGE * 2).rotateX(-Math.PI / 2),
+    new THREE.PlaneGeometry(span, span)
+      .rotateX(-Math.PI / 2)
+      .translate((west + east) / 2, 0, (north + south) / 2),
     new THREE.MeshLambertMaterial({ map }),
   );
   ground.receiveShadow = true;
@@ -84,8 +92,18 @@ function ground(group, data) {
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
-  instances(group, plane, roadMat, surface);
-  instances(
+  // Split the large road network into spatial batches for street-level culling.
+  function drawRoads(parent, geo, material, rows) {
+    const buckets = new Map();
+    for (const row of rows) {
+      const key = Math.floor(row.x / 1750) * 100 + Math.floor(row.z / 1750);
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(row);
+    }
+    for (const batch of buckets.values()) instances(parent, geo, material, batch);
+  }
+  drawRoads(group, plane, roadMat, surface);
+  drawRoads(
     group,
     plane,
     new THREE.MeshBasicMaterial({
@@ -107,9 +125,7 @@ function ground(group, data) {
   return {
     surface,
     terrain: (x, z) =>
-      mask[
-        Math.floor(((z + EDGE) * RES) / (2 * EDGE)) * RES + Math.floor(((x + EDGE) * RES) / (2 * EDGE))
-      ],
+      mask[Math.floor(((z - north) * RES) / span) * RES + Math.floor(((x - west) * RES) / span)],
   };
 }
 
@@ -147,6 +163,9 @@ function buildings(group, data, terrain) {
     if (pts.length < 3) continue;
     const cx = (minX + maxX) / 2,
       cz = (minZ + maxZ) / 2;
+    // Reserve the illustrated shopfronts along the market lane.
+    if (minX < market.x + 14 && maxX > market.x - 14 && minZ < market.z + 27 && maxZ > market.z - 27)
+      continue;
     // Some long low station footprints are mapped above surface roads.
     if (
       line[0] <= 8 &&
@@ -292,11 +311,12 @@ export function makeStreets(data, landmarks) {
     if (p.id === 'memorial') model.scale.set(1.65, 2, 1.8);
     group.add(model);
   }
+  const bridge = riverBridge(group, data.names, terrain);
   const free = (x, z) =>
-    Math.abs(x) < EDGE - 3 &&
-    Math.abs(z) < EDGE - 3 &&
-    terrain(x, z) !== 1 &&
+    inMap(x, z, 3) &&
+    (terrain(x, z) !== 1 || bridge.route.onDeck(x, z)) &&
     !inside(x, z) &&
+    !occupyMarket(x, z) &&
     !places.some((p) => occupies(p, x, z));
   const displayEntrance = stationEntrance(group, free);
   let entrance;
@@ -305,25 +325,49 @@ export function makeStreets(data, landmarks) {
     return entrance?.yaw;
   }
   const canopy = planeTrees(group, surface, free);
-  const traffic = streetLife(group, surface, free);
+  const signals = trafficSignals(group, surface);
+  const traffic = streetLife(group, surface, free, signals);
   const plantings = gardens(group, terrain, free);
+  const shops = storefronts(
+    group,
+    surface,
+    (x, z) => terrain(x, z) === 0 && free(x, z) && signals.clear(x, z) && clearView(x, z),
+  );
+  const passable = (x, z) => free(x, z) && !shops.inside(x, z);
   const streetscape = avenues(
     group,
     surface,
-    (x, z) => terrain(x, z) === 0 && free(x, z) && clearView(x, z),
+    (x, z) => terrain(x, z) === 0 && free(x, z) && clearView(x, z) && signals.clear(x, z),
   );
-  function detail(walking, x, z, night, summer, dt) {
+  let nearestCar;
+  function detail(walking, x, z, night, summer, dt, yaw) {
+    bridge.update(x, z, night, dt);
     plantings(night, summer);
-    traffic(walking, x, z, dt, night);
+    signals.update(walking, x, z, dt);
+    nearestCar = traffic(walking, x, z, dt, night);
     canopy(walking, x, z, summer, dt, night);
     streetscape(walking, x, z, night, summer, entrance);
+    return shops(walking, x, z, night, dt, entrance, yaw);
   }
   const landing = (x, z) =>
     closest(
       data.roads,
       x,
       z,
-      (a, b) => free(a, b) && free(a + 1, b) && free(a - 1, b) && free(a, b + 1) && free(a, b - 1),
+      (a, b) => passable(a, b) && free(a + 1, b) && free(a - 1, b) && free(a, b + 1) && free(a, b - 1),
     );
-  return { group, station, walls, free, roads: data.roads, names: data.names, landing, detail };
+  return {
+    get car() {
+      return nearestCar;
+    },
+    bridge: bridge.route,
+    group,
+    station,
+    walls,
+    free: passable,
+    roads: data.roads,
+    names: data.names,
+    landing,
+    detail,
+  };
 }

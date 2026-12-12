@@ -6,11 +6,12 @@ let hemiLight, sunLight, cloudMatGlobal, leafMat, skyDomeMat, nightStarsMat;
 const nightPointLights = [];
 const summerGreens = [0x15803d, 0x16a34a, 0x166534, 0x14532d];
 
-export function setupLighting(scene) {
+export function setupLighting(scene,camera) {
   // 渐变天空穹顶（支持金秋/翠夏/金陵夜景平滑过渡）
   skyDomeMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
+    depthTest: false,
     uniforms: {
       direction: {value:new THREE.Vector3()},
       intensity: {value:1},
@@ -20,7 +21,7 @@ export function setupLighting(scene) {
     vertexShader: `
       varying vec3 vWorldPos;
       void main() {
-        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vec4 wp = vec4(position + cameraPosition, 1.0);
         vWorldPos = wp.xyz;
         gl_Position = projectionMatrix * viewMatrix * wp;
       }
@@ -42,7 +43,11 @@ export function setupLighting(scene) {
     `
   });
   const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2800, 24, 16), skyDomeMat);
+  // The first-person bicycle is attached to the camera.
+  scene.add(camera);
   scene.add(skyDome);
+  skyDome.renderOrder=-100;
+  skyDome.frustumCulled=false;
 
   // 夜景星空粒子层
   const starCount = 650;
@@ -58,7 +63,10 @@ export function setupLighting(scene) {
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   nightStarsMat = new THREE.PointsMaterial({ color: 0xf8fafc, size: 4.5, transparent: true, opacity: 0.0, depthWrite: false });
-  scene.add(new THREE.Points(starGeo, nightStarsMat));
+  const stars=new THREE.Points(starGeo,nightStarsMat);
+  scene.add(stars);
+  stars.frustumCulled=false;
+  stars.onBeforeRender=()=>{stars.matrixWorld.setPosition(camera.position)};
 
     hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x365314, 0.8);
     scene.add(hemiLight);
@@ -326,7 +334,7 @@ export function shadeScene(scene, solar, season, cloud, mist, streets, focus, cl
     .lerp(tint.setHex(0xff905b),twilight*(1-cloud)).lerp(tint.setHex(0xb9c6ce),cloud*day);
   scene.background.copy(sky.bottomColor.value);
   scene.fog.color.copy(scene.background);
-  scene.fog.density=0.00027+mist;
+  scene.fog.density=(streets&&!close ? .000032 : .00027)+mist;
   nightStarsMat.opacity=night*(1-cloud);
   // Concentrate the shadow map around the subject at street level.
   const shadow = sunLight.shadow;
@@ -338,7 +346,7 @@ export function shadeScene(scene, solar, season, cloud, mist, streets, focus, cl
     shadow.normalBias = extent * 0.00038;
     shadow.bias = -extent * 0.00000014;
   }
-  if (close) sunLight.target.position.copy(focus);
+  if (close || streets) sunLight.target.position.copy(focus);
   else sunLight.target.position.set(0,0,0);
   sunLight.position.set(east,Math.max(.16,height),.32).setLength(1360).add(sunLight.target.position);
   sunLight.color.setHex(0x779bee).lerp(tint.setHex(0xfff6df),day).lerp(tint.setHex(0xff9354),twilight*.85);

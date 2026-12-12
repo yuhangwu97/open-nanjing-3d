@@ -1,3 +1,4 @@
+import { market } from '../data/market.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -7,7 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 function corridors(segments) {
   const edges = [],
     starts = new Map();
-  const key = (x, z) => Math.round(x) * 20000 + Math.round(z);
+  const key = (x, z) => Math.round(x) * 40000 + Math.round(z);
   for (const { x, z, w, d, angle } of segments) {
     const length = d - 0.4; // the rendered rectangles overlap by 40 cm
     if (length <= 0) continue;
@@ -194,6 +195,14 @@ function populate(route, seed) {
       });
     }
   }
+  const marketLane = route.path.some(
+    (e) => Math.abs(e.x - market.x) < 19 && Math.abs(e.z - market.z) < 78,
+  );
+  if (marketLane) {
+    lane(false, -1.81, 11);
+    lane(false, 1.74, 12);
+    return actors;
+  }
   if (w >= 6 && length >= 72) lane(true, -w * (w >= 10 ? 0.135 : 0.24), w >= 10 ? 46 : 72);
   // Smaller streets such as Lingyuan Road use a single centreline for both lanes.
   if ((w === 6 || w === 8) && length >= 72) lane(true, w * 0.24, 86, -1);
@@ -324,7 +333,7 @@ export function crowd(actors, limit = 200) {
   return { begin, walker, finish, batch, root, add };
 }
 
-export function streetLife(group, segments, clear) {
+export function streetLife(group, segments, clear, signals) {
   const routes = corridors(segments);
   const actors = new THREE.Group();
   actors.name = 'street-life';
@@ -403,6 +412,7 @@ export function streetLife(group, segments, clear) {
     for (const a of vehicles) {
       if (a.bus ? bus.count >= 32 : lamps.count >= 128) continue;
       advanceCar(a, vehicles, dt);
+      if (signals) a.rate = Math.min(a.rate, signals.limit(a));
       root.position.set(a.x, 0.055, a.z);
       root.rotation.y = a.angle;
       root.scale.setScalar(a.scale);
@@ -413,5 +423,6 @@ export function streetLife(group, segments, clear) {
     }
     for (const a of walkers) walker(a);
     finish();
+    return vehicles[0];
   };
 }
