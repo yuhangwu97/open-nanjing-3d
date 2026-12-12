@@ -145,6 +145,7 @@ export default {
       }
       memorial.add(peacePark);
 
+      memorial.name = 'street-model';
       group.add(memorial);
 
     scene.add(group);

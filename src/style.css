@@ -116,3 +116,84 @@ li,p { margin:6px 0; font-size:13px; line-height:1.75 }
   body:has(#guide-drawer:not(.panel-hidden-right)) .tools svg { display:none }
   body:has(#route-panel:not(.panel-hidden-left)) .tools { display:none }
 }
+
+[hidden] { display:none!important }
+.modes,.street-bar,.street-foot,.walk-head,#street-search { display:flex; align-items:center; padding:5px; gap:4px }
+.modes button { padding:10px 14px }
+#btn-walk,#street-land,.sky [aria-pressed=true],#sun-play[aria-pressed=true] { color:white; background:var(--pine) }
+#climate-toggle { background:#e0ece6; font-variant-numeric:tabular-nums }
+#climate,#street-status,.street-bar,.street-foot,.walk-head,.radar,.pad,.walk-tip,.attribution { position:fixed }
+#climate { z-index:5; right:var(--gap); top:calc(var(--gap) + 68px); padding:16px; width:min(330px,100vw - 24px) }
+#climate select { padding:7px; background:transparent; color:inherit; border:1px solid var(--edge); border-radius:8px }
+#time-readout { font-size:19px; font-variant-numeric:tabular-nums }
+#sun-time { width:100%; margin:18px 0 0; accent-color:var(--pine) }
+.hours { font:12px monospace; margin-bottom:14px }
+.sky button { flex:1; background:#14362a0a }
+#street-status { top:40%; left:50%; transform:translateX(-50%); padding:14px }
+body:not(.streets) :is(.street-bar,.street-foot,.attribution),body:not(.walking) :is(.walk-head,.pad,.radar,.walk-tip),
+.streets :is(.brand,.modes,#map-pins-container,#routes,aside,.tools),.walking :is(.street-bar,.street-foot),
+.immersive-clean #climate { display:none!important }
+.streets #top-header { justify-content:flex-end }
+.street-bar,.walk-head { top:var(--gap); left:var(--gap) }
+#street-name { width:165px; border-radius:8px; padding:7px; background:#1239330c }
+.street-foot,.walk-tip { bottom:34px; left:50%; transform:translateX(-50%); white-space:nowrap; padding:8px 14px; font-size:13px }
+.walk-head { padding-right:16px }
+.radar { top:calc(var(--gap) + 68px); left:var(--gap); display:grid; place-items:center; pointer-events:none }
+#mini-map { width:128px; border-radius:50%; border:3px solid #fff9 }
+#mini-arrow { position:absolute; color:#fff; text-shadow:0 2px 3px #000 }
+.pad { bottom:42px; left:var(--gap); display:grid; grid-template-columns:repeat(3,46px); gap:5px; touch-action:none; user-select:none; -webkit-user-select:none }
+.pad button { height:46px; background:var(--paper); font-size:21px; touch-action:none }
+.pad button:first-child { grid-column:2 }
+.pad button:nth-child(2) { grid-column:1 }
+.pad button:active { background:var(--pine); color:white }
+.attribution { bottom:0; right:0; background:#fffcf1e6; padding:3px 7px; font-size:10px }
+.attribution a { display:inline; padding:0 2px; font-weight:500; text-decoration:underline }
+@media(max-width:1080px){
+  .seasons svg,#route-badge { display:none }
+  .seasons button,.modes button { padding:9px }
+}
+@media(max-width:900px),(max-height:550px){
+  .modes { position:fixed; bottom:94px; left:12px; font-size:13px }
+  body:has(aside:not(.panel-hidden-left,.panel-hidden-right)) .modes { display:none }
+  .walk-tip { display:none }
+  .streets .seasons button:not(#climate-toggle) { display:none }
+  #street-name { width:min(24vw,145px) }
+}
+@media(max-width:700px){
+  #top-header { align-items:flex-start }
+  .seasons { flex-wrap:wrap; max-width:156px; justify-content:center; gap:0 }
+  .seasons button { padding:6px; font-size:12px }
+  #climate-toggle { width:100% }
+  #climate { top:94px }
+  #mini-map { width:96px }
+  .street-bar,.walk-head,#street-search { padding:3px; font-size:12px; gap:0 }
+  #street-name { width:21vw }
+  .street-foot { font-size:12px; white-space:normal; width:max-content; max-width:96vw }
+  .street-foot button { flex:none }
+  .street-bar button,.walk-head button { padding:7px 5px }
+  .walk-head { max-width:54vw; padding-right:10px }
+  .walk-head button { flex:none }
+  #here { text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
+  .attribution { font-size:9px }
+  #route-panel { top:100px; max-height:calc(100dvh - 194px) }
+}
+@media(max-height:550px){
+  #climate { top:69px; max-height:calc(100dvh - 80px); overflow:auto }
+  .modes { bottom:83px }
+  .radar { left:auto;right:12px;top:86px }
+  #mini-map { width:80px }
+}
+#photo-name { color:var(--pine); border:0; font:600 15px system-ui; background:transparent; padding:7px 2px; max-width:36vw }
+#street-labels { position:fixed; inset:0; pointer-events:none; overflow:hidden }
+body:not(.streets) #street-labels,.walking #street-labels { display:none }
+#street-labels > * { position:absolute; top:0; left:0; white-space:nowrap; font-size:12px; font-weight:600 }
+#street-labels button { pointer-events:auto; background:var(--paper); box-shadow:0 2px 8px #132f3840; padding:5px 9px; border-radius:20px; max-width:118px; overflow:hidden; text-overflow:ellipsis; display:block }
+#street-labels button::before { content:"● ";color:var(--red) }
+#street-labels span { color:#244644; text-shadow:0 0 3px white,1px 1px white,-1px -1px white; font-size:11px }
+@media(max-width:700px) {
+  body:has(#guide-drawer:not(.panel-hidden-right)) .tools {top:98px}
+  #photo-strip { gap:1px }
+}
+
+.weather-cycle { display:flex; align-items:center; gap:6px; margin-top:12px; font-size:13px }
+#auto-weather { accent-color:var(--pine); width:16px; height:16px }

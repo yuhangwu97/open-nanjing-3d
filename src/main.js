@@ -1,3 +1,5 @@
+import { setupClimate } from './ui/climate.js';
+import { setupExplore } from './ui/explore.js';
 import { setupPostcards } from './ui/postcards.js';
 import { batchVegetation } from './core/batches.js';
 import { buildCity, buildRidges } from './core/city.js';
@@ -12,8 +14,7 @@ import { setupTraffic } from './core/traffic.js';
 import {
   setupLighting,
   setupSkyClouds,
-  buildLeafParticles,
-  applyEnvironmentMode
+  buildLeafParticles
 } from './core/environment.js';
 
 import { SPOTS_DB } from './data/spots.js';
@@ -79,8 +80,7 @@ const ctx = {
     camTween = null;
   },
   applyEnvironmentMode(mode) {
-    setCityMode(mode);
-    applyEnvironmentMode(mode);
+    climate.preset(mode);
   }
 };
 
@@ -93,19 +93,18 @@ controls.addEventListener('start', () => {
 // 3. 构建核心环境、地形、水系与交通
 // ============================================================================
 setupLighting(scene);
-buildSandboxTableBase(scene, mats);
-buildRidges(scene);
-const setCityMode = buildCity(scene);
-buildYangtzeRiver(scene, mats, ctx);
+const sandbox=new THREE.Group();
+scene.add(sandbox);
+buildSandboxTableBase(sandbox, mats);
+buildRidges(sandbox);
+const setCityMode = buildCity(sandbox);
+buildYangtzeRiver(sandbox, mats, ctx);
 setupSkyClouds(scene, ctx);
-buildLeafParticles(scene, ctx);
-setupTraffic(scene, mats, ctx);
-
-// ============================================================================
-// 4. 加载全域 22 大地标 3D 模型
-// ============================================================================
-loadAllLandmarks(scene, ctx);
-batchVegetation(scene);
+buildLeafParticles(sandbox, ctx);
+setupTraffic(sandbox, mats, ctx);
+ctx.landmarks=loadAllLandmarks(sandbox, ctx);
+batchVegetation(sandbox);
+const climate=setupClimate(ctx,setCityMode);
 
 // ============================================================================
 // 5. 相机平滑飞行控制 (Camera Flight Animation)
@@ -150,7 +149,7 @@ guideCtrl = setupGuideDrawer(SPOTS_DB, (camPos, camLook) => {
 });
 
 routesCtrl = setupRoutes(
-  scene,
+  sandbox,
   SPOTS_DB,
   ROUTES_DB,
   (spotId) => selectSpotAndOpenGuide(spotId),
@@ -163,6 +162,14 @@ walkthroughCtrl = setupWalkthrough(camera, controls, ctx);
 const env = setupEnvControls(ctx.applyEnvironmentMode, visible => pinsCtrl.setPinsVisible(visible));
 const exitPhoto = setupPostcards(ctx, flyToCamera, env.toggleImmersiveCleanMode, routesCtrl);
 document.addEventListener('exit-immersive', exitPhoto);
+
+const explore=setupExplore(ctx,sandbox,()=>{
+  walkthroughCtrl.setPlaying(false);
+  ctx.stopTween();
+  routesCtrl.setRoutePanelOpen(false);
+  guideCtrl.setGuideDrawerOpen(false);
+  pinsCtrl.setPinActive(null);
+});
 
 const overviewBtn = document.getElementById('btn-sandbox-overview');
 if (overviewBtn) overviewBtn.addEventListener('click', goToFullSandboxOverview);
@@ -221,8 +228,10 @@ function animate() {
     if (t >= 1) camTween = null;
   }
 
-  controls.update();
-  if (pinsCtrl) pinsCtrl.update3DMapPins();
+  if (!explore.walking) controls.update();
+  const night=climate.tick(dt,explore.active,explore.walking);
+  explore.update(dt,elapsed,night);
+  if (!explore.active) pinsCtrl.update3DMapPins();
   renderer.render(scene, camera);
 }
 

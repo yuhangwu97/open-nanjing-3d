@@ -1,3 +1,4 @@
+import { pagodaTier } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -50,10 +51,18 @@ export default {
 
       // 1. 鸡笼山三层叠翠山形台基与青石挡墙
       const hillBase1 = new THREE.Mesh(new THREE.CylinderGeometry(24, 30, 3.6, 32), mats.islandGrass);
-      hillBase1.scale.set(1.15, 1, 1.25);
+      hillBase1.scale.set(1.15, 1, 0.7);
       hillBase1.position.set(-2, 1.8, 2);
+      {
+        const pos = hillBase1.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          if (pos.getZ(i) > 0 && Math.abs(pos.getX(i)) < 6) pos.setZ(i, Math.min(17, pos.getZ(i)));
+        }
+        hillBase1.geometry.computeVertexNormals();
+      }
       hillBase1.receiveShadow = true;
       const hillBase2 = new THREE.Mesh(new THREE.CylinderGeometry(18, 23, 4.2, 28), mats.islandGrass);
+      hillBase2.scale.z = 0.73;
       hillBase2.position.set(-3, 5.6, -2);
       hillBase2.receiveShadow = true;
       const hillBase3 = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 16, 4.6, 24), mats.islandGrass);
@@ -62,13 +71,19 @@ export default {
       jimingGroup.add(hillBase1, hillBase2, hillBase3);
 
       // 依山势砌筑的明黄色寺院围墙
-      const compoundWall = new THREE.Mesh(new THREE.BoxGeometry(30, 3.8, 34), mats.imperialYellowGlaze);
-      compoundWall.position.set(-3, 4.2, 0);
-      jimingGroup.add(compoundWall);
+      for (const side of [-1, 1]) {
+        const longWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.8, 34), mats.jimingWallMat);
+        longWall.position.set(-3 + 15 * side, 4.2, 0);
+        const returnWall = new THREE.Mesh(new THREE.BoxGeometry(11, 3.8, 0.6), mats.jimingWallMat);
+        returnWall.position.set(-3 + 9.5 * side, 4.2, 17);
+        const cap = createChineseRoof(11.4, 1.4, 0.62, mats.darkGreyTile);
+        cap.position.set(-3 + 9.5 * side, 6.1, 17);
+        jimingGroup.add(longWall, returnWall, cap);
+      }
 
       // 2. 南麓坡脚：明黄色“古鸡鸣寺”三门山门 + 百级登寺石阶 (Z = +20 -> +4)
       const shanmen = new THREE.Group();
-      shanmen.position.set(-3, 0, 21);
+      shanmen.position.set(-3, 0, 26);
       const smWall = new THREE.Mesh(new THREE.BoxGeometry(14.5, 5.2, 3.2), mats.imperialYellowGlaze);
       smWall.position.y = 2.6;
       smWall.castShadow = true;
@@ -90,17 +105,17 @@ export default {
       jimingGroup.add(shanmen);
 
       // 百级青石登寺石阶与汉白玉护栏（从山门一路拾级而上直达中庭毗卢宝殿）
-      for (let st = 0; st < 14; st++) {
-        const stepY = 0.5 + st * 0.48;
-        const stepZ = 18.5 - st * 1.05;
+      for (let st = 0; st < 20; st++) {
+        const stepY = 0.45 + st * 0.36;
+        const stepZ = 24 - st * 1.05;
         const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.5, 1.15), mats.stepTread);
         stepMesh.position.set(-3, stepY, stepZ);
         stepMesh.castShadow = true;
         jimingGroup.add(stepMesh);
       }
       jimingGroup.add(
-        createBalustradeSegment(-6.6, 0.5, 18.5, -6.6, 7.2, 4.0, 4),
-        createBalustradeSegment(0.6,  0.5, 18.5, 0.6,  7.2, 4.0, 4)
+        createBalustradeSegment(-6.6, 0.5, 24, -6.6, 7.2, 4.0, 4),
+        createBalustradeSegment(0.6,  0.5, 24, 0.6,  7.2, 4.0, 4)
       );
 
       // 3. 中层核心殿宇群：【毗卢宝殿】（主殿）与【东西配殿（观音殿、财神殿）】
@@ -166,16 +181,8 @@ export default {
         balcony.position.y = yBase + 0.2;
 
         // 黛瓦八角翘角飞檐与八角鎏金风铎铃铛
-        const pRoof = createChineseRoof(r * 2.55, r * 2.55, 1.35, mats.darkGreyTile, lv === 6);
-        pRoof.position.y = yBase + h;
-        for (let b = 0; b < 8; b++) {
-          const bAng = (b / 8) * Math.PI * 2 + Math.PI / 8;
-          const bell = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 5), mats.goldTrim);
-          bell.position.set(Math.cos(bAng) * r * 1.45, yBase + h + 0.15, Math.sin(bAng) * r * 1.45);
-          yaoshiPagoda.add(bell);
-        }
-
-        yaoshiPagoda.add(octYellow, octWindow, balcony, pRoof);
+        pagodaTier(yaoshiPagoda, r, yBase, h, lv === 6);
+        yaoshiPagoda.add(octYellow, octWindow, balcony);
       }
 
       // 塔顶八角鎏金覆钵、相轮与宝葫芦塔刹 (Gilded Finial Spire)
@@ -186,6 +193,12 @@ export default {
       spireShaft.position.y = topSpireY + 2.8;
       const gourd = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 1), mats.goldTrim);
       gourd.position.y = topSpireY + 5.8;
+      for (let level = 0; level < 7; level++) {
+        const disc = new THREE.Mesh(new THREE.TorusGeometry(0.93 - level * 0.09, 0.1, 6, 20), mats.goldTrim);
+        disc.rotation.x = Math.PI / 2;
+        disc.position.y = topSpireY + 1.1 + level * 0.54;
+        yaoshiPagoda.add(disc);
+      }
       yaoshiPagoda.add(spireBase, spireShaft, gourd);
       jimingGroup.add(yaoshiPagoda);
 
@@ -215,6 +228,7 @@ export default {
         jimingGroup.add(pine);
       }
 
+      jimingGroup.name = 'street-model';
       group.add(jimingGroup);
     scene.add(group);
     return group;

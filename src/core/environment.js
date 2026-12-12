@@ -2,18 +2,18 @@ import * as THREE from 'three';
 import { mats, wutongCrownMats } from './materials.js';
 import { autumnGolds } from './constants.js';
 
-let currentScene, hemiLight, sunLight, cloudMatGlobal, leafMat, skyDomeMat, nightStarsMat;
+let hemiLight, sunLight, cloudMatGlobal, leafMat, skyDomeMat, nightStarsMat;
 const nightPointLights = [];
 const summerGreens = [0x15803d, 0x16a34a, 0x166534, 0x14532d];
 
 export function setupLighting(scene) {
-  currentScene = scene;
-
   // 渐变天空穹顶（支持金秋/翠夏/金陵夜景平滑过渡）
   skyDomeMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
+      direction: {value:new THREE.Vector3()},
+      intensity: {value:1},
       topColor: { value: new THREE.Color(0x3b82f6) },
       bottomColor: { value: new THREE.Color(0xffe3c1) }
     },
@@ -26,12 +26,17 @@ export function setupLighting(scene) {
       }
     `,
     fragmentShader: `
+      uniform vec3 direction;
+      uniform float intensity;
       uniform vec3 topColor;
       uniform vec3 bottomColor;
       varying vec3 vWorldPos;
       void main() {
-        float h = clamp(normalize(vWorldPos).y, 0.0, 1.0);
-        gl_FragColor = vec4(mix(bottomColor, topColor, pow(h, 0.55)), 1.0);
+        vec3 dir = normalize(vWorldPos-cameraPosition);
+        float h = clamp(dir.y, 0.0, 1.0);
+        float alignment = max(dot(dir, direction),0.0);
+        float sun = smoothstep(0.9993,0.9995,alignment) + 0.6*pow(alignment,55.0);
+        gl_FragColor = vec4(mix(bottomColor, topColor, pow(h, 0.55))+vec3(1.,.76,.43)*sun*intensity, 1.0);
         #include <colorspace_fragment>
       }
     `
@@ -301,94 +306,40 @@ export function setupSkyClouds(scene, ctx) {
   return result;
 }
 
-export function applyEnvironmentMode(mode, targetScene) {
-  const scene = targetScene || currentScene;
-  if (!scene) return;
-  nightPointLights.forEach(light => { light.visible = mode === 'night'; });
-  mats.yangtzeWater.emissiveIntensity = mode === 'night' ? 0.06 : 0.25;
-  ['btn-env-autumn', 'btn-env-summer', 'btn-env-night'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle('active', id === `btn-env-${mode}`);
-  });
-
-      if (mode === 'autumn') {
-        wutongCrownMats.forEach((m, i) => m.color.setHex(autumnGolds[i]));
-        if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x3b82f6); skyDomeMat.uniforms.bottomColor.value.setHex(0xffe3c1); }
-        if (nightStarsMat) nightStarsMat.opacity = 0.0;
-        if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0xfffbeb); cloudMatGlobal.emissive.setHex(0xffe3c1); cloudMatGlobal.opacity = 0.86; }
-        if (scene.background && scene.background.setHex) scene.background.setHex(0xffe3c1);
-        if (scene.fog && scene.fog.color) scene.fog.color.setHex(0xffe3c1);
-        if (hemiLight) hemiLight.intensity = 0.8;
-        if (sunLight) {
-          sunLight.intensity = 1.55;
-          sunLight.color.setHex(0xfffbeb);
-        }
-        if (leafMat) leafMat.opacity = 0.88;
-        mats.redLantern.emissiveIntensity = 0.6;
-        mats.warmWindowGlow.emissiveIntensity = 0.35;
-        mats.magnoliaLamp.emissiveIntensity = 0.45;
-        mats.usnisaGoldCanopy.emissiveIntensity = 0.28;
-        mats.usnisaGoldWire.emissiveIntensity = 0.35;
-        mats.aotiCrimsonArch.emissiveIntensity = 0.3;
-        mats.qingaoGlassMat.emissiveIntensity = 0.35;
-        mats.zifengGlassMat.emissiveIntensity = 0.48;
-        mats.cbdGlassMat.emissiveIntensity = 0.42;
-        mats.ancientLatticeMat.emissiveIntensity = 0.18;
-        mats.jimingWallMat.emissiveIntensity = 0.22;
-        nightPointLights.forEach(pl => (pl.intensity = 0));
-      } else if (mode === 'summer') {
-        wutongCrownMats.forEach((m, i) => m.color.setHex(summerGreens[i]));
-        if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x1d4ed8); skyDomeMat.uniforms.bottomColor.value.setHex(0xdbeafe); }
-        if (nightStarsMat) nightStarsMat.opacity = 0.0;
-        if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0xffffff); cloudMatGlobal.emissive.setHex(0xe0f2fe); cloudMatGlobal.opacity = 0.90; }
-        if (scene.background && scene.background.setHex) scene.background.setHex(0xdbeafe);
-        if (scene.fog && scene.fog.color) scene.fog.color.setHex(0xdbeafe);
-        if (hemiLight) hemiLight.intensity = 0.84;
-        if (sunLight) {
-          sunLight.intensity = 1.6;
-          sunLight.color.setHex(0xffffff);
-        }
-        if (leafMat) leafMat.opacity = 0.2;
-        mats.redLantern.emissiveIntensity = 0.4;
-        mats.warmWindowGlow.emissiveIntensity = 0.25;
-        mats.magnoliaLamp.emissiveIntensity = 0.3;
-        mats.usnisaGoldCanopy.emissiveIntensity = 0.18;
-        mats.usnisaGoldWire.emissiveIntensity = 0.22;
-        mats.aotiCrimsonArch.emissiveIntensity = 0.2;
-        mats.qingaoGlassMat.emissiveIntensity = 0.28;
-        mats.zifengGlassMat.emissiveIntensity = 0.38;
-        mats.cbdGlassMat.emissiveIntensity = 0.32;
-        mats.ancientLatticeMat.emissiveIntensity = 0.15;
-        mats.jimingWallMat.emissiveIntensity = 0.18;
-        nightPointLights.forEach(pl => (pl.intensity = 0));
-      } else if (mode === 'night') {
-        if (skyDomeMat) { skyDomeMat.uniforms.topColor.value.setHex(0x020617); skyDomeMat.uniforms.bottomColor.value.setHex(0x0f172a); }
-        if (nightStarsMat) nightStarsMat.opacity = 0.85;
-        if (cloudMatGlobal) { cloudMatGlobal.color.setHex(0x1e293b); cloudMatGlobal.emissive.setHex(0x0f172a); cloudMatGlobal.opacity = 0.45; }
-        if (scene.background && scene.background.setHex) scene.background.setHex(0x203958);
-        if (scene.fog && scene.fog.color) scene.fog.color.setHex(0x203958);
-        if (hemiLight) hemiLight.intensity = 0.34;
-        if (sunLight) {
-          sunLight.intensity = 0.47;
-          sunLight.color.setHex(0x60a5fa);
-        }
-        if (leafMat) leafMat.opacity = 0.35;
-        mats.redLantern.emissiveIntensity = 2.5;
-        mats.warmWindowGlow.emissiveIntensity = 1.9;
-        mats.magnoliaLamp.emissiveIntensity = 2.6;
-        mats.usnisaGoldCanopy.emissiveIntensity = 1.45;
-        mats.usnisaGoldWire.emissiveIntensity = 1.8;
-        mats.aotiCrimsonArch.emissiveIntensity = 1.6;
-        mats.qingaoGlassMat.emissiveIntensity = 1.5;
-        mats.zahaWhiteFacade.emissiveIntensity = 0.45;
-        mats.goldTrim.emissiveIntensity = 0.9;
-        mats.zifengGlassMat.emissiveIntensity = 1.45;
-        mats.zifengFinMat.emissiveIntensity = 1.1;
-        mats.zifengCrownGlow.emissiveIntensity = 2.6;
-        mats.cbdGlassMat.emissiveIntensity = 1.35;
-        mats.ancientLatticeMat.emissiveIntensity = 1.25;
-        mats.jimingWallMat.emissiveIntensity = 1.15;
-        nightPointLights.forEach(pl => (pl.intensity = 2.9));
-      }
-    }
-
+const illumination = {
+  redLantern:[0.6,2.5],warmWindowGlow:[0.35,1.9],magnoliaLamp:[0.45,2.6],
+  usnisaGoldCanopy:[0.28,1.45],usnisaGoldWire:[0.35,1.8],aotiCrimsonArch:[0.3,1.6],
+  qingaoGlassMat:[0.35,1.5],zifengGlassMat:[0.48,1.45],cbdGlassMat:[0.42,1.35],
+  ancientLatticeMat:[0.18,1.25],jimingWallMat:[0.22,1.15],zahaWhiteFacade:[0,0.45],
+  goldTrim:[0,0.9],zifengFinMat:[0,1.1],zifengCrownGlow:[0.4,2.6],yangtzeWater:[0.25,0.06]
+};
+const tint = new THREE.Color();
+export function shadeScene(scene, solar, season, cloud, mist, streets) {
+  const {east,height,daylight:day,twilight} = solar;
+  const night=1-day, summer=season==='summer';
+  const sky=skyDomeMat.uniforms;
+  sky.direction.value.set(east,height,0.32).normalize();
+  sky.intensity.value=day*(1-cloud);
+  sky.topColor.value.setHex(0x040b23).lerp(tint.setHex(summer?0x317ad7:0x519aca),day)
+    .lerp(tint.setHex(0x687985),cloud*day);
+  sky.bottomColor.value.setHex(0x1b3354).lerp(tint.setHex(summer?0xdbeafe:0xffeed6),day)
+    .lerp(tint.setHex(0xff905b),twilight*(1-cloud)).lerp(tint.setHex(0xb9c6ce),cloud*day);
+  scene.background.copy(sky.bottomColor.value);
+  scene.fog.color.copy(scene.background);
+  scene.fog.density=0.00027+mist;
+  nightStarsMat.opacity=night*(1-cloud);
+  sunLight.position.set(east,Math.max(.16,height),.32).setLength(1360);
+  sunLight.color.setHex(0x779bee).lerp(tint.setHex(0xfff6df),day).lerp(tint.setHex(0xff9354),twilight*.85);
+  sunLight.intensity=(.42+day*1.3)*(1-cloud*.74);
+  hemiLight.intensity=.36+day*.49+cloud*day*.2;
+  cloudMatGlobal.color.copy(scene.background);
+  cloudMatGlobal.emissive.copy(scene.background).multiplyScalar(.35);
+  cloudMatGlobal.opacity=.36+day*.45+cloud*.15;
+  leafMat.opacity=summer?0:.65*(1-cloud);
+  wutongCrownMats.forEach((m,i)=>m.color.setHex((summer?summerGreens:autumnGolds)[i]));
+  for(const [key,[a,b]] of Object.entries(illumination))mats[key].emissiveIntensity=a+(b-a)*night;
+  for(const light of nightPointLights){
+    light.visible=!streets && night>.01;
+    light.intensity=night*2.9;
+  }
+}

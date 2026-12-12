@@ -44,6 +44,7 @@ export default {
       // 1. 南侧外立面（Z = +14.5）面向城外外秦淮河护城河（Z = +23）与三孔古石桥【长干桥】
       const moatWater = new THREE.Mesh(new THREE.BoxGeometry(126, 0.45, 11), mats.qinhuaiWater);
       moatWater.position.set(0, -0.02, 23);
+      moatWater.name = 'illustrated-moat';
       group.add(moatWater);
 
       const changganBridge = new THREE.Group();
@@ -90,8 +91,8 @@ export default {
         // 瓮城内壁上下两层共 27 个【藏兵洞拱券门】（朝向北侧瓮城院落内部）
         [-11.5, -7.8, 7.8, 11.5].forEach(cx => {
           [2.2, 6.8].forEach(cy => {
-            const cavern = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.8, thickness + 0.25), mats.darkDoor);
-            cavern.position.set(cx, cy, gz);
+            const cavern = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.8, thickness * 0.5 + 0.1), mats.darkDoor);
+            cavern.position.set(cx, cy, gz - thickness * 0.25);
             group.add(cavern);
           });
         });
@@ -122,12 +123,14 @@ export default {
         group.add(horseRamp);
 
         // 与南侧外立面 (Z = +14.5) 齐平延伸的环城明城墙，凸显“瓮城在城墙里面（北侧城内）”的防御格局
-        const wingWall = new THREE.Mesh(new THREE.BoxGeometry(42, 9.5, 4.8), mats.mingBrick);
-        wingWall.position.set(side * 48, 4.75, 14.5);
+        const wingWall = new THREE.Mesh(new THREE.BoxGeometry(50, 9.5, 4.8), mats.mingBrick);
+        wingWall.position.set(side * 44, 4.75, 14.5);
+        wingWall.name = 'wing';
         wingWall.castShadow = true;
         group.add(wingWall);
-        for (let mx = 28; mx <= 66; mx += 3.2) {
+        for (let mx = 21; mx <= 66; mx += 3.2) {
           const wMerlon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 0.85), mats.ancientBrickMat);
+          wMerlon.name = 'wing';
           wMerlon.position.set(side * mx, 10.1, 16.5);
           group.add(wMerlon);
         }

@@ -1,3 +1,4 @@
+import { plaque } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -155,7 +156,19 @@ export default {
       whiteArchitrave.position.set(0, 6.85, -0.2);
       const centerPlaque = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.85, 0.35), mats.blueGlaze);
       centerPlaque.position.set(0, 6.85, 7.7);
-      mainHallGroup.add(whiteArchitrave, centerPlaque);
+      mainHallGroup.add(whiteArchitrave, centerPlaque, plaque('南京博物院', 4.9, 1.35, 0, 6.52, 7.93));
+      // Front brackets sit proud of the lattice so they also read in silhouette.
+      for (let bay = 0; bay < 8; bay++) {
+        const x = -11.55 + bay * 3.3;
+        for (let level = 0; level < 3; level++) {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.84 + level * 0.52, 0.23, 1.4 + level * 0.7), mats.vermilionRed);
+          arm.position.set(x, 5.76 + level * 0.26, 7.16 + level * 0.26);
+          mainHallGroup.add(arm);
+        }
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.64, 0.44, 12), mats.whiteMarble);
+        foot.position.set(x, 0.22, 6.8);
+        mainHallGroup.add(foot);
+      }
 
       // 巨型仿辽宋【单檐四阿庑殿顶】：暖橙红/金棕色琉璃瓦屋面 + 明黄色琉璃正脊与四条垂脊（1:1还原图二色彩！）
       const liaoRoof = createChineseRoof(42.5, 22.0, 6.2, nanboTerracottaRoofMat, false);
@@ -253,6 +266,7 @@ export default {
       westModernHall.add(wmBase, wmTop);
       nanjingMuseum.add(westModernHall);
 
+      nanjingMuseum.name = 'street-model';
       group.add(nanjingMuseum);
 
     scene.add(group);

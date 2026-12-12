@@ -1,3 +1,4 @@
+import { dragonWall } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -96,14 +97,7 @@ export default {
       firePearl.position.set(0, 4.1, -0.95);
       screenWall.add(wallBody, wallRoof, firePearl);
 
-      [-10.5, 10.5].forEach((dx, dIdx) => {
-        const dragonRelief = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.45, 8, 24, Math.PI * 1.5), mats.goldTrim);
-        dragonRelief.position.set(dx, 4.1, -0.92);
-        const dragonHead = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.0, 6), mats.goldTrim);
-        dragonHead.position.set(dx + (dIdx === 0 ? 2.6 : -2.6), 4.6, -0.95);
-        dragonHead.rotation.z = dIdx === 0 ? -Math.PI / 3 : Math.PI / 3;
-        screenWall.add(dragonRelief, dragonHead);
-      });
+      dragonWall(screenWall);
       screenWall.position.set(FX, 0.8, FZ + 18.8);
       group.add(screenWall);
 

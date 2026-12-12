@@ -1,3 +1,4 @@
+import { plaque, gateArch } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -178,8 +179,13 @@ export default {
       entryPlaza.receiveShadow = true;
       const xiaojingPed = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.2, 1.2, 8), mats.whiteMarble);
       xiaojingPed.position.set(0, 0.6, 16);
-      const xiaojingDing = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 10), mats.bronze);
+      const xiaojingDing = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 0.95, 1.55, 24), mats.bronze);
       xiaojingDing.position.set(0, 2.1, 16);
+      for (const side of [-1, 1]) {
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.13, 6, 16), mats.bronze);
+        handle.position.set(side * 1.3, 2.93, 16);
+        mausoleum.add(handle);
+      }
       mausoleum.add(entryPlaza, xiaojingPed, xiaojingDing);
 
       // 博爱坊 (Z = 8, Y = 0)
@@ -197,7 +203,15 @@ export default {
       boaiPlaque.position.set(0, 7.8, 0);
       const cRoof = createChineseRoof(7.0, 2.8, 1.6, mats.blueGlaze);
       cRoof.position.set(0, 8.6, 0);
-      pailou.add(mainBeam, boaiPlaque, cRoof);
+      pailou.add(mainBeam, boaiPlaque, cRoof, plaque('博愛', 3.2, 1.28, 0, 7.8, 0.59));
+      for (const px of [-8, -3.1, 3.1, 8]) {
+        for (const side of [-1, 1]) {
+          const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.83, 0.83, 0.74, 20), mats.whiteMarble);
+          stone.rotation.z = Math.PI / 2;
+          stone.position.set(px, 0.87, side * 1.03);
+          pailou.add(stone);
+        }
+      }
 
       [-5.5, 5.5].forEach(bx => {
         const sBeam = new THREE.Mesh(new THREE.BoxGeometry(4.9, 1.1, 0.9), mats.whiteMarble);
@@ -247,7 +261,8 @@ export default {
       gWall.position.set(0, 7.0, 0);
       const gRoof = createChineseRoof(21.5, 9.5, 3.8, mats.blueGlaze);
       gRoof.position.set(0, 8.2, 0);
-      gate.add(gWall, gRoof);
+      [-5.05, 0, 5.05].forEach(x => gateArch(gate, x));
+      gate.add(gWall, gRoof, plaque('天下為公', 5.5, 1.75, 0, 6.96, 3.04, '#73766a'));
       gate.position.set(0, 2.0, -27);
       mausoleum.add(gate);
 

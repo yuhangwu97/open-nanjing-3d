@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { instances } from './batches.js';
 import { makeDistricts, seededRandom } from './districts.js';
 
-function facadeTexture(lit) {
+export function facadeTexture(lit) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext('2d');
@@ -105,9 +105,13 @@ export function buildCity(scene) {
     lights.map(([x, z]) => ({ x, z, y: 0.39, w: 29, h: 1, d: 29 })),
   );
   pools.visible = false;
-  return (mode) => {
-    pools.visible = mode === 'night';
-    facade.emissiveIntensity = mode === 'night' ? 1.55 : 0.04;
+  let season;
+  return (mode, night) => {
+    pools.visible = night > 0.01;
+    glow.opacity = 0.76*night;
+    facade.emissiveIntensity = 0.04+night*1.51;
+    if(season === mode) return;
+    season = mode;
     const tint = new THREE.Color();
     foliage.forEach((tree, i) =>
       canopy.setColorAt(

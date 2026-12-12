@@ -1,3 +1,4 @@
+import { plaque } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -184,7 +185,19 @@ export default {
       glRoof1.position.y = 9.4;
       const glRoof2 = createChineseRoof(10.5, 7.2, 2.5, mats.darkGreyTile, true);
       glRoof2.position.y = 11.2;
-      gulou.add(glBase, glHall, glRoof1, glRoof2);
+      gulou.add(glBase, glHall, glRoof1, glRoof2, plaque('鼓樓', 2.2, 0.95, 0, 8.6, 3.35));
+      for (const x of [-3.8, 0, 3.8]) {
+        const vault = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 10, 24), mats.darkDoor);
+        vault.rotation.x = Math.PI / 2;
+        vault.position.set(x, 3.4, 0);
+        gulou.add(vault);
+      }
+      for (const x of [-4.9, -1.7, 1.7, 4.9]) {
+        const column = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.24, 4, 10), mats.vermilionRed);
+        column.position.set(x, 7.5, 3.33);
+        gulou.add(column);
+      }
+      gulou.name = 'gulou';
       group.add(gulou);
 
       scene.add(group);

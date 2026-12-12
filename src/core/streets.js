@@ -1,0 +1,301 @@
+import { places } from '../data/places.js';
+import { avenues } from './avenues.js';
+import * as THREE from 'three';
+import { facadeTexture } from './city.js';
+import { instances } from './batches.js';
+
+export const SCALE = 0.15;
+export const EDGE = 6219;
+const RES = 3072;
+
+function polygons(ctx, data, fill) {
+  ctx.fillStyle = fill;
+  for (const rings of data) {
+    ctx.beginPath();
+    for (const points of rings) {
+      ctx.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+      ctx.closePath();
+    }
+    ctx.fill('evenodd');
+  }
+}
+
+function ground(group, data) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = RES;
+  const c = canvas.getContext('2d', { willReadFrequently: true });
+  c.translate(RES / 2, RES / 2);
+  c.scale(RES / (2 * EDGE), RES / (2 * EDGE));
+  c.fillStyle = '#dcd6bd';
+  c.fillRect(-EDGE, -EDGE, EDGE * 2, EDGE * 2);
+  polygons(c, data.green, '#79a979');
+  polygons(c, data.water, '#4096ad');
+  c.lineJoin = c.lineCap = 'round';
+  const surface = [],
+    stripes = [];
+  for (const line of data.roads) {
+    const w = line[0];
+    c.beginPath();
+    c.moveTo(line[1], line[2]);
+    for (let i = 3; i < line.length; i += 2) {
+      const x = line[i],
+        z = line[i + 1],
+        dx = x - line[i - 2],
+        dz = z - line[i - 1];
+      const len = Math.hypot(dx, dz);
+      if (!len) continue;
+      c.lineTo(x, z);
+      const road = {
+        x: x - dx / 2,
+        z: z - dz / 2,
+        y: 0.04,
+        angle: Math.atan2(dx, dz),
+        w,
+        h: 1,
+        d: len + 0.4,
+      };
+      surface.push({ ...road, color: w >= 10 ? 0x465464 : w >= 6 ? 0x697678 : 0xbab49e });
+      if (w >= 8) stripes.push({ ...road, y: 0.09, w: 0.26, d: len });
+    }
+    c.strokeStyle = w >= 10 ? '#4d5b62' : w >= 6 ? '#6d797c' : '#bdb8a5';
+    c.lineWidth = Math.max(w, 3);
+    c.stroke();
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(EDGE * 2, EDGE * 2).rotateX(-Math.PI / 2),
+    new THREE.MeshLambertMaterial({ map }),
+  );
+  ground.receiveShadow = true;
+  group.add(ground);
+  const plane = new THREE.PlaneGeometry().rotateX(-Math.PI / 2);
+  const roadMat = new THREE.MeshLambertMaterial({
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+  instances(group, plane, roadMat, surface);
+  instances(
+    group,
+    plane,
+    new THREE.MeshBasicMaterial({
+      color: 0xf6cf83,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+    stripes,
+  );
+  // Read water from the finished map so that bridges stay traversable.
+  const rgb = c.getImageData(0, 0, RES, RES).data;
+  const mask = new Uint8Array(RES * RES);
+  for (let i = 0; i < mask.length; i++) {
+    const r = rgb[i * 4],
+      b = rgb[i * 4 + 2];
+    mask[i] = b - r > 55 ? 1 : r < 115 && b > r ? 2 : 0;
+  }
+  return {
+    surface,
+    terrain: (x, z) =>
+      mask[
+        Math.floor(((z + EDGE) * RES) / (2 * EDGE)) * RES + Math.floor(((x + EDGE) * RES) / (2 * EDGE))
+      ],
+  };
+}
+
+function buildings(group, data, terrain) {
+  const map = facadeTexture(false),
+    lit = facadeTexture(true);
+  for (const tex of [map, lit]) tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  const walls = new THREE.MeshLambertMaterial({
+    map,
+    vertexColors: true,
+    emissiveMap: lit,
+    emissive: 0xffc572,
+    side: THREE.DoubleSide,
+  });
+  const roof = new THREE.MeshLambertMaterial({ color: 0xd3d0c1, side: THREE.DoubleSide });
+  const cells = new Map();
+  const chunks = new Map();
+  const colors = [0xb3cad5, 0xf8e3ce, 0xe5dbc7, 0xa9babb, 0xf9efdc].map((v) => new THREE.Color(v));
+  for (const line of data) {
+    const pts = [];
+    let minX = Infinity,
+      maxX = -Infinity,
+      minZ = Infinity,
+      maxZ = -Infinity;
+    for (let i = 1; i < line.length; i += 2) {
+      const x = line[i],
+        z = line[i + 1];
+      if (pts.length && x === pts.at(-1).x && z === pts.at(-1).y) continue;
+      pts.push(new THREE.Vector2(x, z));
+      minX = Math.min(x, minX);
+      maxX = Math.max(x, maxX);
+      minZ = Math.min(z, minZ);
+      maxZ = Math.max(z, maxZ);
+    }
+    if (pts.length < 3) continue;
+    const cx = (minX + maxX) / 2,
+      cz = (minZ + maxZ) / 2;
+    // Some long low station footprints are mapped above surface roads.
+    if (
+      line[0] <= 8 &&
+      Math.max(maxX - minX, maxZ - minZ) > 80 &&
+      (terrain(cx, cz) === 2 ||
+        Math.max(maxX - minX, maxZ - minZ) > 10 * Math.min(maxX - minX, maxZ - minZ))
+    )
+      continue;
+    if (
+      places.some(
+        (p) =>
+          p.id &&
+          Math.hypot(
+            p.x - THREE.MathUtils.clamp(p.x, minX, maxX),
+            p.z - THREE.MathUtils.clamp(p.z, minZ, maxZ),
+          ) < p.radius,
+      )
+    )
+      continue;
+    const chunk = Math.floor(minX / 800) * 100 + Math.floor(minZ / 800);
+    if (!chunks.has(chunk)) chunks.set(chunk, { vertices: [], uv: [], tints: [], tops: [] });
+    const { vertices, uv, tints, tops } = chunks.get(chunk);
+    const height = line[0],
+      color = colors[Math.abs(minX + minZ) % colors.length];
+    for (const face of THREE.ShapeUtils.triangulateShape(pts, [])) {
+      for (const j of face) tops.push(pts[j].x, height, pts[j].y);
+    }
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i],
+        b = pts[(i + 1) % pts.length];
+      const u = a.distanceTo(b) / 17,
+        v = height / 26;
+      vertices.push(
+        a.x,
+        0,
+        a.y,
+        b.x,
+        0,
+        b.y,
+        a.x,
+        height,
+        a.y,
+        b.x,
+        0,
+        b.y,
+        b.x,
+        height,
+        b.y,
+        a.x,
+        height,
+        a.y,
+      );
+      uv.push(0, 0, u, 0, 0, v, u, 0, u, v, 0, v);
+      for (let j = 0; j < 6; j++) tints.push(color.r, color.g, color.b);
+    }
+    for (let i = Math.floor(minX / 50); i <= Math.floor(maxX / 50); i++)
+      for (let j = Math.floor(minZ / 50); j <= Math.floor(maxZ / 50); j++) {
+        const key = i * 1000 + j;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(pts);
+      }
+  }
+  for (const { vertices, uv, tints, tops } of chunks.values()) {
+    for (const [positions, material] of [
+      [vertices, walls],
+      [tops, roof],
+    ]) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      if (material === walls) {
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
+      }
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      group.add(mesh);
+    }
+  }
+  return {
+    walls,
+    inside(x, z) {
+      const nearby = cells.get(Math.floor(x / 50) * 1000 + Math.floor(z / 50));
+      return nearby?.some((ring) => {
+        let hit = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const a = ring[i],
+            b = ring[j];
+          if (a.y > z !== b.y > z && x < ((b.x - a.x) * (z - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+        }
+        return hit;
+      });
+    },
+  };
+}
+
+export function closest(lines, x, z, allow = () => true) {
+  let best = null,
+    distance = Infinity;
+  for (const line of lines) {
+    for (let i = 3; i < line.length; i += 2) {
+      const a = line[i - 2],
+        b = line[i - 1],
+        dx = line[i] - a,
+        dz = line[i + 1] - b;
+      const len = dx * dx + dz * dz;
+      if (!len) continue;
+      const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / len));
+      const px = a + t * dx,
+        pz = b + t * dz,
+        d = (px - x) ** 2 + (pz - z) ** 2;
+      if (d < distance && allow(px, pz)) {
+        distance = d;
+        best = { x: px, z: pz, yaw: Math.atan2(dx, -dz), label: line[0], distance: Math.sqrt(d) };
+      }
+    }
+  }
+  return best;
+}
+
+export function makeStreets(data, landmarks) {
+  const group = new THREE.Group();
+  group.scale.setScalar(SCALE);
+  const { terrain, surface } = ground(group, data);
+  const { walls, inside } = buildings(group, data.buildings, terrain);
+  for (const p of places) {
+    if (!p.id) continue;
+    const source = p.id === 'gulou' ? landmarks.zifeng.getObjectByName('gulou') : landmarks[p.id];
+    if (!source) continue;
+    const model = (source.getObjectByName('street-model') || source).clone();
+    if (p.id === 'zifeng') model.getObjectByName('gulou')?.removeFromParent();
+    if (p.id === 'citywall') {
+      model.getObjectByName('illustrated-moat')?.removeFromParent();
+      for (const child of [...model.children]) if (child.name === 'wing') child.removeFromParent();
+    }
+    model.position.set(p.x, 0.15, p.z);
+    model.scale.setScalar(p.scale);
+    if (p.id === 'zifeng') model.scale.set(1.8, p.scale, 1.8);
+    if (p.id === 'nanbo') model.rotation.y = -0.08;
+    if (p.id === 'citywall') model.scale.set(1.45, 2, 2);
+    if (p.id === 'memorial') model.scale.set(1.65, 2, 1.8);
+    group.add(model);
+  }
+  const free = (x, z) =>
+    Math.abs(x) < EDGE - 3 &&
+    Math.abs(z) < EDGE - 3 &&
+    terrain(x, z) !== 1 &&
+    !inside(x, z) &&
+    !places.some((p) => p.id && Math.hypot(p.x - x, p.z - z) < p.radius * 0.77);
+  const detail = avenues(group, surface, (x, z) => terrain(x, z) === 0 && free(x, z));
+  const landing = (x, z) =>
+    closest(
+      data.roads,
+      x,
+      z,
+      (a, b) => free(a, b) && free(a + 1, b) && free(a - 1, b) && free(a, b + 1) && free(a, b - 1),
+    );
+  return { group, walls, free, names: data.names, landing, detail };
+}

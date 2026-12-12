@@ -2,6 +2,14 @@ const views = [
   ['长江大桥', [-340, 103, -191], [-125, 18, -318]],
   ['河西双塔', [-402, 95, 286], [-185, 30, 110]],
   ['紫峰天际线', [5, 102, 244], [238, 49, 75]],
+  ['鸡鸣寺塔', [76, 31, -188], [102, 20, -250]],
+  ['秦淮双龙', [145, 19, 158], [145, 5, 214]],
+  ['天下文枢', [123, 19, 211], [145, 5, 181]],
+  ['博爱坊', [514, 8, 32], [525, 5, 7]],
+  ['天下为公', [525, 7.5, 4], [525, 7, -27]],
+  ['南京博物院', [382, 21, 220], [395, 9, 161]],
+  ['中华门瓮城', [-38, 35, 275], [-10, 9, 216]],
+  ['玄武湖畔', [291, 62, -85], [201, 8, -165]],
   ['钟山远眺', [410, 146, 288], [514, 38, -108]],
 ];
 
@@ -10,12 +18,17 @@ export function setupPostcards(ctx, flyTo, setImmersive, routes) {
   const strip = document.getElementById('photo-strip');
   const title = document.getElementById('photo-name');
   const save = document.getElementById('photo-save');
+  views.forEach(([name], i) => title.add(new Option(name, i)));
+  title.onchange = () => {
+    index = Number(title.value);
+    show(0);
+  };
   let index = 0;
   let previous;
   function show(step) {
     index = (index + step + views.length) % views.length;
     const [name, position, target] = views[index];
-    title.textContent = name;
+    title.value = String(index);
     const distance = Math.min(1.55, Math.max(1, 1 / ctx.camera.aspect));
     flyTo(
       position.map((v, i) => target[i] + (v - target[i]) * distance),
@@ -34,7 +47,7 @@ export function setupPostcards(ctx, flyTo, setImmersive, routes) {
   document.getElementById('photo-next').onclick = () => show(1);
   save.onclick = () => {
     const { renderer, scene, camera } = ctx;
-    const name = title.textContent;
+    const name = views[index][0];
     // Read in the same task as render. Keep preserveDrawingBuffer off during navigation.
     renderer.render(scene, camera);
     renderer.domElement.toBlob((blob) => {
