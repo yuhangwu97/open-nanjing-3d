@@ -77,9 +77,9 @@ export function setupLighting(scene) {
     sunLight.shadow.camera.bottom = -sb;
     sunLight.shadow.bias = -0.00015;
     sunLight.shadow.normalBias = 0.4;
-    scene.add(sunLight);
+    scene.add(sunLight, sunLight.target);
 
-    // 夜景专属点光源组（同步适配 21 大地标新坐标）
+    // 夜景专属点光源组
     nightPointLights.length = 0;
     function addNightGlowLight(x, y, z, colorHex, distance = 110, intensity = 0) {
       const pl = new THREE.PointLight(colorHex, intensity, distance);
@@ -97,8 +97,8 @@ export function setupLighting(scene) {
     addNightGlowLight(-382, 42, 215, 0xe0f2fe, 145, 0);   // 长江五桥独柱索塔景观灯
     addNightGlowLight(-265, 28, 374, 0xfef08a, 125, 0);   // 鱼嘴湿地灯塔航标灯
     addNightGlowLight(395, 18, 165, 0xfbbf24, 135, 0);    // 南京博物院老大殿暖光
-    addNightGlowLight(265, 98, 85, 0x38bdf8, 185, 0);     // 紫峰大厦450米蓝宝石玻璃蓝点光源（移至夫子庙与明孝陵中间 X=265,Z=85）
-    addNightGlowLight(105, 32, -245, 0xfbbf24, 135, 0);   // 古鸡鸣寺药师佛塔暖金佛光（移至玄武湖左后方 X=105,Z=-245）
+    addNightGlowLight(28, 98, -146, 0x38bdf8, 185, 0);     // 紫峰大厦450米蓝宝石玻璃蓝点光源
+    addNightGlowLight(105, 32, -133, 0xfbbf24, 135, 0);   // 古鸡鸣寺药师佛塔暖金佛光
     addNightGlowLight(225, 22, -165, 0x38bdf8, 155, 0);   // 玄武湖五洲夜景（右移至 X=225,Z=-165）
     addNightGlowLight(395, 24, -14, 0xfbbf24, 140, 0);    // 明孝陵方城明楼暖金灯火
     addNightGlowLight(790, 48, -415, 0xf97316, 165, 0);   // 栖霞山太虚亭与古栖霞寺红枫暖光
@@ -314,7 +314,7 @@ const illumination = {
   goldTrim:[0,0.9],zifengFinMat:[0,1.1],zifengCrownGlow:[0.4,2.6],yangtzeWater:[0.25,0.06]
 };
 const tint = new THREE.Color();
-export function shadeScene(scene, solar, season, cloud, mist, streets) {
+export function shadeScene(scene, solar, season, cloud, mist, streets, focus, close) {
   const {east,height,daylight:day,twilight} = solar;
   const night=1-day, summer=season==='summer';
   const sky=skyDomeMat.uniforms;
@@ -328,7 +328,19 @@ export function shadeScene(scene, solar, season, cloud, mist, streets) {
   scene.fog.color.copy(scene.background);
   scene.fog.density=0.00027+mist;
   nightStarsMat.opacity=night*(1-cloud);
-  sunLight.position.set(east,Math.max(.16,height),.32).setLength(1360);
+  // Concentrate the shadow map around the subject at street level.
+  const shadow = sunLight.shadow;
+  const extent = close ? (streets ? 48 : 180) : 1050;
+  if (shadow.camera.right !== extent) {
+    shadow.camera.left = shadow.camera.bottom = -extent;
+    shadow.camera.right = shadow.camera.top = extent;
+    shadow.camera.updateProjectionMatrix();
+    shadow.normalBias = extent * 0.00038;
+    shadow.bias = -extent * 0.00000014;
+  }
+  if (close) sunLight.target.position.copy(focus);
+  else sunLight.target.position.set(0,0,0);
+  sunLight.position.set(east,Math.max(.16,height),.32).setLength(1360).add(sunLight.target.position);
   sunLight.color.setHex(0x779bee).lerp(tint.setHex(0xfff6df),day).lerp(tint.setHex(0xff9354),twilight*.85);
   sunLight.intensity=(.42+day*1.3)*(1-cloud*.74);
   hemiLight.intensity=.36+day*.49+cloud*day*.2;

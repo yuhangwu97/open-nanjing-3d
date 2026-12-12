@@ -62,7 +62,8 @@ export default {
       const lakeRimGeo = new THREE.ExtrudeGeometry(lakeShape, { depth: 0.75, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.8 });
       lakeRimGeo.rotateX(Math.PI / 2);
       const lakeRim = new THREE.Mesh(lakeRimGeo, mats.mingStoneBase);
-      lakeRim.position.set(0, 0.25, 0);
+      // The bevel adds 0.25 above the rim. Keep its cap below the water at 0.36.
+      lakeRim.position.set(0, 0.03, 0);
       lakeRim.receiveShadow = true;
 
       const lakeWaterGeo = new THREE.ExtrudeGeometry(lakeShape, { depth: 0.62, bevelEnabled: false });

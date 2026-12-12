@@ -1,4 +1,5 @@
-import { places } from '../data/places.js';
+import { gardens, clearView } from './gardens.js';
+import { places, occupies } from '../data/places.js';
 import { avenues } from './avenues.js';
 import * as THREE from 'three';
 import { facadeTexture } from './city.js';
@@ -95,7 +96,7 @@ function ground(group, data) {
   for (let i = 0; i < mask.length; i++) {
     const r = rgb[i * 4],
       b = rgb[i * 4 + 2];
-    mask[i] = b - r > 55 ? 1 : r < 115 && b > r ? 2 : 0;
+    mask[i] = b - r > 55 ? 1 : r < 115 && b > r ? 2 : rgb[i * 4 + 1] - r > 28 ? 3 : 0;
   }
   return {
     surface,
@@ -152,10 +153,11 @@ function buildings(group, data, terrain) {
       places.some(
         (p) =>
           p.id &&
-          Math.hypot(
-            p.x - THREE.MathUtils.clamp(p.x, minX, maxX),
-            p.z - THREE.MathUtils.clamp(p.z, minZ, maxZ),
-          ) < p.radius,
+          (occupies(p, cx, cz) ||
+            Math.hypot(
+              p.x - THREE.MathUtils.clamp(p.x, minX, maxX),
+              p.z - THREE.MathUtils.clamp(p.z, minZ, maxZ),
+            ) < p.radius),
       )
     )
       continue;
@@ -273,12 +275,13 @@ export function makeStreets(data, landmarks) {
     if (p.id === 'zifeng') model.getObjectByName('gulou')?.removeFromParent();
     if (p.id === 'citywall') {
       model.getObjectByName('illustrated-moat')?.removeFromParent();
+      model.getObjectByName('illustrated-bridge')?.removeFromParent();
       for (const child of [...model.children]) if (child.name === 'wing') child.removeFromParent();
     }
     model.position.set(p.x, 0.15, p.z);
     model.scale.setScalar(p.scale);
+    if (p.angle) model.rotation.y = p.angle;
     if (p.id === 'zifeng') model.scale.set(1.8, p.scale, 1.8);
-    if (p.id === 'nanbo') model.rotation.y = -0.08;
     if (p.id === 'citywall') model.scale.set(1.45, 2, 2);
     if (p.id === 'memorial') model.scale.set(1.65, 2, 1.8);
     group.add(model);
@@ -288,8 +291,17 @@ export function makeStreets(data, landmarks) {
     Math.abs(z) < EDGE - 3 &&
     terrain(x, z) !== 1 &&
     !inside(x, z) &&
-    !places.some((p) => p.id && Math.hypot(p.x - x, p.z - z) < p.radius * 0.77);
-  const detail = avenues(group, surface, (x, z) => terrain(x, z) === 0 && free(x, z));
+    !places.some((p) => occupies(p, x, z));
+  const plantings = gardens(group, terrain, free);
+  const streetscape = avenues(
+    group,
+    surface,
+    (x, z) => terrain(x, z) === 0 && free(x, z) && clearView(x, z),
+  );
+  function detail(walking, x, z, night, summer) {
+    plantings(night, summer);
+    streetscape(walking, x, z, night, summer);
+  }
   const landing = (x, z) =>
     closest(
       data.roads,
@@ -297,5 +309,5 @@ export function makeStreets(data, landmarks) {
       z,
       (a, b) => free(a, b) && free(a + 1, b) && free(a - 1, b) && free(a, b + 1) && free(a, b - 1),
     );
-  return { group, walls, free, names: data.names, landing, detail };
+  return { group, walls, free, roads: data.roads, names: data.names, landing, detail };
 }

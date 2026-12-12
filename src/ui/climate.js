@@ -152,6 +152,8 @@ export function setupClimate(ctx, setCityMode) {
       cloud,
       mist * (walking ? 65 : Math.min(10, 850 / Math.max(1, ctx.camera.position.y))),
       streets,
+      walking ? ctx.camera.position : ctx.controls.target,
+      walking || ctx.camera.position.distanceTo(ctx.controls.target) < (streets ? 45 : 165),
     );
     setCityMode(season, night);
     rain(ctx.camera, dt, amounts.rain, walking);

@@ -27,7 +27,30 @@ import laoshan from './laoshan.js';
 import fangshan from './fangshan.js';
 import lukou_airport from './lukou-airport.js';
 
+import { createPresidential } from './presidential.js';
+import { createBaoen } from './baoen.js';
+import { createYuejiang } from './yuejiang.js';
+import { lionHill } from './lion-hill.js';
+
+// The same model is scaled for the illustrated atlas and cloned at metre scale on the street map.
+function site(id, name, create, scale) {
+  return {
+    id, name,
+    build(scene, ctx) {
+      const { x, z } = ctx.SPOTS_DB[id].routeNodePos;
+      const model = create();
+      model.scale.setScalar(scale);
+      model.position.set(x, 0, z);
+      scene.add(model);
+      return model;
+    },
+  };
+}
+
 export const landmarks = [
+  site('presidential_palace', '总统府', createPresidential, 0.65),
+  site('baoen_temple', '大报恩寺', createBaoen, 0.45),
+  site('yuejiang_tower', '阅江楼', () => lionHill(createYuejiang()), 0.51),
   bridge,
   fifthbridge,
   yuzui,

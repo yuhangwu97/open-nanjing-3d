@@ -70,11 +70,11 @@ export const LANDMARKS_WISHLIST = [
     id: 'presidential_palace',
     district: '玄武区',
     name: '总统府 (中国近代史遗址博物馆)',
-    status: 'waiting',
+    status: 'implemented',
     icon: '🏛️',
     difficulty: '⭐⭐⭐⭐',
-    maintainer: '待认领',
-    description: '西式古典门楼、中轴大堂、两江总督署与煦园水榭'
+    maintainer: 'yuhangwu97',
+    description: '三拱八柱、金字门额、石狮与一段中轴院落'
   },
   {
     id: 'linggu_temple',
@@ -152,11 +152,11 @@ export const LANDMARKS_WISHLIST = [
     id: 'baoen_temple',
     district: '秦淮区',
     name: '大报恩寺遗址公园 (琉璃塔)',
-    status: 'waiting',
+    status: 'implemented',
     icon: '✨',
     difficulty: '⭐⭐⭐⭐⭐',
-    maintainer: '待认领',
-    description: '中世纪世界七大奇迹：现代轻质玻璃钢结构再现九级琉璃发光宝塔'
+    maintainer: 'yuhangwu97',
+    description: '九层八角玻璃塔、钢架、翼板与渐变夜灯'
   },
   {
     id: 'bailuzhou_park',
@@ -194,11 +194,11 @@ export const LANDMARKS_WISHLIST = [
     id: 'yuejiang_tower',
     district: '鼓楼区',
     name: '阅江楼 · 狮子山风景区',
-    status: 'waiting',
+    status: 'implemented',
     icon: '🏯',
     difficulty: '⭐⭐⭐⭐',
-    maintainer: '待认领',
-    description: '江南四大名楼之一，明代皇家风格碧瓦朱楹，高踞狮子山顶俯瞰扬子江'
+    maintainer: 'yuhangwu97',
+    description: '金瓦绿边、重檐、翼楼与山前石阶'
   },
   {
     id: 'yihe_road',

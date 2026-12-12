@@ -197,3 +197,21 @@ body:not(.streets) #street-labels,.walking #street-labels { display:none }
 
 .weather-cycle { display:flex; align-items:center; gap:6px; margin-top:12px; font-size:13px }
 #auto-weather { accent-color:var(--pine); width:16px; height:16px }
+
+#guide-actions { display:flex; gap:6px }
+#guide-actions button { flex:1; background:#1646350c; margin-top:12px }
+#guide-actions #guide-walk { background:var(--pine); color:white }
+#walk-target { position:fixed; left:var(--gap); top:calc(var(--gap) + 207px); padding:7px 12px; font-size:13px; gap:8px }
+#distance { letter-spacing:0; font-variant-numeric:tabular-nums }
+#bearing { color:var(--red); font-size:18px; line-height:1 }
+body:not(.walking) #walk-target { display:none }
+#street-status { z-index:6 }
+@media(max-width:700px) {
+  #walk-target { top:calc(var(--gap) + 176px) }
+  #destination { max-width:8em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+}
+@media(max-height:550px) {
+  #walk-target { top:calc(var(--gap) + 58px) }
+}
+body:has(#guide-drawer:not(.panel-hidden-right)) #btn-line { display:none }
+body:has(#guide-drawer:not(.panel-hidden-right)) .map-pin.active { visibility:hidden!important }

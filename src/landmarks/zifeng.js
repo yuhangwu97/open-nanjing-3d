@@ -39,7 +39,7 @@ export default {
 
     // buildZifengTowerAndGulou
       const group = new THREE.Group();
-      const ZX = 265, ZZ = 85;
+      const ZX = 28, ZZ = -146;
       group.position.set(ZX, 0, ZZ);
 
       // 1. 鼓楼环岛广场与6层弧形石材+玻璃商业裙楼 (Curved Podium)

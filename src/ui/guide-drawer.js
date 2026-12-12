@@ -1,17 +1,32 @@
-export function setupGuideDrawer(SPOTS_DB, onFlyTo) {
+import { places } from '../data/places.js';
+export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
   const guideDrawerEl = document.getElementById('guide-drawer');
+  let currentSpot;
   let isGuideTextCollapsed = false;
 
   function setGuideDrawerOpen(open) {
-    if (guideDrawerEl) guideDrawerEl.classList.toggle('panel-hidden-right', !open);
+    guideDrawerEl.classList.toggle('panel-hidden-right', !open);
+    onVisibility(open);
+    const url = new URL(location.href);
+    if (open) url.searchParams.set('spot', currentSpot);
+    else url.searchParams.delete('spot');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
   }
 
   function showSpotGuide(spotId, customViewIdx = -1) {
     const spot = SPOTS_DB[spotId];
     if (!spot) return;
 
+    currentSpot = spotId;
     setGuideDrawerOpen(true);
     guideDrawerEl.scrollTop = 0;
+    const place = places.find((p) => (p.guide || p.id) === spotId);
+    const street = document.getElementById('guide-street');
+    const walk = document.getElementById('guide-walk');
+    street.hidden = !place;
+    walk.hidden = !place?.walk;
+    street.onclick = () => onExplore(place, false);
+    walk.onclick = () => onExplore(place, true);
 
     const nameEl = document.getElementById('guide-name');
     const durEl = document.getElementById('guide-duration');

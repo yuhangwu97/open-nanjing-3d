@@ -38,7 +38,7 @@ export default {
   build(scene, ctx) {
     const group = new THREE.Group();
 
-      // 11.2 新增第 21 景：【🏯 古鸡鸣寺 · 药师佛塔】（独立坐落于主城鸡笼山 X = -15, Z = -55）
+      // 11.2 新增第 21 景：【🏯 古鸡鸣寺 · 药师佛塔】
       // 依山势层叠刻画：
       // - 明黄色“古鸡鸣寺”三门山门 + 百级登寺石阶
       // - 毗卢宝殿、大雄宝殿与东西配殿（黄墙、朱红雕花格扇门窗、黛瓦飞檐）
@@ -46,20 +46,13 @@ export default {
       // - 东侧粉白夹道的【鸡鸣寺路樱花大道】
       // -------------------------------------------------------------------------
       const jimingGroup = new THREE.Group();
-      const JX = 105, JZ = -245;
+      const JX = 105, JZ = -133;
       jimingGroup.position.set(JX, 0, JZ);
 
       // 1. 鸡笼山三层叠翠山形台基与青石挡墙
       const hillBase1 = new THREE.Mesh(new THREE.CylinderGeometry(24, 30, 3.6, 32), mats.islandGrass);
       hillBase1.scale.set(1.15, 1, 0.7);
       hillBase1.position.set(-2, 1.8, 2);
-      {
-        const pos = hillBase1.geometry.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          if (pos.getZ(i) > 0 && Math.abs(pos.getX(i)) < 6) pos.setZ(i, Math.min(17, pos.getZ(i)));
-        }
-        hillBase1.geometry.computeVertexNormals();
-      }
       hillBase1.receiveShadow = true;
       const hillBase2 = new THREE.Mesh(new THREE.CylinderGeometry(18, 23, 4.2, 28), mats.islandGrass);
       hillBase2.scale.z = 0.73;
@@ -68,7 +61,17 @@ export default {
       const hillBase3 = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 16, 4.6, 24), mats.islandGrass);
       hillBase3.position.set(-3.5, 9.8, -6);
       hillBase3.receiveShadow = true;
-      jimingGroup.add(hillBase1, hillBase2, hillBase3);
+      // Cut back all three slopes along the staircase, including their top caps.
+      for (const [hill, front] of [[hillBase1, 14], [hillBase2, 6], [hillBase3, -2.7]]) {
+        const pos = hill.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = Math.abs(pos.getX(i) * hill.scale.x + hill.position.x + 3);
+          const limit = front + Math.max(0, x - 7) * 0.68;
+          pos.setZ(i, Math.min(pos.getZ(i), (limit - hill.position.z) / hill.scale.z));
+        }
+        hill.geometry.computeVertexNormals();
+        jimingGroup.add(hill);
+      }
 
       // 依山势砌筑的明黄色寺院围墙
       for (const side of [-1, 1]) {
@@ -107,15 +110,15 @@ export default {
       // 百级青石登寺石阶与汉白玉护栏（从山门一路拾级而上直达中庭毗卢宝殿）
       for (let st = 0; st < 20; st++) {
         const stepY = 0.45 + st * 0.36;
-        const stepZ = 24 - st * 1.05;
-        const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.5, 1.15), mats.stepTread);
-        stepMesh.position.set(-3, stepY, stepZ);
+        const stepZ = 24 - st * 0.88;
+        const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(7.2, stepY + 0.3, 0.91), mats.stepTread);
+        stepMesh.position.set(-3, stepY / 2, stepZ);
         stepMesh.castShadow = true;
         jimingGroup.add(stepMesh);
       }
       jimingGroup.add(
-        createBalustradeSegment(-6.6, 0.5, 24, -6.6, 7.2, 4.0, 4),
-        createBalustradeSegment(0.6,  0.5, 24, 0.6,  7.2, 4.0, 4)
+        createBalustradeSegment(-6.6, 0.5, 24, -6.6, 7.4, 7.2, 5),
+        createBalustradeSegment(0.6,  0.5, 24, 0.6,  7.4, 7.2, 5)
       );
 
       // 3. 中层核心殿宇群：【毗卢宝殿】（主殿）与【东西配殿（观音殿、财神殿）】

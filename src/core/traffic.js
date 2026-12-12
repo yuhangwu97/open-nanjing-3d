@@ -132,7 +132,7 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
       // 3. 构建全城 3D 行人系统，100% 严格行走在：
       // (A) CITY_ROAD_SEGMENTS 两侧浅灰人行道 (lateral = ±5.8m)
       // (B) 夫子庙 66m 天下文枢大广场 (X = 145, Z = 177.5)
-      // (C) 古鸡鸣寺樱花大道人行道 (X = -5.2 / +4.2, Z = -73 ~ -33)
+      // (C) 古鸡鸣寺樱花大道人行道
       // (D) 中山陵墓道 (X = 522 / 528, Z = 16 ~ -24)
       // (E) 南京眼步行桥面及青奥步廊 (Z = 140)
       const headGeo = new THREE.SphereGeometry(0.28, 8, 8);
@@ -176,10 +176,10 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
         { p1: new THREE.Vector3(115, 0.85, 189.2), p2: new THREE.Vector3(175, 0.85, 189.2), count: 10 }
       );
 
-      // (C) 古鸡鸣寺樱花大道两侧人行道（位于玄武湖左后方 JX = 105, JZ = -245, cherrySidewalkL/R at X = 114.8 & 124.2）
+      // (C) 古鸡鸣寺樱花大道两侧人行道
       pedestrianWalkways.push(
-        { p1: new THREE.Vector3(114.8, 0.35, -263), p2: new THREE.Vector3(114.8, 0.35, -223), count: 8 },
-        { p1: new THREE.Vector3(124.2, 0.35, -263), p2: new THREE.Vector3(124.2, 0.35, -223), count: 8 }
+        { p1: new THREE.Vector3(114.8, 0.35, -151), p2: new THREE.Vector3(114.8, 0.35, -111), count: 8 },
+        { p1: new THREE.Vector3(124.2, 0.35, -151), p2: new THREE.Vector3(124.2, 0.35, -111), count: 8 }
       );
 
       // (D) 中山陵博爱坊广场与墓道 (ZX_OFFSET_X = 525)

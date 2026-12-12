@@ -48,6 +48,7 @@ export default {
       group.add(moatWater);
 
       const changganBridge = new THREE.Group();
+      changganBridge.name = 'illustrated-bridge';
       const cgDeck = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.8, 13.5), mats.whiteMarble);
       cgDeck.position.set(0, 1.2, 23);
       [-2.2, 0, 2.2].forEach(ax => {

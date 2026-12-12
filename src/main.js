@@ -1,3 +1,5 @@
+import { setupFraming } from './ui/framing.js';
+import { setBaoenNight } from './landmarks/baoen.js';
 import { setupClimate } from './ui/climate.js';
 import { setupExplore } from './ui/explore.js';
 import { setupPostcards } from './ui/postcards.js';
@@ -146,7 +148,7 @@ ctx.updatePinRouteBadges = (stops) => pinsCtrl.updatePinRouteBadges(stops);
 
 guideCtrl = setupGuideDrawer(SPOTS_DB, (camPos, camLook) => {
   flyToCamera(camPos, camLook);
-});
+}, (place, walk) => explore.enter(walk, place), (open) => routesCtrl?.setViewingSpot(open));
 
 routesCtrl = setupRoutes(
   sandbox,
@@ -164,13 +166,23 @@ const exitPhoto = setupPostcards(ctx, flyToCamera, env.toggleImmersiveCleanMode,
 document.addEventListener('exit-immersive', exitPhoto);
 
 const explore=setupExplore(ctx,sandbox,()=>{
+  const guideWasOpen = !document.getElementById('guide-drawer').classList.contains('panel-hidden-right');
   walkthroughCtrl.setPlaying(false);
-  ctx.stopTween();
+  if (camTween) {
+    camera.position.copy(camTween.endPos);
+    controls.target.copy(camTween.endLook);
+    ctx.stopTween();
+  }
   routesCtrl.setRoutePanelOpen(false);
   guideCtrl.setGuideDrawerOpen(false);
   pinsCtrl.setPinActive(null);
+  if (guideWasOpen) return () => {
+    pinsCtrl.setPinActive(currentSpotId);
+    guideCtrl.setGuideDrawerOpen(true);
+  };
 });
 
+setupFraming(camera);
 const overviewBtn = document.getElementById('btn-sandbox-overview');
 if (overviewBtn) overviewBtn.addEventListener('click', goToFullSandboxOverview);
 
@@ -228,8 +240,15 @@ function animate() {
     if (t >= 1) camTween = null;
   }
 
-  if (!explore.walking) controls.update();
+  if (!explore.walking) {
+    // Allow upward-looking close-ups while keeping the orbit above ground.
+    const elevation = controls.target.y - (explore.active ? 0.05 : 0.5);
+    const range = Math.max(camera.position.distanceTo(controls.target), 0.1);
+    controls.maxPolarAngle = Math.PI / 2 + Math.asin(THREE.MathUtils.clamp(elevation / range, -0.998, 0.998));
+    controls.update();
+  }
   const night=climate.tick(dt,explore.active,explore.walking);
+  setBaoenNight(night);
   explore.update(dt,elapsed,night);
   if (!explore.active) pinsCtrl.update3DMapPins();
   renderer.render(scene, camera);
@@ -244,7 +263,9 @@ window.addEventListener('resize', () => {
 
 // 初始化默认全览路线并启动主循环
 routesCtrl.rebuild3DRouteSpline('all');
-goToFullSandboxOverview();
+const initialSpot = new URLSearchParams(location.search).get('spot');
+if (Object.hasOwn(SPOTS_DB, initialSpot)) selectSpotAndOpenGuide(initialSpot);
+else goToFullSandboxOverview();
 animate();
 document.getElementById('loading').remove();
 

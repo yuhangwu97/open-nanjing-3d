@@ -9,6 +9,11 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
   let currentRouteId = 'all';
   const lineToggle = document.getElementById("btn-line");
 
+  let viewingSpot = false;
+  let photographing = false;
+  function syncRoute() {
+    routeCurveGroup.visible = !viewingSpot && !photographing && lineToggle.getAttribute('aria-pressed') === 'true';
+  }
   const routePanelEl = document.getElementById('route-panel');
 
   const search = document.getElementById('spot-search');
@@ -45,8 +50,8 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
     activeRouteCurve = null;
 
     lineToggle.classList.toggle('hidden', routeId === 'all');
-    routeCurveGroup.visible = true;
     lineToggle.setAttribute('aria-pressed', 'true');
+    syncRoute();
 
     const route = ROUTES_DB[routeId];
     const stops = route.stops;
@@ -113,7 +118,8 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
     const route = ROUTES_DB[currentRouteId];
     const stops = query ? Object.values(SPOTS_DB).filter(spot =>
       [spot.name, spot.badge, ...spot.tags].join(' ').toLowerCase().includes(query)
-    ).map(spot => spot.id) : route.stops;
+    ).sort((a, b) => Number(b.name.includes(query)) - Number(a.name.includes(query)))
+      .map(spot => spot.id) : route.stops;
     document.getElementById('route-title').textContent = query ? '全城搜索' :
       currentRouteId === 'all' ? '南京地标' : route.title.slice(route.title.indexOf(' ') + 1);
     document.getElementById('route-subtitle').textContent = query ?
@@ -149,14 +155,14 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
   }
 
   window.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || document.body.classList.contains('immersive-clean')) return;
+    if (e.key !== 'Escape' || document.body.matches('.immersive-clean, .streets')) return;
     setRoutePanelOpen(false);
     closeGuide();
   });
 
   lineToggle.onclick = () => {
-    routeCurveGroup.visible = !routeCurveGroup.visible;
-    lineToggle.setAttribute('aria-pressed', routeCurveGroup.visible);
+    lineToggle.setAttribute('aria-pressed', lineToggle.getAttribute('aria-pressed') !== 'true');
+    syncRoute();
   };
 
   const toggleBtn = document.getElementById('btn-toggle-route-panel');
@@ -187,7 +193,12 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
     setRoutePanelOpen,
     rebuild3DRouteSpline,
     setPhotographing(active) {
-      routeCurveGroup.visible = !active && lineToggle.getAttribute('aria-pressed') === 'true';
+      photographing = active;
+      syncRoute();
+    },
+    setViewingSpot(active) {
+      viewingSpot = active;
+      syncRoute();
     },
     resolveSpot(id) {
       if (!ROUTES_DB[currentRouteId].stops.includes(id)) rebuild3DRouteSpline('all');

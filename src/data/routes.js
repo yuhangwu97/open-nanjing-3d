@@ -1,15 +1,15 @@
 export const ROUTES_DB = {
       all: {
         id: 'all',
-        title: '🌟 二十二大地标古今全览线',
+        title: '🌟 金陵二十五景',
         subtitle: '主城文博 · 鸡鸣寺紫峰 · 栖霞红枫 · 河西江北 · 南站机场 · 名山圣境',
         stops: [
-          'laoshan', 'bridge', 'xuanwu', 'jiming', 'zifeng', 'qixiashan', 'zhongshan', 'mingxiaoling', 'meiling', 'nanbo',
-          'fuzimiao', 'citywall', 'fangshan', 'niushoushan', 'nanzhan', 'lukou_airport',
+          'laoshan', 'bridge', 'yuejiang_tower', 'xuanwu', 'jiming', 'zifeng', 'qixiashan', 'zhongshan', 'mingxiaoling', 'meiling', 'nanbo', 'presidential_palace',
+          'fuzimiao', 'citywall', 'baoen_temple', 'fangshan', 'niushoushan', 'nanzhan', 'lukou_airport',
           'yuzui', 'fifthbridge', 'qingao', 'aoti', 'qingao_arena', 'memorial'
         ],
         color: 0xf59e0b,
-        tip: '💡 <b>南京全域22景深度巡礼（全景模式默认隐藏3D连接线，保持视野通透）</b>：涵盖新增第22景东北临江【栖霞山·隋代舍利塔】、第21景【古鸡鸣寺·药师佛塔】、钟山风景区三绝、南京博物院、蓝宝石玻璃蓝紫峰大厦、玄武湖、夫子庙天下文枢大广场、中华门瓮城、实景1:1南京南站、禄口机场、牛首山、方山斜塔、老山森林公园、半圆弧形长江大桥/五桥及河西现代地标群！'
+        tip: '从江北到城南，选择一站查看建筑和取景机位。'
       },
       hub: {
         id: 'hub',
@@ -22,10 +22,10 @@ export const ROUTES_DB = {
       classic: {
         id: 'classic',
         title: '🔥 钟山帝陵·栖霞红枫与文脉线',
-        subtitle: '栖霞山 → 中山陵 → 明孝陵 → 美龄宫 → 南京博物院 → 玄武湖 → 古鸡鸣寺 → 夫子庙大广场 → 中华门瓮城',
-        stops: ['qixiashan', 'zhongshan', 'mingxiaoling', 'meiling', 'nanbo', 'xuanwu', 'jiming', 'fuzimiao', 'citywall'],
+        subtitle: '栖霞山 → 中山陵 → 明孝陵 → 美龄宫 → 南京博物院 → 总统府 → 玄武湖 → 古鸡鸣寺 → 夫子庙大广场 → 中华门瓮城',
+        stops: ['qixiashan', 'zhongshan', 'mingxiaoling', 'meiling', 'nanbo', 'presidential_palace', 'xuanwu', 'jiming', 'fuzimiao', 'citywall'],
         color: 0x3b82f6,
-        tip: '💡 <b>金陵王气与秋日红枫黄金线</b>：从东北江畔【栖霞山】赏漫山红枫与隋代舍利塔出发，游览右移舒展后的钟山三绝（中山陵、精雕明孝陵、美龄宫）与南京博物院老大殿，再打卡1.42x玄武湖、古鸡鸣寺、夫子庙66米天下文枢大广场与中华门瓮城。'
+        tip: '从南京博物院往西，到长江路看总统府的三拱门楼。再从玄武湖回望鸡鸣寺和紫峰大厦。'
       },
       modern: {
         id: 'modern',
@@ -37,18 +37,18 @@ export const ROUTES_DB = {
       },
       culture: {
         id: 'culture',
-        title: '🙏 铭记历史·四大古塔名刹祈福线',
-        subtitle: '大屠杀纪念馆 → 古鸡鸣寺药师塔 → 玄武湖明城墙 → 栖霞古寺舍利塔 → 中华门瓮城 → 牛首山佛顶宫 → 方山斜塔 → 老山兜率寺',
-        stops: ['memorial', 'jiming', 'xuanwu', 'qixiashan', 'citywall', 'niushoushan', 'fangshan', 'laoshan'],
+        title: '🙏 古城寻迹 · 城墙、楼阁与古塔',
+        subtitle: '大屠杀纪念馆 → 古鸡鸣寺药师塔 → 玄武湖明城墙 → 阅江楼 → 栖霞古寺舍利塔 → 中华门瓮城 → 大报恩寺 → 牛首山佛顶宫 → 方山斜塔 → 老山兜率寺',
+        stops: ['memorial', 'jiming', 'xuanwu', 'yuejiang_tower', 'qixiashan', 'citywall', 'baoen_temple', 'niushoushan', 'fangshan', 'laoshan'],
         color: 0x10b981,
-        tip: '💡 <b>厚重金陵人文与四大古塔祈福巡礼</b>：上午前往江东门纪念馆铭记历史，随后登临鸡笼山【古鸡鸣寺药师佛塔】、漫步台城明城墙，下午探访东北江畔【栖霞古寺与五级八角隋代舍利石塔】、中华门瓮城、牛首山佛顶圣塔、江宁方山定林寺斜塔与江北老山状元塔。'
+        tip: '从台城看湖岸，再到狮子山看阅江楼。切换到城南，比较中华门的砖石轮廓和大报恩寺塔的玻璃结构。'
       },
       night: {
         id: 'night',
         title: '🌙 夜泊秦淮与金陵璀璨夜景线',
-        subtitle: '古鸡鸣寺药师塔 → 紫峰大厦 → 夫子庙大广场&画舫 → 中华门瓮城 → 南京南站 → 奥体双红拱 → 青奥南京眼',
-        stops: ['jiming', 'zifeng', 'fuzimiao', 'citywall', 'nanzhan', 'aoti', 'qingao'],
+        subtitle: '古鸡鸣寺药师塔 → 紫峰大厦 → 夫子庙大广场&画舫 → 中华门瓮城 → 大报恩寺 → 南京南站 → 奥体双红拱 → 青奥南京眼',
+        stops: ['jiming', 'zifeng', 'fuzimiao', 'citywall', 'baoen_temple', 'nanzhan', 'aoti', 'qingao'],
         color: 0xec4899,
-        tip: '💡 <b>已自动为您开启金陵璀璨夜景模式</b>：一次饱览古鸡鸣寺药师佛塔暖金佛光、450米紫峰大厦晶莹玻璃蓝夜景、夫子庙天下文枢大广场与秦淮画舫、中华门古城堡夜色、南京南站香槟金挑檐红字与河西璀璨霓虹！'
+        tip: '已切换至夜游。沿秦淮河看画舫与照壁，过中华门欣赏大报恩寺塔的灯光，再向河西看双塔。'
       }
     };

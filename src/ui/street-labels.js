@@ -15,7 +15,7 @@ export function streetLabels(names, locate) {
       x: place.x,
       z: place.z,
       road,
-      y: place.id === 'zifeng' ? 438 : place.id ? 48 : 2,
+      y: place.label || (place.id ? 48 : 2),
     });
   }
   for (const p of places) add(p, false);
