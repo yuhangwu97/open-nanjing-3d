@@ -165,7 +165,7 @@ export const CITY_ROAD_SEGMENTS = [
   { p1: new THREE.Vector3(-145, 0, -485), p2: new THREE.Vector3(-565, 0, -180), carCount: 8, speed: 25, pedCount: 6 },
   { p1: new THREE.Vector3(-565, 0, -180), p2: new THREE.Vector3(-565, 0, 215),  carCount: 10, speed: 24, pedCount: 8 },
   // (8) 机场高速与牛首大道干线（南京南站南侧 -> 禄口国际机场 & 牛首山圣境）
-  { p1: new THREE.Vector3(0,    0, 445),  p2: new THREE.Vector3(-315, 0, 565),  carCount: 10, speed: 28, pedCount: 6 },
-  { p1: new THREE.Vector3(0,    0, 445),  p2: new THREE.Vector3(175,  0, 515),  carCount: 8, speed: 26, pedCount: 6 }
+  { p1: new THREE.Vector3(126,  0, 481),  p2: new THREE.Vector3(239, 0, 614),  carCount: 10, speed: 28, pedCount: 6 },
+  { p1: new THREE.Vector3(126,  0, 481),  p2: new THREE.Vector3(0,    0, 510),  carCount: 8, speed: 26, pedCount: 6 }
 ];
 

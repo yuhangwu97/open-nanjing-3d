@@ -8,6 +8,8 @@ export function batchVegetation(scene) {
   const primitives = new Set([trunkCyl, branchCyl, wutongPuff, pinePad, cypressTier, willowStrand]);
   const buckets = new Map();
   scene.updateMatrixWorld(true);
+  const inverse = scene.matrixWorld.clone().invert();
+  const local = inverse.clone();
   scene.traverseVisible((mesh) => {
     if (!mesh.isMesh || mesh.isInstancedMesh || !primitives.has(mesh.geometry)) return;
     const x = mesh.matrixWorld.elements[12],
@@ -30,7 +32,7 @@ export function batchVegetation(scene) {
     batch.castShadow = first.castShadow;
     batch.receiveShadow = first.receiveShadow;
     items.forEach((mesh, i) => {
-      batch.setMatrixAt(i, mesh.matrixWorld);
+      batch.setMatrixAt(i, local.multiplyMatrices(inverse, mesh.matrixWorld));
       mesh.removeFromParent();
     });
     scene.add(batch);

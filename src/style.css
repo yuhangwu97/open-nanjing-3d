@@ -56,8 +56,10 @@ li,p { margin:6px 0; font-size:13px; line-height:1.75 }
 .map-pin { position:absolute; left:0; top:0; padding:0; pointer-events:auto; font-size:13px; white-space:nowrap; background:none }
 .map-pin:hover,.map-pin.active { background:none; z-index:1 }
 .map-pin-inner { display:flex; align-items:center; gap:6px; padding:5px 10px 5px 6px; background:var(--paper); color:#123933; border-radius:18px; box-shadow:0 2px 9px #102d3850 }
-.map-pin-inner:after { content:""; position:absolute; height:16px; width:2px; top:100%; left:50%; background:#fff }
-.map-pin-inner:before { content:""; position:absolute; left:calc(50% - 4px); top:calc(100% + 12px); width:7px; height:7px; background:var(--red); border:2px solid white; border-radius:50% }
+.leader { pointer-events:none; position:absolute; height:1.6px; top:50%; left:50%; transform-origin:0 50%; background:white; box-shadow:0 1px 3px #17333175; z-index:-1 }
+.leader::after { content:""; position:absolute; right:-4px; top:-3px; width:5px; height:5px; background:var(--red); border:1.5px solid white; border-radius:50% }
+.map-pin.local { pointer-events:none; font-size:12px }
+.map-pin.local span { color:white; background:#16463fe6; padding:4px 10px }
 .map-pin.active span,.map-pin:hover span { background:var(--red); color:white }
 .map-pin b,#route-steps-list b { width:21px; height:21px; display:grid; place-items:center; flex:none; border-radius:50%; background:var(--pine); color:#fff; font-size:11px }
 #btn-exit-immersive { top:12px; right:12px; padding:9px 15px }
@@ -187,9 +189,15 @@ body:not(.streets) :is(.street-bar,.street-foot,.attribution),body:not(.walking)
 #street-labels { position:fixed; inset:0; pointer-events:none; overflow:hidden }
 body:not(.streets) #street-labels,.walking #street-labels { display:none }
 #street-labels > * { position:absolute; top:0; left:0; white-space:nowrap; font-size:12px; font-weight:600 }
-#street-labels button { pointer-events:auto; background:var(--paper); box-shadow:0 2px 8px #132f3840; padding:5px 9px; border-radius:20px; max-width:118px; overflow:hidden; text-overflow:ellipsis; display:block }
-#street-labels button::before { content:"● ";color:var(--red) }
-#street-labels span { color:#244644; text-shadow:0 0 3px white,1px 1px white,-1px -1px white; font-size:11px }
+#street-labels button { pointer-events:auto; padding:0; background:none }
+#street-labels button span { padding:5px 10px; border-radius:20px; box-shadow:0 2px 8px #132f3840; background:var(--paper) }
+#street-labels .water span { background:#1d626e; color:white; letter-spacing:0.15em; padding-inline:14px }
+#street-labels .water .leader::after { background:#1d626e }
+#street-labels .model span::before { content:"◆ "; font-size:10px; color:var(--red) }
+#street-labels button:hover span,#street-labels .selected span { background:var(--pine); color:white }
+#street-labels .selected span::before { color:#ffcb83 }
+#street-labels > span.located-road { color:white; background:var(--pine); padding:5px 12px; border-radius:18px; font-size:13px; text-shadow:none }
+#street-labels > span { color:#244644; text-shadow:0 0 3px white,1px 1px white,-1px -1px white; font-size:11px }
 @media(max-width:700px) {
   body:has(#guide-drawer:not(.panel-hidden-right)) .tools {top:98px}
   #photo-strip { gap:1px }

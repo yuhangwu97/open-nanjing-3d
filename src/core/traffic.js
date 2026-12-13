@@ -99,7 +99,7 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
       // 将 CITY_ROAD_SEGMENTS 与南京南站二层高架落客车道统一纳入机动车道发车系统
       const allMotorCorridors = [
         ...CITY_ROAD_SEGMENTS.map(s => ({ p1: s.p1.clone().setY(0.16), p2: s.p2.clone().setY(0.16), count: s.carCount, speed: s.speed, laneOffset: 2.35 })),
-        { p1: new THREE.Vector3(-68, 9.75, 328.6), p2: new THREE.Vector3(68, 9.75, 328.6), count: 6, speed: 18, laneOffset: 1.8 }
+        { p1: new THREE.Vector3(58, 9.75, 364.6), p2: new THREE.Vector3(194, 9.75, 364.6), count: 6, speed: 18, laneOffset: 1.8 }
       ];
 
       allMotorCorridors.forEach((cor, cIdx) => {

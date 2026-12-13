@@ -1,4 +1,4 @@
-import { places } from '../data/places.js';
+import { destinations } from '../data/destinations.js';
 export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
   const guideDrawerEl = document.getElementById('guide-drawer');
   let currentSpot;
@@ -20,7 +20,7 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
     currentSpot = spotId;
     setGuideDrawerOpen(true);
     guideDrawerEl.scrollTop = 0;
-    const place = places.find((p) => (p.guide || p.id) === spotId);
+    const place = destinations.find((p) => (p.guide || p.id) === spotId);
     const street = document.getElementById('guide-street');
     const walk = document.getElementById('guide-walk');
     document.getElementById('guide-cruise').hidden = spotId !== 'fuzimiao';

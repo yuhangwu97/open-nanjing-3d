@@ -60,8 +60,39 @@ export const places = [
     aim: 19,
     walk: [0, 98],
   },
-  { name: '夫子庙', x: -70, z: 2274, guide: 'fuzimiao' },
-  { name: '玄武湖', x: 1069, z: -3237, guide: 'xuanwu' },
+  {
+    name: '夫子庙',
+    id: 'fuzimiao',
+    aliases: ['南京夫子庙', '天下文枢', '棂星门', '大成殿'],
+    x: -55,
+    z: 2558,
+    scale: 1.25,
+    angle: -0.04,
+    radius: 32,
+    bounds: [-25, 25, -56, 1],
+    aim: 6,
+    eye: [-12, 19, 43],
+    walk: [0, 17],
+    portrait: [0, 23],
+    label: 17,
+  },
+  {
+    name: '雨花台风景区',
+    id: 'yuhuatai',
+    aliases: ['雨花台烈士陵园', '雨花台烈士纪念碑', '雨花台风景名胜区'],
+    // Centre of the 43 m footprint, facing the reflecting pool to the SSE.
+    x: -937.25,
+    z: 4674.5,
+    angle: 0.211,
+    scale: 1,
+    radius: 19,
+    bounds: [-17, 17, -12, 16],
+    eye: [-37, 38, 97],
+    aim: 18,
+    walk: [11, 54],
+    label: 47,
+  },
+  { name: '玄武湖', altitude: 450, x: 1069, z: -3237, guide: 'xuanwu' },
   {
     name: '总统府',
     x: 771,
@@ -108,6 +139,7 @@ export const places = [
   { name: '南京市博物馆', x: -1341, z: 864 },
   {
     name: '侵华日军南京大屠杀遇难同胞纪念馆',
+    short: '南京大屠杀遇难同胞纪念馆',
     x: -4460,
     z: 846,
     id: 'memorial',
@@ -118,6 +150,52 @@ export const places = [
     walk: [31, 93],
   },
 ];
+
+// Anchors beyond the original central extract. Only model footprints block pedestrians.
+export const south = [
+  {
+    name: '南京南站',
+    id: 'nanzhan',
+    x: 821,
+    z: 8284,
+    scale: 2.8,
+    angle: 0.16,
+    radius: 201,
+    bounds: [-157, 157, -86, 86],
+    eye: [-130, 146, 370],
+    aim: 33,
+    walk: [86, 222],
+    portrait: [48, 310],
+    label: 88,
+  },
+  {
+    name: '牛首山',
+    id: 'niushoushan',
+    aliases: ['佛顶宫', '佛顶塔', '牛首山文化旅游区'],
+    x: -4509,
+    z: 14475,
+    scale: 2.6,
+    radius: 166,
+    eye: [-45, 176, 305],
+    aim: 84,
+    walk: [10, 253],
+    label: 193,
+  },
+  {
+    name: '江宁方山',
+    id: 'fangshan',
+    aliases: ['方山', '定林寺', '定林寺塔'],
+    x: 7900,
+    z: 15701,
+    scale: 2.4,
+    radius: 184,
+    eye: [-45, 172, 328],
+    aim: 56,
+    walk: [13, 231],
+    label: 135,
+  },
+];
+export const streetModels = [...places, ...south].filter((p) => p.id);
 
 export function occupies(p, x, z) {
   if (!p.id) return false;

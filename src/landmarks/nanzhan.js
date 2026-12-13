@@ -43,8 +43,7 @@ export default {
 
     // buildNanjingSouthStation
       const group = new THREE.Group();
-      // 【C位主核】：南京南站雄踞沙盘中南C位 (X = 0, Z = 365)，1:1 严格还原实景照片造型！
-      const SX = 0, SZ = 365;
+      const { x: SX, z: SZ } = ctx.SPOTS_DB.nanzhan.pinPos;
       group.position.set(SX, 0, SZ);
       group.scale.setScalar(1.12);
 

@@ -3,7 +3,10 @@ import { lines, stations, nearestStation, planTrip, stationLabel } from '../data
 
 const get = (id) => document.getElementById('metro-' + id);
 const positions = Object.fromEntries(
-  Object.entries(stations).map(([name, { x, z }]) => [name, [1710 + x * 0.081, 1760 + z * 0.082]]),
+  Object.entries(stations).map(([name, { x, z }]) => [
+    name,
+    [1910 + x * 0.081, 1760 + Math.min(z, 17500) * 0.082 + Math.max(0, z - 17500) * 0.022],
+  ]),
 );
 const service = (name) => lines.filter((line) => line.stops.includes(name));
 const point = (name) => positions[name].join(',');
@@ -11,17 +14,19 @@ const path = (names) => 'M' + names.map(point).join(' L');
 
 // Keep the fixed network legible at interchanges and along east–west lines.
 const leftLabels = new Set(
-  '林场 星火路 泰山新村 毛纺厂路 长江大桥北 上元门 方家营 元通 绿博园 江心洲 浦口万汇城 雨山路 清凉山 新模范马路 福建路 雨花门 南湖 集庆门大街 鸡鸣寺 青春广场 五台山 三山街 汉中门 上海路 云南路 中和桥 市中医院 机场跑道旧址 共青团路 下马坊 南京林业大学·新庄'.split(
+  '翠屏山 河海大学·佛城西路 正方中路 天隆寺 软件大道 宏运大道 大明路 胜太西路 天元西路 九龙湖 东大九龙湖校区 九龙湖南 诚信大道 林场 星火路 泰山新村 毛纺厂路 长江大桥北 上元门 方家营 元通 绿博园 江心洲 浦口万汇城 雨山路 清凉山 新模范马路 福建路 雨花门 南湖 集庆门大街 鸡鸣寺 青春广场 五台山 三山街 汉中门 上海路 云南路 中和桥 市中医院 机场跑道旧址 共青团路 下马坊 南京林业大学·新庄'.split(
     ' ',
   ),
 );
 const upperLabels = new Set(
-  '东大成贤学院 上元门 浦口万汇城 南京工业大学 绿博园 西安门 明故宫 苜蓿园 三山街 汉中门 新街口 鸡鸣寺 云南路 鼓楼 共青团路 南京林业大学·新庄'.split(
+  '铁心桥 贾西 天隆寺 花神庙 天印大道 小龙湾 龙眠大道 东大成贤学院 上元门 浦口万汇城 南京工业大学 绿博园 西安门 明故宫 苜蓿园 三山街 汉中门 新街口 鸡鸣寺 云南路 鼓楼 共青团路 南京林业大学·新庄'.split(
     ' ',
   ),
 );
 const lowerLabels = new Set(
-  '梦都大街 泰冯路 上海路 下马坊 大行宫 龙江 草场门 雨花台 机场跑道旧址'.split(' '),
+  '春江路 景明佳园 禄口机场 软件大道 竹山路 梦都大街 泰冯路 上海路 下马坊 大行宫 龙江 草场门 雨花台 机场跑道旧址'.split(
+    ' ',
+  ),
 );
 
 function drawMap(svg) {
@@ -106,8 +111,8 @@ export function setupMetro(explore) {
   }
   function center(x, y) {
     const size = svg.clientWidth;
-    chart.scrollLeft = (x / 2400) * size - chart.clientWidth / 2;
-    chart.scrollTop = (y / 2400) * size - chart.clientHeight / 2;
+    chart.scrollLeft = (x / svg.viewBox.baseVal.width) * size - chart.clientWidth / 2;
+    chart.scrollTop = (y / svg.viewBox.baseVal.height) * size - chart.clientHeight / 2;
   }
   function centerTrip() {
     const a = positions[from.value],
@@ -138,7 +143,7 @@ export function setupMetro(explore) {
   function resize(value) {
     const x = (chart.scrollLeft + chart.clientWidth / 2) / chart.scrollWidth;
     const y = (chart.scrollTop + chart.clientHeight / 2) / chart.scrollHeight;
-    zoom = Math.min(9, Math.max(1, value));
+    zoom = Math.min(14, Math.max(1, value));
     const size = Math.min(chart.clientWidth, chart.clientHeight) * zoom;
     svg.style.width = svg.style.height = size + 'px';
     chart.scrollLeft = x * chart.scrollWidth - chart.clientWidth / 2;
@@ -175,7 +180,7 @@ export function setupMetro(explore) {
     if (busy) return;
     to.value = '长江大桥北';
     refresh();
-    resize(1700 / Math.min(chart.clientWidth, chart.clientHeight));
+    resize(2700 / Math.min(chart.clientWidth, chart.clientHeight));
     center(...positions['长江大桥北']);
   };
   get('plus').onclick = () => resize(zoom * 1.4);
@@ -230,7 +235,7 @@ export function setupMetro(explore) {
     explore.reset();
     modal.showModal();
     setMode('metro');
-    resize(1950 / Math.min(chart.clientWidth, chart.clientHeight));
+    resize(3000 / Math.min(chart.clientWidth, chart.clientHeight));
     centerTrip();
   }
   document.querySelectorAll('[data-metro]').forEach((b) => (b.onclick = open));

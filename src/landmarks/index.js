@@ -27,6 +27,7 @@ import laoshan from './laoshan.js';
 import fangshan from './fangshan.js';
 import lukou_airport from './lukou-airport.js';
 
+import { createMemorialAxis } from './yuhuatai.js';
 import { createPresidential } from './presidential.js';
 import { createBaoen } from './baoen.js';
 import { createYuejiang } from './yuejiang.js';
@@ -48,6 +49,7 @@ function site(id, name, create, scale) {
 }
 
 export const landmarks = [
+  site('yuhuatai', '雨花台风景区', createMemorialAxis, 0.42),
   site('presidential_palace', '总统府', createPresidential, 0.65),
   site('baoen_temple', '大报恩寺', createBaoen, 0.45),
   site('yuejiang_tower', '阅江楼', () => lionHill(createYuejiang()), 0.51),

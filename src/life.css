@@ -1,4 +1,18 @@
-#north-bank {
+.districts {
+  position: fixed;
+  top: calc(var(--gap) + 64px);
+  left: var(--gap);
+  display: flex;
+  padding: 4px;
+  font-size: 13px;
+}
+.districts button { padding: 8px 13px }
+body:not(.streets) .districts, .walking .districts { display: none }
+@media (max-width: 700px), (max-height: 550px) {
+  .districts { top: calc(var(--gap) + 52px); font-size: 12px }
+  .districts button { padding: 7px 11px }
+}
+.districts [aria-pressed='true'], #street-names[aria-pressed='true'] {
   background: var(--pine);
   color: white;
 }

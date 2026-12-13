@@ -1,11 +1,11 @@
 export const ROUTES_DB = {
       all: {
         id: 'all',
-        title: '🌟 金陵二十五景',
+        title: '🌟 金陵二十六景',
         subtitle: '主城文博 · 鸡鸣寺紫峰 · 栖霞红枫 · 河西江北 · 南站机场 · 名山圣境',
         stops: [
           'laoshan', 'bridge', 'yuejiang_tower', 'xuanwu', 'jiming', 'zifeng', 'qixiashan', 'zhongshan', 'mingxiaoling', 'meiling', 'nanbo', 'presidential_palace',
-          'fuzimiao', 'citywall', 'baoen_temple', 'fangshan', 'niushoushan', 'nanzhan', 'lukou_airport',
+          'fuzimiao', 'citywall', 'baoen_temple', 'yuhuatai', 'nanzhan', 'fangshan', 'niushoushan', 'lukou_airport',
           'yuzui', 'fifthbridge', 'qingao', 'aoti', 'qingao_arena', 'memorial'
         ],
         color: 0xf59e0b,
@@ -38,8 +38,8 @@ export const ROUTES_DB = {
       culture: {
         id: 'culture',
         title: '🙏 古城寻迹 · 城墙、楼阁与古塔',
-        subtitle: '大屠杀纪念馆 → 古鸡鸣寺药师塔 → 玄武湖明城墙 → 阅江楼 → 栖霞古寺舍利塔 → 中华门瓮城 → 大报恩寺 → 牛首山佛顶宫 → 方山斜塔 → 老山兜率寺',
-        stops: ['memorial', 'jiming', 'xuanwu', 'yuejiang_tower', 'qixiashan', 'citywall', 'baoen_temple', 'niushoushan', 'fangshan', 'laoshan'],
+        subtitle: '大屠杀纪念馆 → 古鸡鸣寺药师塔 → 玄武湖明城墙 → 阅江楼 → 栖霞古寺舍利塔 → 中华门瓮城 → 大报恩寺 → 雨花台 → 牛首山佛顶宫 → 方山斜塔 → 老山兜率寺',
+        stops: ['memorial', 'jiming', 'xuanwu', 'yuejiang_tower', 'qixiashan', 'citywall', 'baoen_temple', 'yuhuatai', 'niushoushan', 'fangshan', 'laoshan'],
         color: 0x10b981,
         tip: '从台城看湖岸，再到狮子山看阅江楼。切换到城南，比较中华门的砖石轮廓和大报恩寺塔的玻璃结构。'
       },

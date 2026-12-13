@@ -307,12 +307,12 @@ export const LANDMARKS_WISHLIST = [
   {
     id: 'yuhuatai',
     district: '雨花台区',
-    name: '雨花台风景名胜区 · 烈士纪念碑 & 雨花阁',
-    status: 'waiting',
-    icon: '🌹',
+    name: '雨花台风景区 · 烈士纪念碑',
+    status: 'implemented',
+    icon: '🌲',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '雨花石故乡，巍峨庄严烈士就义群雕、长明烈火花坛与岭上雨花阁'
+    maintainer: 'yuhangwu97',
+    description: '纪念碑题字、松柏步道、石阶与倒影池'
   },
 
   // ================= 栖霞区 =================

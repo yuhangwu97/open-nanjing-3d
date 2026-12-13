@@ -110,6 +110,9 @@ setupSkyClouds(scene, ctx);
 buildLeafParticles(sandbox, ctx);
 setupTraffic(sandbox, mats, ctx);
 ctx.landmarks=loadAllLandmarks(sandbox, ctx);
+// Keep mountain foliage in local coordinates when the same model is reused on the street map.
+batchVegetation(ctx.landmarks.fangshan);
+batchVegetation(ctx.landmarks.niushoushan);
 batchVegetation(sandbox);
 const climate=setupClimate(ctx,setCityMode);
 
@@ -136,7 +139,7 @@ function selectSpotAndOpenGuide(spotId, customViewIdx = -1) {
 }
 
 function goToFullSandboxOverview() {
-  flyToCamera([10, 810, 1180], [10, 8, 66]);
+  flyToCamera([10, 890, 1435], [10, 8, 146]);
   if (guideCtrl) guideCtrl.setGuideDrawerOpen(false);
   if (routesCtrl) routesCtrl.setRoutePanelOpen(false);
   if (pinsCtrl) pinsCtrl.setPinActive(null);
@@ -290,7 +293,7 @@ if (mode === 'cruise') cruise.start();
 if (mode === 'metro') metro.open();
 if (mode === 'avenue') explore.avenue();
 if (mode === 'market') explore.market();
-if (mode === 'jiangbei') explore.jiangbei();
+if (['center', 'jiangbei', 'yuhuatai', 'jiangning'].includes(mode)) explore.region(mode);
 if (mode === 'ride') explore.ride();
 if (mode === 'walk') explore.enter(true);
 animate();

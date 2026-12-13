@@ -82,7 +82,7 @@ export default {
 
     // buildLukouInternationalAirport
       const group = new THREE.Group();
-      const AX = -315, AZ = 620;
+      const { x: AX, z: AZ } = ctx.SPOTS_DB.lukou_airport.pinPos;
       group.scale.setScalar(1.08);
       group.position.set(AX, 0, AZ);
 

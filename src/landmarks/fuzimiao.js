@@ -109,7 +109,7 @@ export default {
       // 包含：双色花岗岩与白玉御道铺装、正中高大汉白玉基座孔子行教青铜巨像、三足青铜大香炉、守门双石狮、左右对称“道冠古今”与“德配天地”牌坊及宫灯银杏阵列
       // -------------------------------------------------------------------------
       const wenshuPlaza = new THREE.Group();
-      wenshuPlaza.position.set(FX, 0, FZ - 17.5);
+
 
       // 1) 66米宽双色花岗岩礼仪广场主铺装 + 边缘白玉石栏 + 中央汉白玉御道
       const outerGranite = new THREE.Mesh(new THREE.BoxGeometry(66, 0.85, 22), mats.memorialGreyConcrete);
@@ -220,7 +220,14 @@ export default {
         });
       });
 
-      group.add(wenshuPlaza);
+      // Keep the courtyard together so street view can reuse it without
+      // importing the illustrated river or the moving cruise boats.
+      const courtyard = new THREE.Group();
+      courtyard.name = 'street-model';
+      courtyard.position.set(FX, 0, FZ - 6.5);
+      group.add(courtyard);
+      wenshuPlaza.position.set(0, 0, -11);
+      courtyard.add(wenshuPlaza);
 
       // 10.6 北岸中轴线：【天下文枢牌坊 (Z=FZ-6.5)】 → 【66米天下文枢大广场】 → 六柱三门石坊【棂星门 (Z=FZ-28.5)】 → 【大成殿 (Z=FZ-42)】
       const archPailou = new THREE.Group();
@@ -237,8 +244,29 @@ export default {
       );
       wenshuPlaque.position.set(0, 6.1, 0.62);
       archPailou.add(pTop, wenshuPlaque);
-      archPailou.position.set(FX, 0.8, FZ - 6.5);
-      group.add(archPailou);
+      for (const x of [-5.8, -2.1, 2.1, 5.8]) {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 1.15), mats.whiteMarble);
+        base.position.set(x, 0.4, 0);
+        archPailou.add(base);
+        for (const y of [1, 4.8, 6.8]) {
+          const band = new THREE.Mesh(new THREE.BoxGeometry(0.87, 0.17, 0.87), mats.goldTrim);
+          band.position.set(x, y, 0);
+          archPailou.add(band);
+        }
+      }
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.48, 0.9), mats.vermilionRed);
+      lintel.position.y = 5.25;
+      archPailou.add(lintel);
+      for (const x of [-4, 4]) {
+        const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.39, 12, 8), mats.vermilionRed);
+        lantern.position.set(x, 4.43, 0.1);
+        lantern.scale.y = 1.35;
+        const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.13, 0.45, 8), mats.goldTrim);
+        tassel.position.set(x, 3.75, 0.1);
+        archPailou.add(lantern, tassel);
+      }
+      archPailou.position.set(0, 0.8, 0);
+      courtyard.add(archPailou);
 
       // 棂星门六柱冲天石坊 (Z = FZ - 28.5)
       const lingxingGate = new THREE.Group();
@@ -250,8 +278,9 @@ export default {
       const lxBeam = new THREE.Mesh(new THREE.BoxGeometry(17.2, 1.25, 0.85), mats.vermilionRed);
       lxBeam.position.y = 4.4;
       lingxingGate.add(lxBeam);
-      lingxingGate.position.set(FX, 0.8, FZ - 28.5);
-      group.add(lingxingGate);
+      lingxingGate.add(plaque('棂星门', 2.65, 1, 0, 4.4, 0.46));
+      lingxingGate.position.set(0, 0.8, -22);
+      courtyard.add(lingxingGate);
 
       // 孔庙核心：【大成殿】与东西庑廊 (Z = FZ - 42)
       const dacheng = new THREE.Group();
@@ -267,8 +296,9 @@ export default {
       const dcRoof2 = createChineseRoof(23, 15.0, 3.8, mats.goldTrim, true);
       dcRoof2.position.y = 12.8;
       dacheng.add(dcTerrace, dcBody, dcWin, dcRoof1, dcRoof2);
-      dacheng.position.set(FX, 0, FZ - 42);
-      group.add(dacheng);
+      dacheng.add(plaque('大成殿', 4, 1.36, 0, 8.7, 7.5));
+      dacheng.position.set(0, 0, -35.5);
+      courtyard.add(dacheng);
 
       // 10.7 东侧【江南贡院 · 明远楼】与科举博物馆号舍群
       const mingyuan = new THREE.Group();

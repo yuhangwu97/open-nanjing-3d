@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { instances } from './batches.js';
 import { seededRandom } from './districts.js';
-import { places } from '../data/places.js';
+import { streetModels } from '../data/places.js';
 
 // Reserve a clear approach in front of the camera, including the side arches.
 export function clearView(x, z) {
-  for (const p of places) {
+  for (const p of streetModels) {
     if (!p.walk) continue;
     const [dx, dz] = p.portrait || p.walk;
     const t = Math.min(1, Math.max(0, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz)));
@@ -30,7 +30,7 @@ export function gardens(group, terrain, free) {
     wood = [],
     lamps = [];
   const random = seededRandom(3816);
-  for (const p of places) {
+  for (const p of streetModels) {
     const approach = approaches[p.id];
     if (!approach) continue;
     const [from, to, width] = approach;

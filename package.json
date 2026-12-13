@@ -1,7 +1,7 @@
 {
   "name": "open-nanjing-3d",
   "version": "1.0.0",
-  "description": "南京全域 25 个景点 3D 高拟真沙盘地图与文旅导览开源项目 (Open Nanjing 3D) — 汇聚开发者共建金陵数字孪生",
+  "description": "金陵漫游 · 南京 26 处景点的 Three.js 沙盘、街区漫游与地铁导览",
   "main": "index.js",
   "scripts": {
     "dev": "vite",

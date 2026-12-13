@@ -1,6 +1,7 @@
 import { setupRide } from './ride.js';
 import { atMarket } from '../data/market.js';
-import { bounds, inMap, mergeBanks, northBank } from '../data/banks.js';
+import { bounds, inMap, mergeBanks } from '../data/banks.js';
+import { areas, destinations, findPlace } from '../data/destinations.js';
 import { setMode } from './mode.js';
 import { stations, stationLabel } from '../data/metro.js';
 import { streetLabels } from './street-labels.js';
@@ -10,7 +11,7 @@ import { closest, makeStreets, SCALE } from '../core/streets.js';
 
 const el = (id) => document.getElementById(id);
 const center = places[0];
-const destinations = places.concat(northBank);
+
 export function setupExplore(ctx, sandbox, prepare) {
   const { scene, camera, controls, renderer } = ctx;
   const canvas = renderer.domElement;
@@ -92,13 +93,13 @@ export function setupExplore(ctx, sandbox, prepare) {
     if (world) return;
     if (!pending)
       pending = Promise.all(
-        ['nanjing', 'jiangbei'].map(async (name) => {
+        ['nanjing', 'jiangbei', 'south'].map(async (name) => {
           const r = await fetch('./map/' + name + '.json');
           if (!r.ok) throw Error('map ' + r.status);
           return r.json();
         }),
       )
-        .then(([core, outer]) => mergeBanks(core, outer))
+        .then((extracts) => mergeBanks(...extracts))
         .then((data) => {
           world = makeStreets(data, ctx.landmarks);
           world.labels = streetLabels(data.names, (name) => {
@@ -109,7 +110,8 @@ export function setupExplore(ctx, sandbox, prepare) {
           scene.add(world.group);
           const options = document.createDocumentFragment();
           for (const name of new Set([
-            ...destinations.map((p) => p.name),
+            ...Object.values(areas).map((area) => area.name),
+            ...destinations.flatMap((p) => [p.name, ...(p.aliases || [])]),
             ...world.names.map((l) => l[0]),
           ])) {
             const option = document.createElement('option');
@@ -122,13 +124,14 @@ export function setupExplore(ctx, sandbox, prepare) {
     return pending;
   }
   function lens(fov, near) {
-    camera.far = active ? 15000 : 4500;
+    camera.far = active ? (walking ? 3200 : 30000) : 4500;
     camera.fov = fov;
     camera.near = near;
     camera.updateProjectionMatrix();
   }
   function aerial(x, z, altitude, place) {
     if (streetMode) setMode(null);
+    markArea(null);
     streetMode = null;
     world.station(null);
     focus(place);
@@ -141,7 +144,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     lens(44, place?.eye ? 0.08 : 0.5);
     controls.enabled = true;
     controls.minDistance = place?.eye ? 2 : 23;
-    controls.maxDistance = 14000;
+    controls.maxDistance = 24000;
     controls.target.set(x * SCALE, 0, z * SCALE);
     camera.position.set(x * SCALE, altitude, z * SCALE + altitude * 0.52);
     if (place?.eye) {
@@ -158,12 +161,12 @@ export function setupExplore(ctx, sandbox, prepare) {
   async function enter(startWalking, place) {
     if (active || pending) return;
     status.hidden = false;
-    status.textContent = '正在加载长江两岸路网…';
+    status.textContent = '正在加载南京路网…';
     try {
       await load();
     } catch (err) {
       console.error(err);
-      status.textContent = '两岸路网加载失败，请重试';
+      status.textContent = '路网加载失败，请重试';
       return;
     }
     status.hidden = true;
@@ -187,8 +190,8 @@ export function setupExplore(ctx, sandbox, prepare) {
         streetMode = 'walk';
         setMode(streetMode);
       }
-    } else if (place) aerial(place.x, place.z, 100, place);
-    else if (camera.aspect < 0.7) aerial(-3960, -3850, 3020);
+    } else if (place) aerial(place.x, place.z, place.altitude || 100, place);
+    else if (camera.aspect < 0.7) aerial(-2320, -1070, 3970);
     else aerial(-5750, -4090, 2240);
   }
   function back() {
@@ -199,6 +202,7 @@ export function setupExplore(ctx, sandbox, prepare) {
       return;
     }
     streetMode = null;
+    markArea(null);
     setMode(null);
     active = false;
     world.group.visible = false;
@@ -285,6 +289,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     cycle.hide();
     reset();
     if (streetMode) setMode(null);
+    markArea(null);
     streetMode = null;
     exitName = station;
     excursion.hidden = !['夫子庙', '苜蓿园', '下马坊', '长江大桥北'].includes(station);
@@ -316,7 +321,12 @@ export function setupExplore(ctx, sandbox, prepare) {
   function updateMap() {
     const { x, z } = loc;
     const street = closest(world.names, x, z);
-    currentName = street && street.distance < 75 ? street.label : '主城漫游';
+    const landmark = destinations
+      .map((p) => ({ p, d: Math.hypot(x - p.x, z - p.z) }))
+      .filter(({ d }) => d < 160)
+      .sort((a, b) => a.d - b.d)[0]?.p;
+    const road = street && street.distance < 75 ? street.label : '';
+    currentName = [landmark?.short || landmark?.name, road].filter(Boolean).join(' · ') || '南京漫游';
     el('here').textContent = exitName && step < 35 ? stationLabel(exitName) + '附近' : currentName;
     map.fillStyle = '#173736';
     map.fillRect(0, 0, 176, 176);
@@ -368,17 +378,15 @@ export function setupExplore(ctx, sandbox, prepare) {
     const query = input.value.trim();
     if (!query) return;
     const exactRoad = world.names.some((line) => line[0] === query);
-    const place =
-      destinations.find((p) => p.name === query) ||
-      (!exactRoad &&
-        destinations.find(
-          (p) => query.length > 1 && (p.name.includes(query) || query.includes(p.name)),
-        ));
+    const place = findPlace(query, exactRoad);
+    const areaId = Object.keys(areas).find((id) =>
+      [areas[id].name, areas[id].name + '区'].includes(query),
+    );
+    if (areaId) return region(areaId);
     if (['老门东', '小吃街', '箍桶巷'].includes(query)) return market();
-    if (query === '江北') return jiangbei();
     if (place) {
       input.value = place.name;
-      aerial(place.x, place.z, 100, place);
+      aerial(place.x, place.z, place.altitude || 100, place);
       input.blur();
       return;
     }
@@ -389,19 +397,31 @@ export function setupExplore(ctx, sandbox, prepare) {
       return;
     }
     input.value = road.label;
-    aerial(road.x, road.z, 120);
+    aerial(road.x, road.z, 120, { name: road.label, x: road.x, z: road.z, road: true });
     input.blur();
   }
-  async function jiangbei() {
-    if (!active) await enter(false);
-    if (!active) return;
-    input.value = '江北';
-    aerial(-8130, -7500, Math.min(2900, Math.max(1600, 1450 / camera.aspect)));
-    hint.textContent = '江北 · 选择地标或点路面落地';
-    setMode('jiangbei');
-    streetMode = 'jiangbei';
+  const areaTabs = document.querySelectorAll('[data-area]');
+  function markArea(id) {
+    for (const tab of areaTabs) tab.setAttribute('aria-pressed', String(tab.dataset.area === id));
   }
-  el('north-bank').onclick = jiangbei;
+  async function region(id) {
+    const area = areas[id];
+    if (!active) await enter(false);
+    if (!active || !area) return;
+    input.blur();
+    input.value = area.name;
+    aerial(area.x, area.z, Math.min(7700, Math.max(area.height, area.span / camera.aspect)));
+    markArea(id);
+    hint.textContent = area.name + ' · 选择地标或点路面落地';
+    setMode(id);
+    streetMode = id;
+  }
+  for (const tab of areaTabs) tab.onclick = () => region(tab.dataset.area);
+  el('street-names').onclick = () => {
+    const labels = el('street-labels');
+    labels.hidden = !labels.hidden;
+    el('street-names').setAttribute('aria-pressed', String(!labels.hidden));
+  };
   el('street-search').onsubmit = locate;
   el('btn-streets').onclick = () => enter(false);
   el('btn-avenue').onclick = avenue;
@@ -410,7 +430,11 @@ export function setupExplore(ctx, sandbox, prepare) {
   el('walk-back').onclick = back;
   el('street-reset').onclick = () => {
     input.value = '';
-    aerial(-8292, -6219, Math.min(11100, Math.max(5300, 5700 / camera.aspect)));
+    const { west, east, north, south } = bounds;
+    const height = Math.max(south - north, (east - west) / camera.aspect) * SCALE * 1.52;
+    aerial((east + west) / 2, (north + south) / 2, height);
+    camera.position.set(controls.target.x, height, controls.target.z + 1);
+    controls.update();
   };
   land.onclick = () =>
     selected?.walk ? walkTo(selected) : walk(controls.target.x / SCALE, controls.target.z / SCALE);
@@ -494,7 +518,7 @@ export function setupExplore(ctx, sandbox, prepare) {
       ),
     );
     if (!walking) {
-      world.labels(camera);
+      if (!el('street-labels').hidden) world.labels(camera, selected, streetMode);
       controls.target.x = THREE.MathUtils.clamp(
         controls.target.x,
         bounds.west * SCALE,
@@ -578,7 +602,7 @@ export function setupExplore(ctx, sandbox, prepare) {
   return {
     enter,
     market,
-    jiangbei,
+    region,
     exitStation,
     ride,
     avenue,

@@ -63,9 +63,10 @@ test('street viewpoints face the landmark and stay outside model footprints', ()
   }
 });
 
-test('new model anchors match the mapped gate, octagonal tower and hilltop pavilion', () => {
+test('model anchors match mapped footprints including the Yuhuatai monument', () => {
   const data = JSON.parse(readFileSync(new URL('../public/map/nanjing.json', import.meta.url)));
   for (const [id, height] of [
+    ['yuhuatai', 43],
     ['presidential_palace', 13],
     ['baoen_temple', 79],
     ['yuejiang_tower', 26],

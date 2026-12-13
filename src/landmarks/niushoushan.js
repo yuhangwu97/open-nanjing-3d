@@ -60,7 +60,7 @@ export default {
       //    - 大穹顶右后方苍翠山谷间（lx = +32, lz = -46）镶嵌着宽阔平静的自然山间湖泊！
       // -------------------------------------------------------------------------
       const group = new THREE.Group();
-      const NX = 205, NZ = 545;
+      const { x: NX, z: NZ } = ctx.SPOTS_DB.niushoushan.pinPos;
       group.scale.setScalar(1.14);
       group.position.set(NX, 0, NZ);
 
@@ -163,6 +163,11 @@ export default {
         if (h > 2.2) {
           h += (Math.sin(lx * 0.11 + lz * 0.09) * 1.3 + Math.cos(lx * 0.08 - lz * 0.11) * 1.0) * Math.min(1, h / 16);
         }
+        // Leave space for the domes, gallery and the view from the south.
+        const side = THREE.MathUtils.smoothstep(Math.abs(lx - 2), 32, 58);
+        const rear = 1 - THREE.MathUtils.smoothstep(lz, -30, -11);
+        const terrace = lz < 17 ? 18.1 : Math.max(0, 18.1 - (lz - 17) * 0.46);
+        h = THREE.MathUtils.lerp(terrace, h, Math.max(side, rear));
         return foothill(lx, lz, 110, 92.5, Math.max(0.4, h));
       }
 
@@ -307,6 +312,10 @@ export default {
       const upperLeftPlaza = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 12.8, 3.2, 24), warmBeigeStoneMat);
       upperLeftPlaza.scale.set(1.2, 1, 0.85);
       upperLeftPlaza.position.set(-12.5, -1.2, 6.5);
+      const terraceBase = new THREE.Mesh(new THREE.CylinderGeometry(12.7, 14.5, 23, 24), warmBeigeStoneMat);
+      terraceBase.scale.set(1.2, 1, 0.85);
+      terraceBase.position.set(-12.5, -14.1, 6.5);
+      fodingPagoda.add(terraceBase);
       fodingPagoda.add(upperLeftPlaza);
 
       // 佛顶塔汉白玉台基与底层副阶
@@ -464,6 +473,13 @@ export default {
       lowerGalleryGroup.position.set(1.5, baseY - 6.2, 27.5);
 
       const galR = 22.0;
+      const terraceWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(galR, galR + 3, 12.1, 48, 1, false, -Math.PI * 0.32, Math.PI * 0.64),
+        mats.mingStoneBase
+      );
+      terraceWall.scale.set(1.25, 1, 0.52);
+      terraceWall.position.set(0, -6.1, -6);
+      lowerGalleryGroup.add(terraceWall);
       // 底层与二层弧形混凝土挑板
       [0, 2.4, 4.6].forEach((ly, lIdx) => {
         const arcSlab = new THREE.Mesh(
@@ -565,7 +581,7 @@ export default {
         if (Math.hypot(tx - (-11.5), tz - 2.5) < 23.5) continue;
         if (tx > -10 && tx < 36 && tz > -20 && tz < 23) continue;
         if (Math.hypot(tx - (-9.5), tz - (-23.5)) < 14) continue;
-        if (tx > -18 && tx < 28 && tz >= 16 && tz < 33) continue;
+        if (tx > -24 && tx < 30 && tz >= 16) continue;
         if (tx > 12 && tx < 56 && tz > -55 && tz < -31) continue;
 
         const ty = getNiushouHeight(tx, tz);

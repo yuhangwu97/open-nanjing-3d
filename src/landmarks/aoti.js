@@ -44,7 +44,7 @@ export default {
       // - 灵魂标志：两条跨度360米的巨型鲜红箱形钢拱架，以45度外倾角从南北两端的巨大混凝土拱座起跳，高高飞越银白屋盖上方，并通过一排排倾斜钢拉杆将屋面吊起
       // -------------------------------------------------------------------------
       const aoti = new THREE.Group();
-      const AX = -145, AZ = -5;
+      const { x: AX, z: AZ } = ctx.SPOTS_DB.aoti.pinPos;
       aoti.position.set(AX, 0, AZ);
       aoti.scale.setScalar(1.10);
 

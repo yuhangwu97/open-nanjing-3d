@@ -57,14 +57,18 @@
   <div class="paper street-bar">
     <button id="street-back">← 沙盘</button>
     <form id="street-search">
-      <input id="street-name" type="search" placeholder="搜江北、地标或路名" list="street-options" aria-label="搜索南京主城地标和道路">
+      <input id="street-name" type="search" placeholder="搜景点、区名或道路" list="street-options" aria-label="搜索南京主城地标和道路">
       <datalist id="street-options"></datalist>
       <button>定位</button>
     </form>
   </div>
+  <nav class="paper districts" aria-label="路网分区">
+    <button data-area="center">主城</button><button id="north-bank" data-area="jiangbei">江北</button>
+    <button data-area="yuhuatai">雨花台</button><button data-area="jiangning">江宁</button>
+  </nav>
   <div class="paper street-foot">
     <span id="street-hint">点击地图落地 · 拖动旋转 · 右键平移</span>
-    <button id="north-bank">江北</button><button id="market-go">逛小吃街</button><button id="bridge-ride">骑车过江</button><button data-metro>地铁</button><button id="street-reset">两岸全览</button><button id="street-land">从中心漫游</button>
+    <button id="street-names" aria-pressed="true">地名</button><button id="market-go">逛小吃街</button><button id="bridge-ride">骑车过江</button><button data-metro>地铁</button><button id="street-reset">路网全览</button><button id="street-land">从中心漫游</button>
   </div>
   <div class="paper walk-head"><button id="walk-back">← 路网</button><strong id="here"></strong><button data-metro>地铁</button></div>
   <div class="radar"><canvas id="mini-map" width="176" height="176"></canvas><span id="mini-arrow">▲</span></div>
@@ -168,7 +172,7 @@
   </div>
   <dialog id="metro" aria-labelledby="metro-title">
     <section class="transit-sidebar">
-      <div class="row"><h2 id="metro-title">南京地铁</h2><small>两岸区段 · 模拟</small><button id="metro-close" aria-label="关闭地铁图">×</button></div>
+      <div class="row"><h2 id="metro-title">南京地铁</h2><small>部分区段 · 模拟</small><button id="metro-close" aria-label="关闭地铁图">×</button></div>
       <div class="station-pair">
         <label>起点<select id="metro-from"></select></label>
         <button id="metro-swap" aria-label="交换起终点">⇄</button>
@@ -184,7 +188,7 @@
       <div id="metro-lines"></div>
       <small><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a></small>
     </section>
-    <div id="metro-chart"><svg id="metro-map" viewBox="0 0 2400 2400" aria-label="主城地铁线路示意图"></svg></div>
+    <div id="metro-chart"><svg id="metro-map" viewBox="0 0 3700 3700" aria-label="主城地铁线路示意图"></svg></div>
     <div class="paper metro-zoom"><button id="metro-north">去桥北</button><button aria-label="放大线路图" id="metro-plus">＋</button><button id="metro-fit">全图</button><button aria-label="缩小线路图" id="metro-minus">−</button></div>
   </dialog>
   <div id="loading" role="status">正在绘制金陵地图…</div>

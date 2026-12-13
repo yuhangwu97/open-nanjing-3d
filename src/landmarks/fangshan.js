@@ -1,3 +1,5 @@
+import { instances } from '../core/batches.js';
+import { plaque } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -48,7 +50,7 @@ export default {
       // 4. 定林寺斜塔与盘山路：东侧山腰林间矗立倾斜 7.59° 的南宋七级八角【定林寺斜塔】，两侧山坡蜿蜒盘山公路，漫山遍野覆盖 200+ 棵苍翠森林！
       // -------------------------------------------------------------------------
       const group = new THREE.Group();
-      const FX = 455, FZ = 405;
+      const { x: FX, z: FZ } = ctx.SPOTS_DB.fangshan.pinPos;
       group.scale.setScalar(1.12);
       group.position.set(FX, 0, FZ);
 
@@ -78,6 +80,12 @@ export default {
         }
         if (h > 2.0) {
           h += Math.sin(lx * 0.12 + lz * 0.10) * 1.1;
+        }
+        // Continue the temple terrace down to the footpath without a second ridge.
+        if (lz > 35) {
+          const side = THREE.MathUtils.smoothstep(Math.abs(lx - 3), 19, 38);
+          const grade = Math.max(0, 9 - (lz - 35) * 0.39);
+          h = THREE.MathUtils.lerp(grade, h, side);
         }
         return foothill(lx, lz, 82.5, 82.5, Math.max(0.5, h));
       }
@@ -213,6 +221,16 @@ export default {
       mainCourtSlab.position.y = 1.6;
       mainCourtSlab.receiveShadow = true;
       lowerMainTemple.add(mainCourtSlab);
+      const stairs = [];
+      const height = lmY + 3.2;
+      const steps = 52;
+      for (let step = 0; step < steps; step++) {
+        const h = height * (1 - step / steps);
+        stairs.push({x:3, y:h/2, z:44.24+step*0.48, w:7.4, h, d:0.49, color:step%2 ? 0xc6bfb2:0xada89c});
+        if(step%3===0) for (const x of [-1,7]) stairs.push({x,y:h+0.5,z:44.24+step*0.48,w:0.48,h:1.1,d:0.48,color:0xe5d9c0});
+      }
+      stairs.push({x:4,y:lmY/2,z:36,w:41,h:lmY,d:15.9,color:0x968e7b});
+      instances(group, new THREE.BoxGeometry(), new THREE.MeshLambertMaterial(), stairs, true);
 
       // 核心【重檐歇山顶明黄琉璃瓦大雄宝殿】
       const daxiongBody = new THREE.Mesh(new THREE.BoxGeometry(14.5, 5.8, 10.2), mats.ancientLatticeMat);
@@ -249,7 +267,15 @@ export default {
       redCorridor.position.set(-1, 3.2 + 2.8, 15.2);
       const courtyardBronze = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 2.8, 10), mats.bronze);
       courtyardBronze.position.set(-4, 3.2 + 1.4, 18.5);
-      lowerMainTemple.add(frontGreyHall, frontGreyRoof, redCorridor, courtyardBronze);
+      for (const x of [-8,-5,-2,0,3,6]) {
+        const column = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,2.7,8), mats.vermilionRed);
+        column.position.set(x,4.55,15.65);
+        lowerMainTemple.add(column);
+      }
+      const door = new THREE.Mesh(new THREE.BoxGeometry(3.2,2.8,0.25), mats.darkDoor);
+      door.position.set(-1,4.6,14.65);
+      courtyardBronze.position.set(-7,4.6,14.9);
+      lowerMainTemple.add(door, plaque('定林寺',3.6,1.1,-1,6.2,16.4),frontGreyHall, frontGreyRoof, redCorridor, courtyardBronze);
 
       group.add(lowerMainTemple);
 
@@ -321,7 +347,7 @@ export default {
         if (tx < 8 && tz < -10 && Math.hypot(tx + 12, tz + 22) < 18) continue;
         if (Math.hypot(tx + 24, tz - 6) < 12) continue;
         if (Math.hypot(tx + 4, tz + 2) < 15) continue;
-        if (Math.hypot(tx - 4, tz - 28) < 20) continue;
+        if (Math.hypot(tx - 4, tz - 28) < 20 || (tz > 36 && Math.abs(tx - 3) < 18)) continue;
 
         const ty = getFangshanSlopeH(tx, tz);
         const tree = i % 3 === 0 ? createChinesePine(1.05 + (i % 3) * 0.15, i) : createLushGreenTree(1.0 + (i % 3) * 0.18, i);

@@ -46,7 +46,7 @@ export default {
       // - 西端高30米的白色【和平公园 · 和平女神托鸽雕塑】与胜利之墙
       // -------------------------------------------------------------------------
       const memorial = new THREE.Group();
-      const MX = -65, MZ = -115; // 位于南京奥体中心(-145,-5)的右上边内陆区域，远离长江江面！
+      const { x: MX, z: MZ } = ctx.SPOTS_DB.memorial.pinPos;
       memorial.position.set(MX, 0, MZ);
 
       // 1. 庄重深灰石板与鹅卵石纪念基座广场 (76m x 36m)

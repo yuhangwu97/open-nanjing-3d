@@ -7,7 +7,7 @@ import { planeTrees } from './wutong.js';
 import { streetLife } from './street-life.js';
 import { stationEntrance } from './station.js';
 import { gardens, clearView } from './gardens.js';
-import { places, occupies } from '../data/places.js';
+import { streetModels, occupies } from '../data/places.js';
 import { avenues } from './avenues.js';
 import * as THREE from 'three';
 import { facadeTexture } from './city.js';
@@ -16,7 +16,8 @@ import { instances } from './batches.js';
 export const SCALE = 0.15;
 const RES = 4096;
 const { west, east, north, south } = bounds;
-const span = east - west;
+const width = east - west,
+  depth = south - north;
 
 function polygons(ctx, data, fill) {
   ctx.fillStyle = fill;
@@ -35,10 +36,10 @@ function ground(group, data) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = RES;
   const c = canvas.getContext('2d', { willReadFrequently: true });
-  c.scale(RES / span, RES / span);
+  c.scale(RES / width, RES / depth);
   c.translate(-west, -north);
   c.fillStyle = '#dcd6bd';
-  c.fillRect(west, north, span, span);
+  c.fillRect(west, north, width, depth);
   polygons(c, data.green, '#79a979');
   polygons(c, data.water, '#4096ad');
   c.lineJoin = c.lineCap = 'round';
@@ -79,7 +80,7 @@ function ground(group, data) {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(span, span)
+    new THREE.PlaneGeometry(width, depth)
       .rotateX(-Math.PI / 2)
       .translate((west + east) / 2, 0, (north + south) / 2),
     new THREE.MeshLambertMaterial({ map }),
@@ -125,7 +126,7 @@ function ground(group, data) {
   return {
     surface,
     terrain: (x, z) =>
-      mask[Math.floor(((z - north) * RES) / span) * RES + Math.floor(((x - west) * RES) / span)],
+      mask[Math.floor(((z - north) * RES) / depth) * RES + Math.floor(((x - west) * RES) / width)],
   };
 }
 
@@ -175,7 +176,7 @@ function buildings(group, data, terrain) {
     )
       continue;
     if (
-      places.some(
+      streetModels.some(
         (p) =>
           p.id &&
           (occupies(p, cx, cz) ||
@@ -224,7 +225,7 @@ function buildings(group, data, terrain) {
     }
     for (let i = Math.floor(minX / 50); i <= Math.floor(maxX / 50); i++)
       for (let j = Math.floor(minZ / 50); j <= Math.floor(maxZ / 50); j++) {
-        const key = i * 1000 + j;
+        const key = i * 2048 + j;
         if (!cells.has(key)) cells.set(key, []);
         cells.get(key).push(pts);
       }
@@ -249,7 +250,7 @@ function buildings(group, data, terrain) {
   return {
     walls,
     inside(x, z) {
-      const nearby = cells.get(Math.floor(x / 50) * 1000 + Math.floor(z / 50));
+      const nearby = cells.get(Math.floor(x / 50) * 2048 + Math.floor(z / 50));
       return nearby?.some((ring) => {
         let hit = false;
         for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -292,8 +293,7 @@ export function makeStreets(data, landmarks) {
   group.scale.setScalar(SCALE);
   const { terrain, surface } = ground(group, data);
   const { walls, inside } = buildings(group, data.buildings, terrain);
-  for (const p of places) {
-    if (!p.id) continue;
+  for (const p of streetModels) {
     const source = p.id === 'gulou' ? landmarks.zifeng.getObjectByName('gulou') : landmarks[p.id];
     if (!source) continue;
     const model = (source.getObjectByName('street-model') || source).clone();
@@ -317,7 +317,7 @@ export function makeStreets(data, landmarks) {
     (terrain(x, z) !== 1 || bridge.route.onDeck(x, z)) &&
     !inside(x, z) &&
     !occupyMarket(x, z) &&
-    !places.some((p) => occupies(p, x, z));
+    !streetModels.some((p) => occupies(p, x, z));
   const displayEntrance = stationEntrance(group, free);
   let entrance;
   function station(...args) {
