@@ -52,10 +52,14 @@ export default {
       }
 
       craft(meiling, ({ block, puff }) => {
-        for (let i = 0; i < 19; i++) {
-          block(0, 5.55 - i * 0.276, 8.37 + i * 0.88, 4.32, 0.37, 0.89, 0xb7ad98);
-          for (const s of [-1, 1])
-            block(s * 2.17, 5.74 - i * 0.276, 8.37 + i * 0.88, 0.28, 0.51, 0.89, 0xdbd1bb);
+        // Start at the terrace, then follow the fall of the five grass layers.
+        for (let i = 0; i < 22; i++) {
+          const z = 8.42 + i * .86;
+          const top = Math.min(7.08 - i * .17, 6.01 - (z - 13.8) * .45);
+          block(0, top / 2, z, 4.32, top, .87, 0xbdb6a7);
+          for (const s of [-1, 1]) {
+            block(s * 2.17, top + .06, z, .28, .57, .87, 0xdbd1bb);
+          }
         }
         for (let i = 0; i < 85; i++) {
           const a = i * 2.4,
@@ -96,6 +100,7 @@ export default {
       pTerr.position.y = 0.8;
       for (let bx = -9.5; bx <= 9.5; bx += 2.375) {
         [-7.6, 7.6].forEach(bz => {
+          if (bz > 0 && Math.abs(bx) < 2.17) return;
           const post = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.2, 0.42), mats.whiteMarble);
           post.position.set(bx, 1.6, bz);
           palace.add(post);
@@ -137,8 +142,12 @@ export default {
               block(s * 7.16, y + 0.34, z, 0.14, 0.09, 1.91, 0xceb78e);
             }
           }
-          for (let i = -15; i <= 15; i++) block(i * 0.59, 2.11, s * 7.61, 0.13, 1.08, 0.13, 0xe9dec1);
-          block(0, 2.66, s * 7.61, 19.6, 0.17, 0.23, 0xf3e7cf);
+          for (let i = -15; i <= 15; i++) {
+            if (s > 0 && Math.abs(i) < 4) continue;
+            block(i * 0.59, 2.11, s * 7.61, 0.13, 1.08, 0.13, 0xe9dec1);
+          }
+          if (s < 0) block(0, 2.66, -7.61, 19.6, 0.17, 0.23, 0xf3e7cf);
+          else for (const x of [-6, 6]) block(x, 2.66, 7.61, 7.44, 0.17, 0.23, 0xf3e7cf);
           block(0, 4.21, s * 5.22, 14.15, 0.21, 0.83, 0xe3d4b4);
         }
         block(0, 4.12, 5.93, 12.67, 0.29, 1.78, 0xe1d8c2);

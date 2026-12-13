@@ -1,6 +1,13 @@
 import { labelLayout, positionLabel } from './label-layout.js';
 import { Matrix4, Vector3 } from 'three';
 
+function behindWall(eye, target, wall) {
+  if (eye.z <= wall.z) return false;
+  const t = (wall.z - target.z) / (eye.z - target.z);
+  const x = target.x + t * (eye.x - target.x);
+  return x >= wall.left && x <= wall.right && target.y + t * (eye.y - target.y) < wall.height;
+}
+
 export function setupMapPins(camera, spots, select) {
   const container = document.getElementById('map-pins-container');
   const drawer = document.getElementById('guide-drawer');
@@ -28,7 +35,8 @@ export function setupMapPins(camera, spots, select) {
 
   // Local labels are in the illustrated model coordinates, not street metres.
   const details = [
-    ['presidential_palace', '内院', 147, 2, -8],
+    // From Changjiang Road the gatehouse hides the courtyard behind it.
+    ['presidential_palace', '内院', 147, 2, -8, { z: 4, left: 138, right: 156, height: 8.2 }],
     ['baoen_temple', '大报恩寺遗址', 43, 2, 275],
     ['yuejiang_tower', '狮子山', -60, 6, -217],
     ['bridge', '南桥头堡', -137, 41, -263],
@@ -80,13 +88,13 @@ export function setupMapPins(camera, spots, select) {
     ['laoshan', '老鹰山瞭望塔', -824, 124, -92],
     ['laoshan', '兜率寺', -828, 78, 32],
     ['citywall', '长干桥', -10, 3, 241],
-  ].map(([owner, name, x, y, z]) => {
+  ].map(([owner, name, x, y, z, wall]) => {
     const el = document.createElement('div');
     el.className = 'map-pin local';
     el.innerHTML = '<i class="leader"></i><span class="map-pin-inner"></span>';
     el.lastChild.textContent = name;
     container.append(el);
-    return { owner, el, pos: new Vector3(x, y, z), width: name.length * 12 + 20 };
+    return { owner, wall, el, pos: new Vector3(x, y, z), width: name.length * 12 + 20 };
   });
   const projection = new Matrix4();
   const previous = new Matrix4();
@@ -131,6 +139,7 @@ export function setupMapPins(camera, spots, select) {
       const distance = camera.position.distanceToSquared(pin.pos);
       if (
         (activeId && pin.owner !== activeId) ||
+        (pin.wall && behindWall(camera.position, pin.pos, pin.wall)) ||
         (!pin.id && distance > (activeId ? 310 : 170) ** 2) ||
         (pin.id && camera.position.y < 100 && distance > 330 ** 2)
       ) {
