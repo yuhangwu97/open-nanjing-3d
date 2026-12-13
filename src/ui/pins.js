@@ -3,6 +3,7 @@ import { Matrix4, Vector3 } from 'three';
 
 export function setupMapPins(camera, spots, select) {
   const container = document.getElementById('map-pins-container');
+  const drawer = document.getElementById('guide-drawer');
   const pins = [];
   let dirty = true;
   let activeId;
@@ -27,33 +28,65 @@ export function setupMapPins(camera, spots, select) {
 
   // Local labels are in the illustrated model coordinates, not street metres.
   const details = [
-    ['天下文枢', 145, 10, 188.5],
-    ['大成殿', 145, 17, 153],
-    ['棂星门', 145, 8, 166.5],
-    ['文德桥', 123, 7, 201],
-    ['乌衣巷', 111, 7, 216],
-    ['双龙照壁', 145, 9, 214],
-    ['明远楼', 187, 16, 173],
-    ['秦淮河', 164, 1, 201],
-    ['玄武门', 147, 10, -171],
-    ['环洲', 202, 4, -146],
-    ['樱洲', 219, 5, -178],
-    ['梁洲', 177, 6, -179],
-    ['菱洲', 208, 5, -205],
-    ['翠洲', 265, 5, -176],
-    ['倒影池', 9, 0.3, 344],
-    ['佛顶宫', -102, 36, 542],
-    ['佛顶塔', -100, 75, 512],
-    ['定林寺', 459, 19, 582],
-    ['定林寺塔', 480, 47, 537],
-    ['南京眼步行桥', -292, 18, 140],
-  ].map(([name, x, y, z]) => {
+    ['presidential_palace', '内院', 147, 2, -8],
+    ['baoen_temple', '大报恩寺遗址', 43, 2, 275],
+    ['yuejiang_tower', '狮子山', -60, 6, -217],
+    ['bridge', '南桥头堡', -137, 41, -263],
+    ['bridge', '北桥头堡', -153, 41, -367],
+    ['fifthbridge', '江心洲', -355, 2, 182],
+    ['memorial', '和平公园', -161, 18, -44],
+    ['memorial', '灾难之墙', -137, 9, -42],
+    ['aoti', '主体育场', -158, 4, 50],
+    ['qingao', '青奥双塔', -195, 16, 144],
+    ['yuzui', '观江平台', -261, 2, 381],
+    ['jiming', '药师佛塔', 101.5, 39, -140.5],
+    ['jiming', '山门', 102, 7, -107],
+    ['mingxiaoling', '方城明楼', 395, 25, -14],
+    ['mingxiaoling', '孝陵殿', 395, 12, 4.5],
+    ['zhongshan', '祭堂', 525, 47, -125],
+    ['zhongshan', '碑亭', 525, 21, -41.5],
+    ['zhongshan', '博爱坊', 525, 11, 8],
+    ['meiling', '小红山', 532, 3, 86],
+    ['nanbo', '历史馆', 280, 18, 66.5],
+    ['zifeng', '鼓楼', 6, 15, -126],
+    ['nanzhan', '南广场', 126, 2, 454],
+    ['qingao_arena', '青奥体育馆', -617, 21, 97],
+    ['qingao_arena', '青奥体育场', -658, 7, 90],
+    ['lukou_airport', 'T1 航站楼', 239, 11, 661],
+    ['lukou_airport', 'T2 航站楼', 239, 11, 691],
+    ['fuzimiao', '天下文枢', 145, 10, 188.5],
+    ['fuzimiao', '大成殿', 145, 17, 153],
+    ['fuzimiao', '棂星门', 145, 8, 166.5],
+    ['fuzimiao', '文德桥', 123, 7, 201],
+    ['fuzimiao', '乌衣巷', 111, 7, 216],
+    ['fuzimiao', '双龙照壁', 145, 9, 214],
+    ['fuzimiao', '明远楼', 187, 16, 173],
+    ['fuzimiao', '秦淮河', 164, 1, 201],
+    ['xuanwu', '玄武门', 147, 10, -171],
+    ['xuanwu', '环洲', 202, 4, -146],
+    ['xuanwu', '樱洲', 219, 5, -178],
+    ['xuanwu', '梁洲', 177, 6, -179],
+    ['xuanwu', '菱洲', 208, 5, -205],
+    ['xuanwu', '翠洲', 265, 5, -176],
+    ['yuhuatai', '倒影池', 9, 0.3, 344],
+    ['niushoushan', '佛顶宫', -102, 36, 542],
+    ['niushoushan', '佛顶塔', -100, 75, 512],
+    ['fangshan', '定林寺', 459, 19, 582],
+    ['fangshan', '定林寺塔', 480, 47, 537],
+    ['qingao', '南京眼步行桥', -292, 18, 140],
+    ['qixiashan', '明镜湖', 762, 7, -348],
+    ['qixiashan', '栖霞寺', 790, 15, -354],
+    ['qixiashan', '舍利塔', 815, 22, -358],
+    ['laoshan', '老鹰山瞭望塔', -824, 124, -92],
+    ['laoshan', '兜率寺', -828, 78, 32],
+    ['citywall', '长干桥', -10, 3, 241],
+  ].map(([owner, name, x, y, z]) => {
     const el = document.createElement('div');
     el.className = 'map-pin local';
     el.innerHTML = '<i class="leader"></i><span class="map-pin-inner"></span>';
     el.lastChild.textContent = name;
     container.append(el);
-    return { el, pos: new Vector3(x, y, z), width: name.length * 12 + 20 };
+    return { owner, el, pos: new Vector3(x, y, z), width: name.length * 12 + 20 };
   });
   const projection = new Matrix4();
   const previous = new Matrix4();
@@ -84,6 +117,7 @@ export function setupMapPins(camera, spots, select) {
       innerHeight <= 550 ? 65 : compact ? 104 : 118,
       compact ? 147 : 113,
       [
+        ...(activeId ? [drawer.getBoundingClientRect()] : []),
         {
           left: innerWidth - (compact ? 61 : 91),
           right: innerWidth,
@@ -93,10 +127,11 @@ export function setupMapPins(camera, spots, select) {
       ],
     );
     for (const pin of [...pins, ...details]) {
-      // Hide labels for distant buildings along the horizon during a close-up.
+      // A guide owns its local annotations, including while its camera is moving.
       const distance = camera.position.distanceToSquared(pin.pos);
       if (
-        (!pin.id && distance > 210 ** 2) ||
+        (activeId && pin.owner !== activeId) ||
+        (!pin.id && distance > (activeId ? 310 : 170) ** 2) ||
         (pin.id && camera.position.y < 100 && distance > 330 ** 2)
       ) {
         pin.el.hidden = true;

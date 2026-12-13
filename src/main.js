@@ -6,6 +6,7 @@ import { setBaoenNight } from './landmarks/baoen.js';
 import { setupClimate } from './ui/climate.js';
 import { setupExplore } from './ui/explore.js';
 import { setupPostcards } from './ui/postcards.js';
+import { sharedGeos } from './core/geo-builder.js';
 import { batchVegetation } from './core/batches.js';
 import { buildCity, buildRidges } from './core/city.js';
 import { buildAtlas } from './ui/atlas.js';
@@ -111,9 +112,9 @@ buildLeafParticles(sandbox, ctx);
 setupTraffic(sandbox, mats, ctx);
 ctx.landmarks=loadAllLandmarks(sandbox, ctx);
 // Keep mountain foliage in local coordinates when the same model is reused on the street map.
-batchVegetation(ctx.landmarks.fangshan);
-batchVegetation(ctx.landmarks.niushoushan);
-batchVegetation(sandbox);
+batchVegetation(ctx.landmarks.fangshan, sharedGeos);
+batchVegetation(ctx.landmarks.niushoushan, sharedGeos);
+batchVegetation(sandbox, sharedGeos);
 const climate=setupClimate(ctx,setCityMode);
 
 // ============================================================================
@@ -133,7 +134,6 @@ function flyToCamera(targetPos, targetLook) {
 function selectSpotAndOpenGuide(spotId, customViewIdx = -1) {
   currentSpotId = spotId;
   routesCtrl?.resolveSpot(spotId);
-  if (pinsCtrl) pinsCtrl.setPinActive(spotId);
   if (guideCtrl) guideCtrl.showSpotGuide(spotId, customViewIdx);
   if (routesCtrl) routesCtrl.setRoutePanelOpen(false);
 }
@@ -142,7 +142,6 @@ function goToFullSandboxOverview() {
   flyToCamera([10, 890, 1435], [10, 8, 146]);
   if (guideCtrl) guideCtrl.setGuideDrawerOpen(false);
   if (routesCtrl) routesCtrl.setRoutePanelOpen(false);
-  if (pinsCtrl) pinsCtrl.setPinActive(null);
 }
 
 // ============================================================================
@@ -156,7 +155,10 @@ ctx.updatePinRouteBadges = (stops) => pinsCtrl.updatePinRouteBadges(stops);
 
 guideCtrl = setupGuideDrawer(SPOTS_DB, (camPos, camLook) => {
   flyToCamera(camPos, camLook);
-}, (place, walk) => explore.enter(walk, place), (open) => routesCtrl?.setViewingSpot(open));
+}, (place, walk) => explore.enter(walk, place), (open) => {
+  pinsCtrl?.setPinActive(open ? currentSpotId : null);
+  routesCtrl?.setViewingSpot(open);
+});
 
 routesCtrl = setupRoutes(
   sandbox,
@@ -187,9 +189,7 @@ const explore=setupExplore(ctx,sandbox,()=>{
   stopMotion();
   routesCtrl.setRoutePanelOpen(false);
   guideCtrl.setGuideDrawerOpen(false);
-  pinsCtrl.setPinActive(null);
   if (guideWasOpen) return () => {
-    pinsCtrl.setPinActive(currentSpotId);
     guideCtrl.setGuideDrawerOpen(true);
   };
 });

@@ -418,7 +418,7 @@ export const LANDMARKS_WISHLIST = [
     icon: '🌲',
     difficulty: '⭐⭐⭐⭐',
     maintainer: 'yuhangwu97',
-    description: '南京绿肺百里苍翠翠峦，主峰大刺山之巅五层八角飞檐森林状元观景塔'
+    description: '江北山脊、五层六面老鹰山瞭望塔、林间公路与兜率寺'
   },
   {
     id: 'pukou_station',

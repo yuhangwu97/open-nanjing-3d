@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import { plaque } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
@@ -52,10 +53,10 @@ export default {
 
       // 南博专属材质：暖橙红/金棕琉璃瓦屋面 + 明黄屋脊 + 青灰方砖广场
       const nanboTerracottaRoofMat = new THREE.MeshStandardMaterial({
-        color: 0xc2410c,
+        color: 0xbd722a,
         roughness: 0.28,
         metalness: 0.25,
-        emissive: new THREE.Color(0x9a3412),
+        emissive: new THREE.Color(0x69330b),
         emissiveIntensity: 0.16
       });
       const nanboYellowRidgeMat = new THREE.MeshStandardMaterial({
@@ -142,7 +143,7 @@ export default {
 
       // 正面 8 根鲜艳的【朱红廊柱】（构成 9 开间深前廊，两端柱微向内倾“侧脚”）
       for (let c = 0; c < 8; c++) {
-        const cx = -11.55 + c * 3.3;
+        const cx = (c - 3.5) * 2.96;
         const pCol = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.40, 6.6, 12), mats.vermilionRed);
         pCol.position.set(cx, 3.3, 6.8);
         pCol.castShadow = true;
@@ -194,6 +195,17 @@ export default {
         mainHallGroup.add(hipRidge);
       });
 
+      // Nine bays, with the outer two against the stone returns.
+      craft(mainHallGroup, ({ bays, block }) => {
+        bays(0, 0.05, 6.55, 26.64, 5.8, 9, 0x882b19, 0x382925, 0xc9a16a);
+        for (let i = -4; i <= 4; i++) {
+          const x = i * 2.96;
+          block(x, 5.95, 7.23, 2.53, 0.61, 0.58, 0x33555a);
+          for (const s of [-1, 1]) block(x + s * 0.88, 5.96, 7.54, 0.49, 0.22, 0.1, 0xc38838);
+        }
+        for (let i = -18; i <= 18; i++) block(i * 0.91, 7.17, 7.63, 0.38, 0.42, 1.43, 0x80411f);
+        for (let i = -4; i <= 4; i++) block(i * 2.96, 13.98, -0.2, 0.27, 0.54, 0.37, 0xd3a552);
+      });
       nanjingMuseum.add(mainHallGroup);
 
       // 4. 左右两侧对称向前伸出的【L形平顶带明黄琉璃瓦挑檐裙边翼楼】（1:1还原图二左右两侧伸出的平顶黄檐厢房！）

@@ -131,6 +131,22 @@ export function createPresidential() {
   box(0, 10.62, 0, 1.24, 2, 1.24, shadow);
   columns.push({ x: 0, y: 16.25, z: 0, w: 0.15, h: 9.26, d: 0.15, color: 0x808489 });
   round(0, 20.94, 0, 0.14, 0.14, 0.14, bronze);
+  // The parapet is punctuated by shallow stone frames either side of the name.
+  for (const side of [-1,1]) {
+    for (let i=0; i<16; i++) box(side*(4.85+i*.51),9.21,3.73,.25,.23,.22,shadow);
+    for (let i=0; i<3; i++) {
+      const x=side*(14.33+i*1.56);
+      box(x,2.05,.36,1.13,1.65,.11,shadow);
+      box(x,2.05,.43,.94,1.44,.09,stone);
+      box(x,3.05,.48,1.25,.13,.31,trim);
+    }
+    for (let i=0; i<6; i++) {
+      const x=side*(5.4+i*1.3);
+      box(x,10.04,2.86,.96,.56,.12,shadow);
+      box(x,10.04,2.95,.8,.42,.1,trim);
+    }
+    box(side*15.99,.26,0,5.1,.52,.92,shadow);
+  }
   group.add(inscription());
 
   // The two stone lions, then a short section of the tree-lined central court.

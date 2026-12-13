@@ -1,3 +1,5 @@
+import { craft } from './craft.js';
+import { plaque } from './details.js';
 import { pagodaTier } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
@@ -140,6 +142,18 @@ export default {
       const incenseBurner = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.9, 1.8, 12), mats.bronze);
       incenseBurner.position.set(0, 2.1, 6.2);
       piluHall.add(plTerrace, plYellowWall, plLatticeFront, plRoof1, plRoof2, incenseBurner);
+      craft(piluHall, ({ bays, block, puff }) => {
+        bays(0, 1.35, 4.59, 11.83, 4.57, 5, 0x80351c, 0x382927);
+        for (const x of [-6.42, 6.42]) {
+          block(x, 3.83, 4.7, 0.41, 5.05, 0.42, 0x963522);
+          block(x, 5.65, 4.87, 0.69, 0.28, 0.73, 0xbe8738);
+          puff(x, 4.78, 5.35, 0.43, 0.62, 0.43, 0xc62d19);
+          block(x, 4.01, 5.35, 0.065, 0.41, 0.065, 0xc49844);
+        }
+        block(0, 6.15, 4.82, 14.48, 0.22, 0.93, 0x4b3627);
+        for (let i = -14; i <= 14; i++) block(i * 0.49, 6.24, 5.31, 0.22, 0.27, 0.56, 0x955132);
+      });
+      piluHall.add(plaque('毗卢宝殿',3.7,1.08,0,5.59,5.18));
       jimingGroup.add(piluHall);
 
       // 东西配殿（观音殿、财神殿）

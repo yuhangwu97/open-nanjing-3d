@@ -1,3 +1,4 @@
+import { CITY_ROAD_SEGMENTS } from '../src/core/constants.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Box3, Ray, Vector3 } from 'three';
@@ -32,6 +33,21 @@ test('buildings leave all default and secondary landmark sightlines clear', () =
           assert.fail(spot.name + ' blocked from ' + cam + ' at ' + hit.toArray());
         }
       }
+    }
+  }
+});
+
+test('city traffic clears the Zhonghua Gate courtyards, ramps and moat', () => {
+  const bounds = [
+    new Box3(new Vector3(-52, -1, 198), new Vector3(32, 1, 231)),
+    new Box3(new Vector3(-67, -1, 227), new Vector3(47, 1, 244)),
+  ];
+  for (const region of bounds) {
+    region.expandByScalar(6);
+    for (const { p1, p2 } of CITY_ROAD_SEGMENTS) {
+      const ray = new Ray(p1, p2.clone().sub(p1).normalize());
+      const hit = ray.intersectBox(region, new Vector3());
+      assert.ok(!region.containsPoint(p1) && (!hit || p1.distanceTo(hit) > p1.distanceTo(p2)));
     }
   }
 });

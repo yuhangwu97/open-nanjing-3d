@@ -23,7 +23,7 @@ export const northBank = [
   },
   {
     name: '老山',
-    aliases: ['南京老山国家森林公园'],
+    aliases: ['南京老山国家森林公园', '老鹰山', '老鹰山瞭望塔'],
     guide: 'laoshan',
     x: -17847,
     z: -6399,

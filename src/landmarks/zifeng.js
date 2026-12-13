@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import { plaque } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
@@ -100,6 +101,24 @@ export default {
       mainCorePrism.position.set(-1.6, 0.8 + 47.1, -1.4);
       const mainCoreLedge = createCurvedTriangularPrism(6.8, 6.8, 1.1, mats.zifengFinMat, Math.PI);
       mainCoreLedge.position.set(-1.6, 95.2, -1.4);
+      // Sample the curved glass directly. Each bundle tapers and ends at a different floor.
+      craft(group, ({ line }) => {
+        for (const tower of [wingPrism, midPrism, mainCorePrism]) {
+          const { geometry, position } = tower;
+          const p = geometry.attributes.position;
+          const { radialSegments: n, heightSegments: rows } = geometry.parameters;
+          const point = (i, t) => {
+            const j = rows * (n + 1) + i;
+            const u = new THREE.Vector3().fromBufferAttribute(p, i);
+            u.lerp(new THREE.Vector3().fromBufferAttribute(p, j), t);
+            return [position.x + u.x * 1.019, position.y + u.y, position.z + u.z * 1.019];
+          };
+          for (let i = 0; i < n; i++) {
+            if (i % 2 === 0) line(point(i, 0), point(i, 0.94), i % 6 === 0 ? 0.107 : 0.055, 0x94b2ba);
+            for (let j = 1; j < 10; j++) line(point(i, j / 10), point(i + 1, j / 10), 0.064, 0x618391);
+          }
+        }
+      });
       group.add(mainCorePrism, mainCoreLedge);
 
       // (D) 竖向锯齿状银白色鱼鳞金属龙骨凹槽 (Signature Vertical Silver Sawtooth Spines along the Interlocking Seams)

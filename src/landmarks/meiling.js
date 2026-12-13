@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -50,6 +51,21 @@ export default {
         meiling.add(layer);
       }
 
+      craft(meiling, ({ block, puff }) => {
+        for (let i = 0; i < 19; i++) {
+          block(0, 5.55 - i * 0.276, 8.37 + i * 0.88, 4.32, 0.37, 0.89, 0xb7ad98);
+          for (const s of [-1, 1])
+            block(s * 2.17, 5.74 - i * 0.276, 8.37 + i * 0.88, 0.28, 0.51, 0.89, 0xdbd1bb);
+        }
+        for (let i = 0; i < 85; i++) {
+          const a = i * 2.4,
+            r = 12.42 + (i % 9);
+          const x = Math.cos(a) * r,
+            z = Math.sin(a) * r * 1.15;
+          if (Math.abs(x) < 3 && z > 0) continue;
+          puff(x, 5.17 - (r - 12) * 0.43, z, 1.59, 1.42, 1.62, [0x4f7136, 0x627935, 0x365735][i % 3], a);
+        }
+      });
       const treePts = 44;
       for (let i = 0; i < treePts; i++) {
         const theta = (i / treePts) * Math.PI * 2;
@@ -106,6 +122,43 @@ export default {
       buick.add(carBody, carCab);
       buick.position.set(0, 1.6, 6.2);
 
+      // Two rows of timber windows continue around the sides of the villa.
+      craft(palace, ({ block }) => {
+        for (const s of [-1, 1]) {
+          for (const y of [2.87, 5.67]) {
+            for (const x of [-4.5, -1.5, 1.5, 4.5]) {
+              block(x, y, s * 5.045, 1.93, 1.9, 0.14, 0x365058);
+              for (const dx of [-0.82, 0, 0.82]) block(x + dx, y, s * 5.135, 0.09, 1.93, 0.14, 0x653c2b);
+              block(x, y + 0.37, s * 5.15, 1.88, 0.085, 0.13, 0xceb78e);
+            }
+            for (const z of [-3, 0, 3]) {
+              block(s * 7.06, y, z, 0.14, 1.84, 1.84, 0x35525a);
+              block(s * 7.15, y, z, 0.14, 1.84, 0.085, 0xceb78e);
+              block(s * 7.16, y + 0.34, z, 0.14, 0.09, 1.91, 0xceb78e);
+            }
+          }
+          for (let i = -15; i <= 15; i++) block(i * 0.59, 2.11, s * 7.61, 0.13, 1.08, 0.13, 0xe9dec1);
+          block(0, 2.66, s * 7.61, 19.6, 0.17, 0.23, 0xf3e7cf);
+          block(0, 4.21, s * 5.22, 14.15, 0.21, 0.83, 0xe3d4b4);
+        }
+        block(0, 4.12, 5.93, 12.67, 0.29, 1.78, 0xe1d8c2);
+        block(0, 5.27, 6.74, 12.6, 0.16, 0.2, 0xf8e8cf);
+        for (let i = -12; i <= 12; i++) block(i * 0.51, 4.74, 6.74, 0.146, 1.16, 0.15, 0xe3d8c8);
+        for (let i = -15; i <= 15; i++)
+          block(i * 0.47, 7.15, 5.49, 0.28, 0.38, 0.81, i % 2 ? 0x315f4b : 0x548877);
+      });
+      craft(buick, ({ block }) => {
+        for (const s of [-1, 1]) {
+          for (const x of [-1.02, 1.02]) {
+            const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.24, 16), mats.darkDoor);
+            tire.rotation.x = Math.PI / 2;
+            tire.position.set(x, 0.35, 0.73 * s);
+            buick.add(tire);
+            block(x, 0.35, 0.86 * s, 0.23, 0.23, 0.07, 0xcabea7);
+          }
+          for (const x of [-0.41, 0.41]) block(x, 1.21, 0.665 * s, 0.73, 0.44, 0.066, 0x40626b);
+        }
+      });
       palace.add(pTerr, pBody, mRoof1, mRoof2, buick);
       palace.position.y = 5.5;
       meiling.add(palace);

@@ -1,3 +1,4 @@
+import { craft, inscription } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -112,15 +113,16 @@ export default {
         }
 
         // 双曲海鸥翼波浪形银白悬挑大屋盖 (Gull-Wing Curved Roof)
+        const roofLift = x => Math.cos((x / 27) * Math.PI) * 1.8 + (x / 27) ** 2 * 3.2;
         const tRoofGeo = new THREE.BoxGeometry(54, 1.1, 20, 24, 2, 10);
         const rPos = tRoofGeo.attributes.position;
         for (let i = 0; i < rPos.count; i++) {
           const vx = rPos.getX(i), vy = rPos.getY(i), vz = rPos.getZ(i);
-          const wave = Math.cos((vx / 27) * Math.PI) * 1.8 + Math.pow(Math.abs(vx) / 27, 2) * 3.2;
+          const wave = roofLift(vx);
           rPos.setY(i, vy + wave);
         }
         tRoofGeo.computeVertexNormals();
-        const tRoof = new THREE.Mesh(tRoofGeo, mats.silverDome);
+        const tRoof = new THREE.Mesh(tRoofGeo, new THREE.MeshStandardMaterial({color:0xcdd2d3,roughness:.62}));
         tRoof.position.y = 7.4;
         tRoof.castShadow = true;
         term.add(tRoof);
@@ -148,6 +150,40 @@ export default {
           });
         });
 
+        craft(term, ({ block, line }) => {
+          for (const s of [-1, 1]) {
+            for (let i = -15; i <= 15; i++) block(i * 1.48, 3.36, s * 7.13, 0.107, 6.7, 0.19, 0x9daeb3);
+            for (const y of [1.2, 3.35, 5.92]) block(0, y, s * 7.18, 46, 0.107, 0.26, 0xcdd3cb);
+            for (let x = -21; x <= 21; x += 6) {
+              for (const k of [-1, 1])
+                line(
+                  [x, 4.17, s * 7.5],
+                  [x + 2.6 * k, 7 + roofLift(x + 2.6 * k), s * 8.23],
+                  0.134,
+                  0xc7cec8,
+                );
+            }
+            for (const x of [-34, 34]) {
+              block(x, 3.31, s * 3.32, 24, 0.93, 0.13, 0x425665);
+              for (let k = -5; k <= 5; k++)
+                block(x + k * 2.12, 3.36, s * 3.39, 0.11, 1.15, 0.22, 0xe7e3d4);
+            }
+          }
+          for (let i = -12; i <= 12; i++) {
+            const x = i * 2.25;
+            block(x, 7.98 + roofLift(x), 0, 0.13, 0.12, 20.06, 0x919fa6);
+          }
+          const side = tIdx === 0 ? -1 : 1;
+          for (const x of [-40, -28, 28, 40]) {
+            block(x, 2.11, side * 9.86, 0.42, 4.24, 0.41, 0x73828b);
+            for (const z of [4, 6, 8]) block(x, 2.83, side * z, 1.83, 1.7, 0.12, 0xa2a99f);
+            block(x + 1.5, 0.053, side * 19.7, 0.14, 0.063, 15.76, 0xffbf36);
+            block(x + 1.5, 0.056, side * 12.3, 3.25, 0.056, 0.19, 0xffbf36);
+          }
+        });
+        const name=inscription(tIdx===0?'T1':'T2',6.3,2.41,0,5.02,tIdx===0?-7.55:7.55,'#f6f4de','#223f53');
+        if(tIdx===0)name.rotation.y=Math.PI;
+        term.add(name);
         group.add(term);
       });
 
@@ -168,6 +204,27 @@ export default {
       radarDishMesh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 0.45), mats.goldTrim);
       radarDishMesh.position.y = 41.2;
       atcTower.add(towerShaft, controlCab, cabRoof, radarDishMesh);
+      craft(atcTower, ({ ring, line, block }) => {
+        ring(0, 35.73, 0, 3.12, 3.12, 0.15, 0xd9dad2);
+        ring(0, 36.41, 0, 3.12, 3.12, 0.063, 0xd9dad2);
+        for (let j = 0; j < 16; j++) {
+          const a = (j * Math.PI) / 8,
+            x = Math.cos(a),
+            z = Math.sin(a);
+          line([x * 2.32, 35.66, z * 2.32], [x * 3.48, 39.38, z * 3.48], 0.064, 0xc0cacc);
+          block(x * 3.12, 36, z * 3.12, 0.079, 0.84, 0.079, 0xccd1c7);
+        }
+      });
+      craft(group, ({ block, line }) => {
+        for (const s of [-1, 1]) {
+          const z = 1 + s * 42.64;
+          block(0, 0.556, z, 164, 0.055, 0.21, 0xf9b53f);
+          for (let x = -80; x <= 80; x += 5) {
+            for (const j of [-1, 1]) block(x, 0.56, z + j * 3.35, 2.5, 0.05, 0.13, 0xf0efdc);
+          }
+          for (const j of [-1, 1]) line([j * 82, 0.547, z], [j * 92, 0.547, 1 + s * 30], 0.12, 0xf9b53f);
+        }
+      });
       group.add(atcTower);
 
       // 4. 南北两条 4F 级平行主跑道 (Runway 06L/24R & 06R/24L)

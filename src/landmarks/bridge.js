@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -68,6 +69,30 @@ export default {
       roadDeck.position.set(bridgeCenterX, 23.5, riverCenterZ);
       roadDeck.receiveShadow = true;
       roadDeck.castShadow = true;
+      craft(group, ({ block, line, puff }) => {
+        const stripe = 0xe8e1c8;
+        block(bridgeCenterX, 24.025, riverCenterZ, 0.12, 0.04, 204, 0xfcd260);
+        for (const s of [-1, 1]) {
+          const x = bridgeCenterX + 5.4 * s;
+          block(x, 24.13, riverCenterZ, 0.78, 0.28, 204, 0xbeb7a9);
+          for (const y of [24.6, 25.17]) block(x + s * 0.3, y, riverCenterZ, 0.085, 0.11, 204, stripe);
+          for (let dz = -102; dz <= 102; dz += 3) {
+            const z = riverCenterZ + dz;
+            block(x + s * 0.3, 24.75, z, 0.14, 1.04, 0.14, stripe);
+            if (dz < 102) block(bridgeCenterX + s * 2.62, 24.04, z + 1.5, 0.09, 0.05, 1.6, stripe);
+          }
+          for (let dz = -45; dz <= 45; dz += 10) {
+            const z = riverCenterZ + dz;
+            for (let i = 0; i < 4; i++) {
+              const a = (i * Math.PI) / 2,
+                u = x + Math.sin(a) * 0.61,
+                v = z + Math.cos(a) * 0.61;
+              line([x, 27.1, z], [u, 27.72, v], 0.057, 0xbeb9a6);
+              puff(u, 27.92, v, 0.235, 0.37, 0.235, 0xfff2c8);
+            }
+          }
+        }
+      });
       group.add(roadDeck);
 
       [-4.8, 4.8].forEach(sideX => {
@@ -128,9 +153,25 @@ export default {
             );
             redFlag.position.set(flagOffset, 38.2, fIdx * 0.6 + 1.1);
             redFlag.castShadow = true;
+            redFlag.rotation.y = (fIdx-1)*.41;
+            redFlag.position.x += Math.sin(redFlag.rotation.y)*1.7;
+            redFlag.position.y += fIdx === 1 ? 1.15 : .2;
             tower.add(pole, redFlag);
           });
 
+          craft(tower, ({ block }) => {
+            for (const y of [29.95, 31.4, 34.1, 35.28]) block(0, y, 0, 6.92, 0.24, 8.65, 0xe3d6ba);
+            for (const s of [-1, 1]) {
+              for (let i = -3; i <= 3; i++) {
+                block(i * 0.81, 32.75, s * 4.12, 0.61, 2.14, 0.13, 0x34454b);
+                block(s * 3.34, 32.75, i * 1.04, 0.12, 2.14, 0.87, 0x34454b);
+              }
+              for (let i = -2; i <= 2; i++) {
+                block(i * 1.08, 26.62, s * 3.77, 0.48, 4.8, 0.18, 0x786752);
+                block(s * 2.96, 26.62, i * 1.31, 0.14, 4.86, 0.68, 0x786752);
+              }
+            }
+          });
           tower.position.set(bridgeCenterX + xOff, 0, zTower);
           group.add(tower);
         });

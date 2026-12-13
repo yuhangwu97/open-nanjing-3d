@@ -1,3 +1,4 @@
+import { craft, inscription } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -146,6 +147,25 @@ export default {
       memorial.add(peacePark);
 
       memorial.name = 'street-model';
+      // 灾难之墙. Keep the dark letters and the date on the same plane as the monument.
+      crossMonument.position.set(-17, .8, 1);
+      crossMonument.scale.setScalar(.77);
+      memorial.add(inscription('遇难者', 5.2,1.42,-.2,6.08,2.72,'#242322'));
+      memorial.add(inscription('300000', 9.4,2.5,-.2,4.05,2.72,'#242322'));
+      memorial.add(inscription('1937.12.13 — 1938.1',6.1,.73,-10.65,5.12,2.72,'#322e2c'));
+      craft(memorial, ({ block, puff }) => {
+        for (let i = 0; i < 14; i++) block(-14.05 + i * 1.54, 4.27, 1.89, 1.526, 6.95, 1.52, 0xb3afa5);
+        for (let i = 0; i < 3; i++) block(-4, 2.5 + 1.77 * i, 2.67, 21.6, 0.026, 0.023, 0x87847e);
+        for (let i = 0; i < 12; i++) block(13.8 + 1.84 * i, 0.96, 14.22, 1.8, 0.39, 0.52, 0x9b9b95);
+        for (const x of [12.84, 35.2]) block(x, 1, 8, 0.35, 0.42, 12.7, 0x989c9a);
+        for (let i = 0; i < 25; i++) {
+          const x = -36 + i * 2.94;
+          block(x, 2.2, -16, 0.32, 3, 0.32, 0x413b33);
+          puff(x, 4.75, -16, 1.56, 3.87 + (i % 4) * 0.46, 1.46, 0x233c31, i);
+        }
+        for (let i = 0; i < 16; i++) block(5.9 + i * 1.55, 3, 2.087, 1.52, 3.75, 0.15, 0x817f7c);
+        block(5.9, 1, 9, 1.54, 0.18, 14, 0x756047);
+      });
       group.add(memorial);
 
     scene.add(group);

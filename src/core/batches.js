@@ -1,9 +1,8 @@
 import { InstancedMesh, Object3D, Color } from 'three';
-import { sharedGeos } from './geo-builder.js';
 
 // Only opt in scenery primitives. Vehicles, boats and custom landmark meshes
 // must stay in their own parent coordinate systems.
-export function batchVegetation(scene) {
+export function batchVegetation(scene, sharedGeos) {
   const { trunkCyl, branchCyl, wutongPuff, pinePad, cypressTier, willowStrand } = sharedGeos;
   const primitives = new Set([trunkCyl, branchCyl, wutongPuff, pinePad, cypressTier, willowStrand]);
   const buckets = new Map();

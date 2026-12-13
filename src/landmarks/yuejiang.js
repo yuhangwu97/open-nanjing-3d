@@ -177,6 +177,23 @@ export function createYuejiang() {
   const rear = tablet.clone();
   rear.rotation.y = Math.PI;
   rear.position.z *= -1;
+  // Carved parapets follow the podium without closing the staircase.
+  for (const [start,end,z] of [[-14.4,-8,13.36],[8,35.2,13.36],[-14.4,35.2,-13.36]]) {
+    const n=Math.ceil((end-start)/2.35);
+    for (let i=0;i<=n;i++) {
+      const x=start+(end-start)*i/n;
+      box(x,2.83,z,.34,1.66,.34,stone);
+      box(x,3.71,z,.45,.24,.45,stone);
+    }
+    for(const y of [2.25,2.66,3.28]) box((start+end)/2,y,z,end-start,.16,.22,stone);
+  }
+  for(const side of [-1,1]) {
+    for(let i=0;i<5;i++) {
+      box(side*7.8,2.77,13.3+i*1.65,.33,1.55,.33,stone);
+      box(side*7.8,3.61,13.3+i*1.65,.42,.21,.42,stone);
+    }
+    for(const y of [2.38,3.22]) box(side*7.8,y,16.61,.24,.22,6.7,stone);
+  }
   group.add(tablet, rear);
   finish();
   const cube = new THREE.BoxGeometry();

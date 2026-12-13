@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -294,6 +295,22 @@ export default {
       const centerGlassHall = new THREE.Mesh(new THREE.BoxGeometry(22, hallH, hallD + 0.4), centerGlassMat);
       centerGlassHall.position.set(0, 7.6 + hallH / 2, 0);
       centerGlassHall.castShadow = true;
+      craft(group, ({ block, line }) => {
+        for (const s of [-1, 1]) {
+          for (let i = -7; i <= 7; i++) block(i * 1.45, 14.71, s * 25.33, 0.118, hallH, 0.23, 0x9eb5bd);
+          for (let i = 0; i < 8; i++) block(0, 8.1 + 1.86 * i, s * 25.42, 21.9, 0.11, 0.28, 0x657780);
+          for (const dx of [-28.5, 28.5]) {
+            for (let i = 0; i < 17; i++) block(dx, 8 + i * 0.78, s * 25.16, 34.9, 0.26, 0.46, 0xd3a15c);
+            for (let i = -5; i <= 5; i++) block(dx + i * 3, 14.7, s * 25.38, 0.11, 13.7, 0.24, 0xa16d39);
+          }
+          block(0, 11.84, s * 27.33, 21.96, 0.47, 4.92, 0x9f8972);
+          for (const x of [-9, -3, 3, 9]) {
+            block(x, 9.55, s * 26, 4.56, 3.64, 1.67, 0x263944);
+            block(x, 9.62, s * 26.92, 0.12, 3.61, 0.18, 0xc9c5af);
+            line([x, 11.96, s * 29.7], [x, 14.72, s * 25.51], 0.087, 0x9ba3a1);
+          }
+        }
+      });
       group.add(centerGlassHall);
 
       // 左右两侧香槟金横向百叶遮阳格栅幕墙段 (X: -46 ~ -11 与 +11 ~ +46)
@@ -393,7 +410,7 @@ export default {
 
       // 9. 屋檐正上方独立矗立的 4 个大红立体发光书法大字【南 京 南 站】（1:1还原实景照片中立在平屋檐顶上的4个独立立体红字！）
       const chars = ['南', '京', '南', '站'];
-      const charMats = chars.map(ch => new THREE.MeshBasicMaterial({ map: createNanzhanSingleCharTexture(ch) }));
+      const charMats = chars.map(ch => new THREE.MeshBasicMaterial({ map: createNanzhanSingleCharTexture(ch), alphaTest: .32, side: THREE.DoubleSide }));
       [-35.5, 35.5].forEach((pz, sideIdx) => {
         const signRow = new THREE.Group();
         signRow.position.set(0, 24.65, pz);
@@ -404,8 +421,7 @@ export default {
           const charHolder = new THREE.Group();
           charHolder.position.set(cx, 2.3, 0);
           // 立体红字背面金属支撑骨架与3D字壳
-          const charBox = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.6, 0.75), mats.hsrRedMat);
-          const charFace = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 4.5), charMats[cIdx]);
+          const charFace = new THREE.Mesh(new THREE.PlaneGeometry(5.64, 5.64), charMats[cIdx]);
           charFace.position.z = 0.40;
           const strutL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.4, 6), mats.bridgeSteel);
           strutL.position.set(-1.4, -1.2, -0.6);
@@ -413,7 +429,7 @@ export default {
           const strutR = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.4, 6), mats.bridgeSteel);
           strutR.position.set(1.4, -1.2, -0.6);
           strutR.rotation.x = 0.25;
-          charHolder.add(charBox, charFace, strutL, strutR);
+          charHolder.add(charFace, strutL, strutR);
           signRow.add(charHolder);
         });
         group.add(signRow);

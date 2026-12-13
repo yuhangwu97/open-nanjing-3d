@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import { instances } from '../core/batches.js';
 import { plaque } from './details.js';
 import * as THREE from 'three';
@@ -243,12 +244,13 @@ export default {
       lowerMainTemple.add(daxiongBody, dxRoof1, dxRoof2);
 
       // 殿前黄墙明黄瓦前殿与左右对称黄瓦配殿群（还原图一前景密布的黄色琉璃瓦屋顶群！）
-      [
+      const sideHalls = [
         { x: 2,  z: 3,  w: 10.5, d: 6.8, h: 4.2 },
         { x: 11, z: -5, w: 9.2,  d: 7.2, h: 4.5 },
         { x: 16, z: 4,  w: 7.5,  d: 11.0, h: 4.0 },
         { x: -13, z: 2, w: 7.2,  d: 9.5, h: 4.0 }
-      ].forEach(hCfg => {
+      ];
+      sideHalls.forEach(hCfg => {
         const hBox = new THREE.Mesh(new THREE.BoxGeometry(hCfg.w, hCfg.h, hCfg.d), mats.jimingWallMat);
         hBox.position.set(hCfg.x, 3.2 + hCfg.h * 0.5, hCfg.z);
         hBox.castShadow = true;
@@ -277,6 +279,17 @@ export default {
       courtyardBronze.position.set(-7,4.6,14.9);
       lowerMainTemple.add(door, plaque('定林寺',3.6,1.1,-1,6.2,16.4),frontGreyHall, frontGreyRoof, redCorridor, courtyardBronze);
 
+      craft(lowerMainTemple, ({ bays, block, puff }) => {
+        for (const { x, z, d, w, h } of sideHalls)
+          bays(x, 3.29, z + d / 2 + 0.05, w - 0.64, h - 0.38, 3);
+        bays(-2, 3.27, -0.84, 13.8, 5.42, 5);
+        for (const s of [-1, 1]) {
+          bays(-1 + s * 5.23, 3.24, 14.67, 4.18, 3.41, 2, 0x654434, 0x374345);
+          for (let j = 0; j < 5; j++) block(s * 11, 0.25 + j * 0.57, 15.56, 12, 0.1, 0.32, 0x9b8f7d);
+          for (let j = 0; j < 6; j++)
+            puff(s * (6.8 + j * 1.78), 3.46, 14.21, 1.22, 0.87, 1.23, 0x52642e, j);
+        }
+      });
       group.add(lowerMainTemple);
 
       // 6. 东侧山腰传奇：【南宋定林寺斜塔（倾斜 7.59° 的七级八角楼阁式砖塔）】 (X = 22, Z = 2)

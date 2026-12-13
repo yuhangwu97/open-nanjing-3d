@@ -1,3 +1,5 @@
+import { craft } from './craft.js';
+import { plaque } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -241,6 +243,34 @@ export default {
         const cRoof = createChineseRoof(2.4, 22.8, 0.9, mats.imperialYellowGlaze, false);
         cRoof.position.set(wx, 3.6, 1.0);
         xiangdian.add(courtyardWall, cRoof);
+      });
+      craft(xiangdian, ({ bays, block }) => {
+        bays(0, 3.14, 4.46, 15.24, 4.98, 5, 0x8e241b, 0x40221c);
+        for (let i = -3; i <= 3; i++) {
+          block(i * 2.39, 8.1, 4.86, 1.19, 0.32, 0.98, 0x275543);
+          block(i * 2.39, 8.31, 4.86, 1.66, 0.15, 1.13, 0xc38433);
+        }
+      });
+      xiangdian.add(plaque('孝陵殿',3.2,1.14,0,7.71,5.52));
+      craft(fangcheng, ({ block }) => {
+        for (const s of [-1, 1]) {
+          for (let j = 0; j < 13; j++) {
+            const y = 1.64 + j * 0.68;
+            block(8.06 * s, y, 7.52, 10.06, 0.047, 0.054, 0x817971);
+            for (let i = 0; i < 5; i++)
+              block(
+                s * (3.41 + i * 1.96 + (j % 2) * 0.86),
+                y + 0.33,
+                7.52,
+                0.054,
+                0.64,
+                0.057,
+                0x776f64,
+              );
+          }
+          for (let i = 0; i < 3; i++)
+            block(s * (2.92 + i * 3.09), 15.69, 5.07, 0.24, 5.9, 0.29, 0xaf3f22);
+        }
       });
       mingXiaoling.add(xiangdian);
 

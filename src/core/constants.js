@@ -144,8 +144,7 @@ export function getYangtzeHalfWidth(u) {
 export const CITY_ROAD_SEGMENTS = [
   // (1) 中央路—中山路—中华路南北历史中轴干道（长江大桥南引桥 -> 纪念馆北侧 -> 新街口 -> 中华门西侧 -> 南京南站北广场）
   { p1: new THREE.Vector3(-145, 0, -165), p2: new THREE.Vector3(-12,  0, -155), carCount: 6, speed: 22, pedCount: 6 },
-  { p1: new THREE.Vector3(-12,  0, -155), p2: new THREE.Vector3(-12,  0, 195),  carCount: 10, speed: 24, pedCount: 10 },
-  { p1: new THREE.Vector3(-12,  0, 195),  p2: new THREE.Vector3(-42,  0, 310),  carCount: 6, speed: 23, pedCount: 6 },
+  { p1: new THREE.Vector3(-12,  0, -155), p2: new THREE.Vector3(-12,  0, 145),  carCount: 10, speed: 24, pedCount: 10 },
   // (2) 中山东路—博爱路东西皇城大轴线（奥体东侧 -> 新街口 -> 紫峰大厦北侧 -> 南京博物院前广场 -> 美龄宫南侧）
   { p1: new THREE.Vector3(-75,  0, 25),   p2: new THREE.Vector3(345,  0, 25),   carCount: 14, speed: 25, pedCount: 12 },
   { p1: new THREE.Vector3(345,  0, 25),   p2: new THREE.Vector3(345,  0, 165),  carCount: 6, speed: 22, pedCount: 6 },
@@ -155,7 +154,8 @@ export const CITY_ROAD_SEGMENTS = [
   { p1: new THREE.Vector3(345,  0, -265), p2: new THREE.Vector3(790,  0, -315), carCount: 10, speed: 26, pedCount: 8 },
   { p1: new THREE.Vector3(345, 0, -265), p2: new THREE.Vector3(345, 0, 25), carCount: 8, speed: 21, pedCount: 8 },
   // (4) 夫子庙—紫峰—中华门景观大道（连接中华门北侧、夫子庙天下文枢大广场与紫峰大厦南侧）
-  { p1: new THREE.Vector3(-42,  0, 145),  p2: new THREE.Vector3(345,  0, 145),  carCount: 10, speed: 22, pedCount: 10 },
+  // 中华门前保留瓮城和外秦淮河，南向车流从城墙西端绕行。
+  { p1: new THREE.Vector3(-75,  0, 145),  p2: new THREE.Vector3(345,  0, 145),  carCount: 10, speed: 22, pedCount: 10 },
   // (5) 河西新城江东中路南北纵轴大道（从纪念馆南侧 Z=-82 向南延伸至 Z=285，避开纪念馆与奥体中心）
   { p1: new THREE.Vector3(-75,  0, -82),  p2: new THREE.Vector3(-75,  0, 285),  carCount: 14, speed: 26, pedCount: 10 },
   // (6) 江山大街—宏运大道东西干线（五桥东引桥 X=-200 -> 南京南站北侧 Z=285 -> 江宁方山北侧）

@@ -1,3 +1,4 @@
+import { craft, inscription } from './craft.js';
 import { plaque, gateArch } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
@@ -361,6 +362,27 @@ export default {
         });
       }
 
+      craft(mausoleum, ({ block, line, puff }) => {
+        for (const side of [-1, 1]) {
+          for (let s = 0; s < SEGMENTS; s++) {
+            const z = STAIR_START_Z - s * SEG_DZ,
+              y = STAIR_START_Y + s * SEG_DY;
+            const x = (side * (getStairHalfWidth(z) + getStairHalfWidth(z - SEG_DZ))) / 2;
+            for (let i = 0; i <= 6; i++) {
+              const u = i / 6;
+              block(x, y + 0.52 + u * SEG_DY, z - STAIR_RUN * u, 0.35, 1.51, 0.35, 0xe1d9ca);
+            }
+            line([x, y + 1.16, z], [x, y + SEG_DY + 1.16, z - STAIR_RUN], 0.137, 0xdad8d0);
+            for (let i = 0; i < 7; i++) {
+              const u = i / 7,
+                w = x + side * (2.2 + (i % 2));
+              const h = y + u * SEG_DY;
+              block(w, h * 0.49, z - u * STAIR_RUN, 2.77, h + 1.6, STAIR_RUN / 5, 0x45582c);
+              puff(w, h + 1.13, z - u * STAIR_RUN, 1.98, 3.68, 1.92, i % 2 ? 0x2e532e : 0x496635, i);
+            }
+          }
+        }
+      });
       const topPlaza = new THREE.Mesh(new THREE.BoxGeometry(48, STAIR_END_Y, 32), mats.whiteMarble);
       topPlaza.position.set(0, STAIR_END_Y / 2, -128);
       topPlaza.receiveShadow = true;
@@ -385,13 +407,50 @@ export default {
       const hallWalls = new THREE.Mesh(new THREE.BoxGeometry(28, 12.5, 16), mats.whiteMarble);
       hallWalls.position.y = 6.25;
       hallWalls.castShadow = true;
-      hall.add(hallWalls);
-
-      [-6.8, 0, 6.8].forEach(dx => {
-        const door = new THREE.Mesh(new THREE.BoxGeometry(3.4, 7.2, 0.8), mats.darkDoor);
-        door.position.set(dx, 3.6, 8.0);
-        hall.add(door);
+      // Taller central arch, flanked by two lower bronze doors.
+      craft(hall, ({ block, line }) => {
+        const stone = 0xd6cdb8;
+        const bronze = 0x322c25;
+        for (const [i, x] of [-6.8, 0, 6.8].entries()) {
+          const h = i === 1 ? 6.9 : 5.77,
+            r = i === 1 ? 1.99 : 1.71;
+          const fan = new THREE.Mesh(
+            new THREE.CircleGeometry(r, 24, 0, Math.PI),
+            new THREE.MeshStandardMaterial({ color: bronze }),
+          );
+          fan.position.set(x, h, 8.12);
+          hall.add(fan);
+          block(x, h / 2, 8.06, r * 2, h, 0.14, bronze);
+          for (let k = -4; k <= 4; k++)
+            block(x + r * k * 0.22, h * 0.54, 8.17, 0.047, h * 0.83, 0.08, 0x9a7951);
+          for (const s of [-1, 1]) block(x + s * (r + 0.18), h / 2, 8.12, 0.36, h, 0.37, stone);
+          for (let j = 0; j < 17; j++) {
+            const a = ((j + 0.5) * Math.PI) / 17;
+            const p = (t) => [x + Math.cos(a) * t, h + Math.sin(a) * t, 8.16];
+            line(p(r), p(r + 0.43), 0.18, stone);
+            if (j % 2 === 0) line(p(0), p(r), 0.032, 0xb79a64);
+          }
+          hall.add(
+            inscription(
+              ['民族', '民权', '民生'][i],
+              3.2,
+              1.45,
+              x,
+              h + r + 1.28,
+              8.33,
+              '#a8792d',
+              '#eee4cd',
+            ),
+          );
+        }
+        for (const x of [-12, -3.45, 3.45, 12]) {
+          block(x, 5.8, 8.23, 0.97, 11.6, 0.62, 0xe8ddc9);
+          block(x, 11.31, 8.39, 1.39, 0.48, 1.12, stone);
+        }
+        block(0, 11.78, 8.25, 28.74, 0.42, 1.37, stone);
+        for (let j = -14; j <= 14; j++) block(j, 12.09, 8.58, 0.46, 0.38, 1.14, 0x416b82);
       });
+      hall.add(hallWalls);
 
       const hRoof1 = createChineseRoof(34, 21, 3.2, mats.blueGlaze, false);
       hRoof1.position.y = 12.2;

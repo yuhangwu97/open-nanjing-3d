@@ -507,19 +507,16 @@ export function createNanzhanSingleCharTexture(ch) {
       canvas.width = 256;
       canvas.height = 256;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#fca5a5';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(8, 8, 240, 240);
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(254, 240, 138, 0.9)';
-      ctx.shadowBlur = 12;
-      ctx.font = 'bold 180px "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", serif';
+      ctx.fillStyle = '#d91013';
+      ctx.font = 'bold 221px "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#a41113';
+      ctx.strokeText(ch, 128, 132);
       ctx.fillText(ch, 128, 132);
       const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
       return tex;
     }

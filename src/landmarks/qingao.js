@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -114,6 +115,17 @@ export default {
         podiumGroup.add(whiteFrame, glassCut, goldInner);
       });
 
+      craft(podiumGroup, ({ block, line }) => {
+        for (let i = -8; i <= 8; i++) {
+          block(i * 1.87, 2.1, 14.6, 1.81, 4.2, 0.26, 0x254965);
+          block(i * 1.87, 2.15, 14.8, 0.085, 4.27, 0.22, 0xd7e7e6);
+          if (i % 2 === 0) line([i * 1.87, 0.15, 15], [i * 1.67, 4.6, 16.25], 0.13, 0xe9e9df);
+        }
+        block(0, 4.35, 15.14, 32.54, 0.29, 3.36, 0xe8e8dd);
+        block(0, 3.44, 14.89, 32, 0.12, 0.22, 0xe9c994);
+        for (let i = 0; i < 6; i++)
+          block(0, -0.72 + i * 0.13, 18.18 - i * 0.56, 32, 0.16, 0.62, 0xc0c6c4);
+      });
       qingao.add(podiumGroup);
 
       // 2. 扎哈·哈迪德【青奥中心双子塔】（1号塔 314.5m -> 高 84；2号塔 249.5m -> 高 68）

@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -47,6 +48,21 @@ export default {
       fbDeck.position.set(FB_X, 17.5, FB_Z);
       fbDeck.castShadow = true;
       fbDeck.receiveShadow = true;
+      craft(fifthBridge, ({ block, line }) => {
+        for (const s of [-1, 1]) {
+          const z = FB_Z + s * 6.08;
+          block(FB_X, 19.22, z, FB_SPAN, 0.14, 0.14, 0xdfe5e3);
+          for (let x = -499; x <= -266; x += 3) {
+            block(x, 18.92, z, 0.13, 0.7, 0.12, 0xb9c2c1);
+            for (const k of [2.51, 4.2]) block(x, 18.08, FB_Z + k * s, 1.64, 0.05, 0.092, 0xeee9d3);
+          }
+          for (let x = -491; x < -266; x += 18) {
+            block(x, 20.66, z, 0.15, 5, 0.15, 0x869799);
+            line([x, 23, z], [x, 23.65, z - 1.14 * s], 0.085, 0x939fa2);
+            block(x, 23.62, z - 1.4 * s, 0.34, 0.14, 0.75, 0xffedba);
+          }
+        }
+      });
       fifthBridge.add(fbDeck);
 
       const steelGirder = new THREE.Mesh(new THREE.BoxGeometry(FB_SPAN, 0.9, 9.8), mats.bridgeSteel);

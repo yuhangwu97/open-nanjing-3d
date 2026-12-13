@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -410,6 +411,62 @@ export default {
         xuanwuGroup.add(cornerBastion, cornerCap);
       });
 
+      // Plant on the island side of each shoreline. Leave the central meadow open.
+      craft(xuanwuGroup, ({ block, puff, line }) => {
+        const green = [0x526c30, 0x729643, 0x315e38, 0x7b9c4b];
+        for (const pts of [huanzhouPts, liangzhouPts, lingzhouPts, cuizhouPts]) {
+          const cx = pts.reduce((sum, p) => sum + p[0], 0) / pts.length;
+          const cz = pts.reduce((sum, p) => sum + p[1], 0) / pts.length;
+          for (let i = 0; i < pts.length; i++) {
+            const [ax, az] = pts[i],
+              [bx, bz] = pts[(i + 1) % pts.length];
+            const n = Math.ceil(Math.hypot(ax - bx, az - bz) / 1.9);
+            for (let j = 0; j < n; j++) {
+              const u = j / n,
+                d = 0.83 + 0.068 * Math.sin(i + j * 2.74);
+              const x = cx * (1 - d) + (ax + (bx - ax) * u) * d,
+                z = cz * (1 - d) + (az + (bz - az) * u) * d;
+              if (Math.hypot(x + 4, z + 9) < 5 || Math.hypot(x + 34, z + 10) < 4 || (x < -21 && z > 1))
+                continue;
+              const h = 1.24 + 0.59 * Math.cos(13 * i + j);
+              block(x, 2, z, 0.16, 1.86, 0.16, 0x664e32);
+              puff(x, 2.94, z, h, 0.99 * h, h, green[(i + j) % 4], j);
+              if (j % 3 === 0) {
+                for (let k = 0; k < 7; k++) {
+                  const v = (k * Math.PI * 2) / 7;
+                  line(
+                    [x, 3.46, z],
+                    [x + 1.15 * Math.sin(v), 1.58 + 0.13 * (k % 3), z + Math.cos(v)],
+                    0.101,
+                    0x8aab55,
+                  );
+                }
+              }
+            }
+          }
+        }
+        for (let i = 0; i < 14; i++) {
+          const a = i * 0.33;
+          const x = -4 + Math.sin(a) * 7.32,
+            z = -10 + Math.cos(a) * 3.8;
+          block(x, 2.17, z, 0.21, 1.93, 0.21, 0x493a2a);
+          puff(x, 3.35, z, 1.48, 1.25, 1.29, i % 2 ? 0xf2c5b1 : 0xc78280, i);
+        }
+        for (const [cx, cz] of [
+          [-8, 21],
+          [7, 17],
+          [23, 4],
+          [-31, 3],
+          [-6, -18],
+        ]) {
+          for (let i = 0; i < 42; i++) {
+            const x = cx + Math.sin(i * 2.4) * Math.sqrt(i) * 0.69,
+              z = cz + Math.cos(i * 2.4) * Math.sqrt(i) * 0.32;
+            puff(x, 0.46, z, 0.47, 0.084, 0.4, i % 2 ? 0x4c843d : 0x9aaf51, i);
+            if (i % 5 === 0) puff(x, 0.68, z, 0.23, 0.24, 0.23, 0xe0949a, i);
+          }
+        }
+      });
       scene.add(xuanwuGroup);
 
       // 玄武湖动态游船

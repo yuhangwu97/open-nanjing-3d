@@ -57,7 +57,7 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
       spot.subViews.forEach((sv, idx) => {
         const b = document.createElement('button');
         b.className = `subview-btn ${idx === customViewIdx ? 'active' : ''}`;
-        b.textContent = sv.label.replace(/^\S+\s+/, '');
+        b.textContent = sv.label.replace(/^\p{Extended_Pictographic}\uFE0F?\s+/u, '');
         b.addEventListener('click', () => {
           camBtnsBox.querySelectorAll('.subview-btn').forEach(el => el.classList.remove('active'));
           b.classList.add('active');

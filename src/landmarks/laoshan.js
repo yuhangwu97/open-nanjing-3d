@@ -1,3 +1,4 @@
+import { craft, contourPath, forest } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -54,7 +55,7 @@ export default {
       laoshanBasePad.receiveShadow = true;
       group.add(laoshanBaseRim, laoshanBasePad);
 
-      // 1. 巍峨百里老山多峰山脉地形网格 (宽 148m、长 490m，主峰大刺山高达 78 单位！)
+      // 老山山脊采用示意地形，保留东西两侧的林间公路和村舍。
       const tGeo = new THREE.PlaneGeometry(148, 490, 52, 128);
       tGeo.rotateX(-Math.PI / 2);
       const pos = tGeo.attributes.position;
@@ -70,9 +71,9 @@ export default {
         { x: -10, z: -195, h: 52, rx: 32, rz: 42 },
         { x: 14,  z: -140, h: 60, rx: 35, rz: 44 },
         { x: -12, z: -85,  h: 66, rx: 36, rz: 46 },
-        { x: -4,  z: -32,  h: 78, rx: 40, rz: 50 }, // 大刺山最高主峰（状元塔）
+        { x: -4,  z: -32,  h: 78, rx: 40, rz: 50 }, // 老鹰山瞭望塔
         { x: 18,  z: 8,    h: 58, rx: 32, rz: 40 }, // 东翼副峰
-        { x: 6,   z: 35,   h: 68, rx: 38, rz: 46 }, // 鹰山峰
+        { x: 6,   z: 35,   h: 68, rx: 38, rz: 46 }, // 南侧山脊
         { x: -8,  z: 92,   h: 62, rx: 36, rz: 44 }, // 狮子岭（兜率寺）
         { x: 10,  z: 148,  h: 56, rx: 34, rz: 42 },
         { x: -4,  z: 198,  h: 46, rx: 30, rz: 38 }
@@ -120,30 +121,56 @@ export default {
       group.add(mountain);
 
       // 喀斯特山崖巨石簇
+      const rock = new THREE.MeshStandardMaterial({color:0x777663,flatShading:true});
       [[-18, -45, 7.5], [22, -25, 6.8], [-16, 48, 7.0], [18, 85, 6.2], [-12, -135, 6.5]].forEach(([rx, rz, rs]) => {
         const ry = calcLaoshanStripH(rx, rz) + 1.15;
-        const crag = new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 1), mats.mingStoneBase);
-        crag.scale.set(1.25, 0.8, 0.95);
-        crag.position.set(rx, ry - 1.0, rz);
+        const crag = new THREE.Mesh(new THREE.DodecahedronGeometry(rs), rock);
+        crag.scale.set(1.26, .4, .69);
+        crag.rotation.set(.18,rz,.27);
+        crag.position.set(rx, ry - 2.7, rz);
         group.add(crag);
       });
 
-      // 2. 大刺山最高主峰之巅：五层八角飞檐【老山森林观景塔 / 状元塔】 (X = -4, Z = -32)
-      const mainH = calcLaoshanStripH(-4, -32) + 1.15;
-      const forestPagoda = new THREE.Group();
-      forestPagoda.position.set(-4, mainH - 0.8, -32);
-      const pPlinth = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 8.0, 2.4, 8), mats.whiteMarble);
-      pPlinth.position.y = 1.2;
-      forestPagoda.add(pPlinth);
-      for (let lv = 0; lv < 5; lv++) {
-        const r = 4.6 - lv * 0.52;
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 2.8, 8), mats.vermilionRed);
-        body.position.y = 2.4 + lv * 2.8 + 1.4;
-        const roof = createChineseRoof(r * 2.45, r * 2.45, 1.45, mats.greenGlaze, lv === 4);
-        roof.position.y = 2.4 + (lv + 1) * 2.8;
-        forestPagoda.add(body, roof);
-      }
-      group.add(forestPagoda);
+      // 老鹰山瞭望塔。五层围栏式六面塔，各层外围是连续的观景廊。
+      const lookout = new THREE.Group();
+      lookout.position.set(-4, calcLaoshanStripH(-4,-32) + .4, -32);
+      const concrete = new THREE.MeshStandardMaterial({color:0xd6d0be});
+      const slab = (bottom,top,y,h,material=concrete) => {
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,h,6), material);
+        mesh.position.y = y;
+        mesh.castShadow = mesh.receiveShadow = true;
+        lookout.add(mesh);
+      };
+      slab(7.45,6.44,.08,2.12);
+      slab(2.38,2.07,9.4,17.2);
+      craft(lookout, ({ block, ring, line }) => {
+        const rail = 0x983f2e;
+        for (let i = 0; i < 5; i++) {
+          const y = 1.25 + i * 3.58;
+          slab(4.45, 4.82, y, 0.46);
+          ring(0, y + 1.36, 0, 4.64, 4.64, 0.092, rail, 6);
+          ring(0, y + 0.73, 0, 4.64, 4.64, 0.05, rail, 6);
+          for (let j = 0; j < 6; j++) {
+            const a = (j * Math.PI) / 3,
+              b = a + Math.PI / 3;
+            const corner = (angle, r, h) => [Math.sin(angle) * r, h, Math.cos(angle) * r];
+            line(corner(a, 3.86, y + 0.16), corner(a, 3.86, y + 3.5), 0.174, 0xe5deca);
+            const left = corner(a, 4.64, 0),
+              right = corner(b, 4.64, 0);
+            for (let k = 0; k < 6; k++) {
+              const interp = (t) => THREE.MathUtils.lerp(left[t], right[t], k / 6);
+              block(interp(0), y + 0.78, interp(2), 0.066, 1.19, 0.066, rail, a);
+            }
+            const angle = (a + b) / 2;
+            const r = (2.38 - i * 0.06) * 0.87;
+            block(Math.sin(angle) * r, y + 1.89, Math.cos(angle) * r, 1.27, 1.91, 0.22, 0x364649, angle);
+          }
+        }
+      });
+      slab(5.35,5.35,19.14,.35);
+      slab(5.38,.58,20.2,1.87,mats.darkGreyTile);
+      slab(.26,.12,21.8,1.52,mats.bridgeSteel);
+      group.add(lookout);
 
       // 3. 狮子岭千年古刹【兜率寺】（三进红墙金瓦禅院，Z = 92）
       const templeH = calcLaoshanStripH(-8, 92) + 1.15;
@@ -156,7 +183,7 @@ export default {
       temple.add(tWall, tRoof);
       group.add(temple);
 
-      // 4. 鹰山八角森林瞭望亭 (Z = 35) 与 东麓网红美丽乡村【不老村白墙黛瓦村落 & 老山石牌坊】(X = 52, Z = 15)
+      // 4. 林间八角亭 (Z = 35) 与 东麓网红美丽乡村【不老村白墙黛瓦村落 & 老山石牌坊】(X = 52, Z = 15)
       const pavH = calcLaoshanStripH(6, 35) + 1.15;
       const eaglePav = new THREE.Group();
       eaglePav.position.set(6, pavH - 0.6, 35);
@@ -180,26 +207,21 @@ export default {
       });
 
       // 5. 纵贯整条老山东坡的【七珍线彩虹森林盘山公路】（长 420 单位）
-      const roadPts = [];
-      for (let i = 0; i <= 32; i++) {
-        const u = i / 32;
-        const rz = -205 + u * 410;
-        const rx = 22 + Math.sin(u * Math.PI * 6) * 10;
-        roadPts.push(new THREE.Vector3(rx, calcLaoshanStripH(rx, rz) + 1.75, rz));
-      }
-      const forestRoad = new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(roadPts), 90, 1.35, 6, false),
-        mats.aotiCrimsonArch
-      );
-      forestRoad.scale.set(1, 0.22, 1);
-      group.add(forestRoad);
-
-      // 6. 漫山遍野的苍松、翠竹与深秋红枫林海 (180 棵)
+      // Keep the lane on the east slope and reserve a sightline through the trees.
+      const lane = z => 38 + 9 * Math.sin(z * 0.064) + 4 * Math.sin(z * 0.14);
+      const bends = Array.from({length: 83}, (_, i) => i * 5 - 205);
+      contourPath(group, bends.map(z => [lane(z), z]), (x,z) => calcLaoshanStripH(x,z) + 1.65, 3.2, 0xc3af8b);
+      forest(group, 60, 224, (x,z) => {
+        if (Math.abs(x-lane(z)) < 3.4 || Math.hypot(x+4,z+32) < 9 ||
+            Math.hypot(x+8,z-92) < 10 || Math.hypot(x-6,z-35)<5) return;
+        return calcLaoshanStripH(x,z) + .85;
+      }, [0x173f30,0x315c39,0x47733a,0x608440,0x919542], 3720);
+      craft(temple, ({bays}) => bays(0,0,5.55,14,4,5));
       for (let t = 0; t < 180; t++) {
         const tz = -220 + ((t * 31) % 440);
         const tx = ((t * 19) % 88) - 44;
         const ty = calcLaoshanStripH(tx, tz) + 1.15;
-        if (ty < 3.0 || ty > 64) continue;
+        if (ty < 3.0 || ty > 64 || Math.abs(tx-lane(tz)) < 3.4) continue;
         const tree = t % 3 === 0 ? createWutongTree(1.05, t) : createChinesePine(1.15, t);
         tree.position.set(tx, ty - 0.2, tz);
         group.add(tree);

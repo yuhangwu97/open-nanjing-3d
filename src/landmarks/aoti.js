@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -142,19 +143,24 @@ export default {
         rPos.setZ(i, vz * 0.92);
       }
       roofGeo.computeVertexNormals();
-      const saddleRoof = new THREE.Mesh(roofGeo, mats.silverDome);
+      const saddleRoof = new THREE.Mesh(roofGeo, new THREE.MeshStandardMaterial({color:0xe6e6df,roughness:.56,side:THREE.DoubleSide}));
       saddleRoof.castShadow = true;
+      // Use the actual saddle profile. Straight horizontal ribs pierced the canopy.
+      craft(aoti, ({ line }) => {
+        const edge = (a, r) => [
+          Math.cos(a) * r * 1.18,
+          10.92 + Math.cos(2 * a) * 4.5 + ((r - 18.2) * 2.6) / 17.3,
+          Math.sin(a) * r * 0.92,
+        ];
+        for (let i = 0; i < 64; i++) {
+          const a = (i * Math.PI) / 32,
+            b = ((i + 1) * Math.PI) / 32;
+          line(edge(a, 18.2), edge(a, 35.5), 0.088, 0xb4c0bf);
+          for (const r of [18.2, 20.2, 35.5])
+            line(edge(a, r), edge(b, r), 0.17, r < 21 ? 0x6f909e : 0xe2e6e3);
+        }
+      });
       aoti.add(saddleRoof);
-
-      // 屋面放射状银白钢结构肋骨与内圈蓝晶采光环
-      for (let i = 0; i < 28; i++) {
-        const ang = (i / 28) * Math.PI * 2;
-        const saddleY = 11.8 + Math.cos(ang * 2) * 4.2;
-        const rib = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.38, 0.45), mats.whiteMarble);
-        rib.position.set(Math.cos(ang) * 27 * 1.18, saddleY, Math.sin(ang) * 27 * 0.92);
-        rib.rotation.y = -ang;
-        aoti.add(rib);
-      }
 
       // 体育场外立面流线型玻璃幕墙与 24 根V形斜撑钢柱裙边
       const facadeWallGeo = new THREE.CylinderGeometry(33.5, 29.5, 9.8, 56, 4, true);

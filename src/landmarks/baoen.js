@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -117,5 +118,34 @@ export function createBaoen() {
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
   }
+  // Radial skylights in the museum terrace, with a break for each entrance.
+  craft(group, ({ block, ring, line }) => {
+    for (const r of [22.2, 25.8, 27.55]) ring(0, 0.33, 0, r, r, 0.075, 0x887969, 48);
+    for (let i = 0; i < 48; i++) {
+      const a = (i * Math.PI) / 24,
+        x = Math.sin(a),
+        z = Math.cos(a);
+      if (i % 12 === 0) {
+        for (let j = 0; j < 7; j++)
+          block(
+            x * (22 - j * 0.48),
+            0.27 + j * 0.105,
+            z * (22 - j * 0.48),
+            4.6,
+            0.19,
+            0.54,
+            0xc8c3b6,
+            a,
+          );
+        block(x * 20, 3.85, z * 20, 5.6, 0.24, 4.8, 0x829ca1, a);
+        for (const s of [-1, 1])
+          block(x * 21.65 + s * z * 2.35, 2.4, z * 21.65 - s * x * 2.35, 0.17, 3, 0.17, 0xc9bfaa);
+      } else {
+        line([x * 19, 0.67, z * 19], [x * 17.5, 4.73, z * 17.5], 0.1, 0xd2cabb);
+        block(x * 24, 0.37, z * 24, 2.85, 0.14, 2.4, i % 3 ? 0x739293 : 0x466455, a);
+        line([x * 19.9, 5.5, z * 19.9], [x * 12.5, 7.45, z * 12.5], 0.074, 0xe7ded2);
+      }
+    }
+  });
   return group;
 }

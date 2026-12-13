@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -102,6 +103,23 @@ export default {
       const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.2, 6), mats.goldTrim);
       rod.position.y = topY + 6.5;
       lighthouse.add(galleryDeck, lanternGlass, redCap, rod);
+      craft(lighthouse, ({ block, ring }) => {
+        for (const dy of [0.78, 1.26, 1.74]) ring(0, topY + dy, 0, 2, 2, 0.044, 0x544c43, 20);
+        for (let i = 0; i < 16; i++) {
+          const a = (i * Math.PI) / 8,
+            x = Math.sin(a),
+            z = Math.cos(a);
+          block(x * 2, topY + 1.2, z * 2, 0.068, 1.16, 0.068, 0x544c43, a);
+          if (i % 2 === 0) block(x * 1.16, topY + 1.91, z * 1.16, 0.089, 2.58, 0.095, 0x97362e, a);
+        }
+        for (let i = 0; i < 5; i++) {
+          const r = 2.18 - i * 0.14;
+          block(0, 3.52 + i * 3.2, r, 0.67, 1.1, 0.12, 0xf4e8d5);
+          block(0, 3.52 + i * 3.2, r + 0.08, 0.43, 0.88, 0.1, 0x193844);
+        }
+        block(0, 1, 2.84, 1.34, 2, 0.17, 0x515b59);
+        block(0, 2.1, 2.92, 1.68, 0.12, 0.82, 0x8a322a);
+      });
       yuzuiGroup.add(lighthouse);
 
       const boardwalkPts = [
@@ -112,13 +130,27 @@ export default {
         new THREE.Vector3(6, 2.2, 26)
       ];
       const bwCurve = new THREE.CatmullRomCurve3(boardwalkPts);
-      const boardwalkMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(bwCurve, 36, 1.4, 6, false),
-        mats.aotiCrimsonArch
-      );
-      boardwalkMesh.scale.set(1, 0.25, 1);
-      boardwalkMesh.position.y = 1.7;
-      yuzuiGroup.add(boardwalkMesh);
+      craft(yuzuiGroup, ({ block, line }) => {
+        const points = bwCurve.getSpacedPoints(130);
+        points.forEach(({ x, z }, i) => {
+          const dir = bwCurve.getTangentAt(i / 130);
+          const a = Math.atan2(dir.x, dir.z);
+          if (Math.hypot(x + 9, z - 8) < 9) return;
+          block(x, 1.93, z, 3.2, 0.29, 0.56, i % 2 ? 0x9a674a : 0xae8058, a);
+          for (const side of [-1, 1]) {
+            const u = x + side * dir.z * 1.44,
+              v = z - side * dir.x * 1.44;
+            if (i % 4 === 0) block(u, 2.12, v, 0.12, 1.95, 0.12, 0x684d37);
+            line(
+              [u - dir.x * 0.31, 3, v - dir.z * 0.31],
+              [u + dir.x * 0.31, 3, v + dir.z * 0.31],
+              0.077,
+              0x7d5436,
+            );
+          }
+        });
+      });
+
 
       for (let w = 0; w < 10; w++) {
         const tree = w % 2 === 0 ? createWeepingWillow(0.9, w) : createWutongTree(0.85, w);

@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -99,12 +100,30 @@ export default {
         wPos.setXYZ(i, vx, vy + 7.2 + wingLift * 0.55, vz);
       }
       wingRoofGeo.computeVertexNormals();
-      const gullRoof = new THREE.Mesh(wingRoofGeo, mats.silverDome);
+      const gullRoof = new THREE.Mesh(wingRoofGeo,
+        new THREE.MeshStandardMaterial({color:0xcdd5da,metalness:.18,roughness:.58,side:THREE.DoubleSide}));
       gullRoof.castShadow = true;
-      const gullWire = new THREE.Mesh(wingRoofGeo.clone(), mats.zahaDiagridWire);
-      gullWire.scale.set(1.01, 1.01, 1.01);
-      arenaGroup.add(gullRoof, gullWire);
-
+      arenaGroup.add(gullRoof);
+      // The original wireframe exposed all triangulation. Follow the cladding seams only.
+      craft(arenaGroup, ({ block, line, ring }) => {
+        const { widthSegments: cols, heightSegments: rows } = wingRoofGeo.parameters;
+        const pt = (i, j) => new THREE.Vector3().fromBufferAttribute(wPos, j * (cols + 1) + i).toArray();
+        for (let i = 0; i < cols; i++) {
+          for (let j = 1; j <= rows; j++) {
+            if (i % 2 === 0) line(pt(i, j - 1), pt(i, j), 0.053, 0xf2f1eb);
+            if (j % 4 === 0) line(pt(i, j), pt(i + 1, j), 0.048, 0x94a6aa);
+          }
+          const a = (2 * Math.PI * i) / cols;
+          const base = [Math.sin(a) * 16.52, 0.28, Math.cos(a) * 11.86];
+          for (const s of [-1, 1]) {
+            const b = a + (s * Math.PI) / cols;
+            line(base, [Math.sin(b) * 18.62, 8.28, Math.cos(b) * 13.48], 0.079, 0xcbd1d2);
+          }
+        }
+        for (let i = 0; i < 9; i++)
+          block(0, -0.89 + i * 0.12, 17.36 - i * 0.52, 16, 0.18, 0.58, 0xc0bdb4);
+        ring(0, 0.12, 0, 16.9, 12.28, 0.15, 0xd4cfc6, 48);
+      });
       group.add(arenaGroup);
 
       // 3. 西场：1.8万座【青奥体育场（半敞口月牙形海浪看台与绿茵跑道）】(X = -20, Z = -4)
@@ -121,15 +140,39 @@ export default {
       stadiumGroup.add(turf, blueTrack);
 
       // C字形海浪悬挑白玉屋盖
-      const crescentGeo = new THREE.TorusGeometry(14.5, 3.8, 12, 36, Math.PI * 1.35);
-      crescentGeo.rotateX(Math.PI / 2);
-      crescentGeo.rotateZ(0.4);
-      const crescentRoof = new THREE.Mesh(crescentGeo, mats.zahaWhiteFacade);
-      crescentRoof.scale.set(1.18, 0.88, 0.85);
-      crescentRoof.position.y = 5.5;
-      crescentRoof.castShadow = true;
-      stadiumGroup.add(crescentRoof);
-
+      // A thin rising crescent opens toward the playing field.
+      craft(stadiumGroup, ({ line, block, ring }) => {
+        const white = 0xebeade;
+        for (let i = 0; i < 6; i++)
+          ring(0, 0.43, 0, 11.65 + i * 0.78, 8.21 + i * 0.55, 0.028, 0x91b6bf, 54);
+        ring(0, 0.45, 0, 1.64, 1.64, 0.044, white);
+        block(0, 0.46, 0, 0.089, 0.048, 9.44, white);
+        for (const s of [-1, 1]) {
+          block(0, 0.46, s * 4.7, 16.6, 0.049, 0.088, white);
+          block(s * 8.3, 0.46, 0, 0.089, 0.049, 9.44, white);
+          block(s * 6.25, 0.46, 0, 0.089, 0.049, 4.4, white);
+          for (const t of [-1, 1]) block(s * 7.25, 0.46, t * 2.2, 2, 0.049, 0.089, white);
+        }
+        const edge = (i, r, y) => {
+          const a = (i / 40 - 0.5) * Math.PI * 1.29;
+          return [r * 1.2 * Math.sin(a), y + Math.cos(a) * 1.48, -r * 0.85 * Math.cos(a)];
+        };
+        for (let i = 0; i < 40; i++) {
+          for (let j = 0; j < 7; j++) {
+            const r = 11.5 + j * 0.78;
+            line(edge(i, r, 4.8), edge(i + 1, r, 4.8), 0.46, 0xd3dbdb);
+          }
+          if (i % 2 === 0) {
+            const [x, , z] = edge(i, 14.5, 0);
+            line(edge(i, 15.8, 4.8), [x, 0, z], 0.14, 0x9caaaa);
+          }
+          for (let k = 0; k < 3; k++) {
+            const seat = (j) =>
+              [...edge(j, 13.4 + k * 0.6, 0)].map((v, c) => (c === 1 ? 0.72 + k * 0.49 : v));
+            line(seat(i), seat(i + 1), 0.38, k === 1 ? 0x6fa5ba : 0x40668b);
+          }
+        }
+      });
       group.add(stadiumGroup);
       scene.add(group);
     return group;

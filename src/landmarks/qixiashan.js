@@ -1,3 +1,5 @@
+import { craft, contourPath, forest } from './craft.js';
+import { plaque } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -50,11 +52,11 @@ export default {
       qxGeo.rotateX(-Math.PI / 2);
       const qxPos = qxGeo.attributes.position;
       const qxCols = new Float32Array(qxPos.count * 3);
-      const cRubyMaple = new THREE.Color(0x991b1b);
-      const cCrimsonMaple = new THREE.Color(0xdc2626);
-      const cScarletMaple = new THREE.Color(0xef4444);
-      const cFlameMaple = new THREE.Color(0xea580c);
-      const cGoldMaple = new THREE.Color(0xf59e0b);
+      const cRubyMaple = new THREE.Color(0x4b442d);
+      const cCrimsonMaple = new THREE.Color(0x615535);
+      const cScarletMaple = new THREE.Color(0x6e522d);
+      const cFlameMaple = new THREE.Color(0x73702f);
+      const cGoldMaple = new THREE.Color(0x63733b);
 
       function getQixiaHeight(lx, lz) {
         let h = 0;
@@ -67,11 +69,10 @@ export default {
         // 西峰：虎山桃花涧与红叶谷山脊 (lx = -48, lz = -4, H = 46)
         const dWest = Math.hypot(lx - (-48), (lz - (-4)) * 1.08);
         h += 46 * Math.exp(-Math.pow(dWest / 33, 1.78));
-        // 南麓栖霞古寺与明镜湖平缓谷地 (lz > 14)
-        if (lz > 14 && Math.abs(lx) < 38) {
-          const flatBlend = THREE.MathUtils.smoothstep(lz, 14, 26);
-          h = THREE.MathUtils.lerp(h, Math.min(h, 2.0), flatBlend);
-        }
+        // Leave a continuous valley floor under the courtyard, pond and stone pagoda.
+        const terrace = THREE.MathUtils.smoothstep(lz, -6, 11)
+          * (1 - THREE.MathUtils.smoothstep(Math.abs(lx), 46, 63));
+        h = THREE.MathUtils.lerp(h, Math.min(h, .22), terrace);
         if (h > 2.5) {
           h += (Math.sin(lx * 0.12 + lz * 0.09) * 2.8 + Math.cos(lx * 0.08 - lz * 0.11) * 2.2) * Math.min(1, h / 22);
         }
@@ -109,19 +110,6 @@ export default {
       qixiaGroup.add(qixiaTerrain);
 
       // 红叶谷盘山赏枫红石步道（从山麓古寺蜿蜒盘旋直达凤翔峰顶太虚亭）
-      const mapleTrailPts = [
-        new THREE.Vector3(-12, getQixiaHeight(-12, 18) + 1.0, 18),
-        new THREE.Vector3(-28, getQixiaHeight(-28, 4) + 1.1, 4),
-        new THREE.Vector3(-16, getQixiaHeight(-16, -10) + 1.1, -10),
-        new THREE.Vector3(6,   getQixiaHeight(6, -8) + 1.0, -8)
-      ];
-      const mapleTrail = new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mapleTrailPts), 36, 1.35, 6, false),
-        mats.aotiCrimsonArch
-      );
-      mapleTrail.scale.set(1, 0.2, 1);
-      qixiaGroup.add(mapleTrail);
-
       // 2. 凤翔峰山巅临江【太虚亭 / 始皇临江处】（双层八角重檐朱红飞檐金瓦观江亭，北望滚滚长江）
       const peakY = getQixiaHeight(6, -8) + 0.6;
       const taixuPavilion = new THREE.Group();
@@ -158,8 +146,16 @@ export default {
 
       const templePlatform = new THREE.Mesh(new THREE.BoxGeometry(36, 1.4, 28), mats.whiteMarble);
       templePlatform.position.y = 0.7;
-      const yellowWall = new THREE.Mesh(new THREE.BoxGeometry(34, 3.6, 26), mats.imperialYellowGlaze);
-      yellowWall.position.y = 2.5;
+      const yellowWall = new THREE.Group();
+      craft(yellowWall, ({ block }) => {
+        for (const s of [-1, 1]) {
+          block(s * 16.8, 2.6, 0, 0.55, 3, 26, 0xcd923f);
+          block(s * 16.8, 4.2, 0, 0.85, 0.3, 26.5, 0x383b42);
+          block(s * 12, 2.6, 12.8, 10, 3, 0.6, 0xd5a13b);
+          block(s * 12, 4.2, 12.8, 10.6, 0.3, 0.88, 0x383b42);
+        }
+        block(0, 2.6, -12.8, 34, 3, 0.6, 0xd5a13b);
+      });
       qixiaTemple.add(templePlatform, yellowWall);
 
       const qxShanmen = new THREE.Mesh(new THREE.BoxGeometry(14, 4.8, 3.6), mats.jimingWallMat);
@@ -186,6 +182,18 @@ export default {
       const cangjingRoof = createChineseRoof(22.2, 11.2, 2.6, mats.darkGreyTile, true);
       cangjingRoof.position.set(0, 8.1, -9.2);
       qixiaTemple.add(cangjingBody, cangjingRoof);
+      craft(qixiaTemple, ({ block, bays }) => {
+        bays(0, 1.4, 14.34, 11.5, 4.1, 3);
+        for (let i = 0; i < 6; i++) block(0, 0.15 + i * 0.21, 17.5 - i * 0.55, 12, 0.26, 0.68, 0xbab49e);
+      });
+      qixiaTemple.add(plaque('栖霞寺',4.5,1.22,0,5.45,14.95));
+      contourPath(qixiaGroup, [[-18,22],[-23,12],[-36,5],[-16,1],[-30,-4],[6,-8]],
+        (x,z) => getQixiaHeight(x,z) + 1.18, 2, 0xc7b792);
+      forest(qixiaGroup, 99, 64, (x,z) => {
+        if (Math.hypot(x-6,z+8)<8 || Math.hypot(x+46,z+4)<5 || Math.hypot(x-50,z+15)<5 ||
+          (z>9 && Math.abs(x)<46)) return;
+        return getQixiaHeight(x,z) + .42;
+      },[0x465b28,0x775125,0x9f3722,0xb74623,0xcf6724,0xe09931,0x708137], 2130);
       qixiaGroup.add(qixiaTemple);
 
       // 4. 国宝【隋代五级八角舍利石塔】（位于古寺东南侧 X = 25, Z = 22）
@@ -290,7 +298,7 @@ export default {
         let mz = Math.sin(theta) * rRatio * 68 - 4;
 
         // 避开栖霞古寺大殿中轴心、明镜湖水面中心与山顶太虚亭正中心
-        if (mz > 11 && mz < 40 && Math.abs(mx) < 18) {
+        if (mz > 10 && mz < 45 && Math.abs(mx) < 40) {
           mx = mx < 0 ? mx - 20 : mx + 20;
         }
         if (Math.hypot(mx - (-28), mz - 32) < 14) {

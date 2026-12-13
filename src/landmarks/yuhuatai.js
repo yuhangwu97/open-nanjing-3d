@@ -93,6 +93,20 @@ export function createYuhuatai() {
   site.add(crown, inscription());
   box(0, 34.6, 0, 8.5, 0.45, 5.3, pale);
   for (let j = 0; j < 18; j++) box(0, 0.045, 23.5 + j * 1.6, 15, 0.09, 1.57, j % 2 ? pale : 0xbcbebb);
+  // Joints stop at the polished central stone bearing the dedication.
+  for (const s of [-1,1]) {
+    for (let i=0; i<12; i++) {
+      const y=7.8+2.25*i;
+      box(s*3.34,y,2.455,.7,.045,.045,dark);
+      box(s*4.65,y,1.115,.76,.045,.048,dark);
+      box(s*5.06,y,0,.04,.045,2.2,dark);
+    }
+    box(s*2.88,20.43,2.122,.085,26.9,.055,pale);
+    box(s*9.3,.47,36,1.36,.94,32,0x244a37);
+    for (let j=0; j<16; j++) box(s*9.3,.98,21+2*j,1.42,.32,1.94,0x386448);
+    for (let i=0;i<6;i++) box(s*(.42+i*.73),37.5,2.65,.22,4.32-i*.23,.2,pale);
+  }
+  for (const y of [4.98,5.81,6.28]) box(0,y,0,y<5 ? 16.42 : 10.4,.14,y<5 ? 12.38 : 8.4,pale);
   instances(site, new THREE.BoxGeometry(), new THREE.MeshStandardMaterial(), stone, true);
   instances(site, new THREE.ConeGeometry(1, 1, 9), new THREE.MeshLambertMaterial(), trees, true);
   return site;

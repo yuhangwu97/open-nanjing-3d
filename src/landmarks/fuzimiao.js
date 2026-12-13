@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import { dragonWall, plaque } from './details.js';
 import { addRiverLife } from './qinhuai.js';
 import * as THREE from 'three';
@@ -232,23 +233,23 @@ export default {
       // 10.6 北岸中轴线：【天下文枢牌坊 (Z=FZ-6.5)】 → 【66米天下文枢大广场】 → 六柱三门石坊【棂星门 (Z=FZ-28.5)】 → 【大成殿 (Z=FZ-42)】
       const archPailou = new THREE.Group();
       [-5.8, -2.1, 2.1, 5.8].forEach(px => {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.78, 7.8, 0.78), vermilion);
-        p.position.set(px, 3.9, 0);
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.57, Math.abs(px)>5 ? 6.52 : 7.8, 0.57), vermilion);
+        p.position.set(px, Math.abs(px)>5 ? 3.26 : 3.9, 0);
         archPailou.add(p);
       });
-      const pTop = createChineseRoof(14.2, 2.8, 1.9, mats.goldTrim, true);
-      pTop.position.y = 7.1;
+      const pTop = createChineseRoof(6.8, 3.25, 1.7, mats.darkGreyTile, true);
+      pTop.position.y = 7.55;
       const wenshuPlaque = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.6, 1.2),
-        new THREE.MeshBasicMaterial({ map: createMingXiaolingPlaqueTexture('天下文枢') })
+        new THREE.PlaneGeometry(4.06, 1.54),
+        new THREE.MeshBasicMaterial({ map: createMingXiaolingPlaqueTexture('天下文枢','#143859','#ffe3a0') })
       );
-      wenshuPlaque.position.set(0, 6.1, 0.62);
+      wenshuPlaque.position.set(0, 6.26, 0.74);
       archPailou.add(pTop, wenshuPlaque);
       for (const x of [-5.8, -2.1, 2.1, 5.8]) {
         const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 1.15), mats.whiteMarble);
         base.position.set(x, 0.4, 0);
         archPailou.add(base);
-        for (const y of [1, 4.8, 6.8]) {
+        for (const y of [1, 4.8, Math.abs(x)>5 ? 5.9 : 6.8]) {
           const band = new THREE.Mesh(new THREE.BoxGeometry(0.87, 0.17, 0.87), mats.goldTrim);
           band.position.set(x, y, 0);
           archPailou.add(band);
@@ -266,6 +267,25 @@ export default {
         archPailou.add(lantern, tassel);
       }
       archPailou.position.set(0, 0.8, 0);
+      for(const s of [-1,1]){
+        const wing=createChineseRoof(4.82,2.83,1.35,mats.darkGreyTile,true);
+        wing.position.set(s*4.29,6.24,0);
+        archPailou.add(wing);
+      }
+      craft(archPailou, ({ block }) => {
+        for (const [x, y, w] of [
+          [0, 7.46, 5.82],
+          [-4.26, 6.22, 4.39],
+          [4.26, 6.22, 4.39],
+        ]) {
+          block(x, y - 0.33, 0, w, 0.58, 1.12, 0x204e50);
+          block(x, y - 0.13, 0, w + 0.24, 0.14, 1.22, 0xd2a24b);
+          for (let i = -3; i <= 3; i++) {
+            block(x + (i * w) / 7, y - 0.43, 0.36, 0.22, 0.7, 0.88, 0x963320);
+            block(x + (i * w) / 7, y - 0.16, 0.48, 0.47, 0.16, 1.04, 0x33817d);
+          }
+        }
+      });
       courtyard.add(archPailou);
 
       // 棂星门六柱冲天石坊 (Z = FZ - 28.5)
@@ -296,8 +316,9 @@ export default {
       const dcRoof2 = createChineseRoof(23, 15.0, 3.8, mats.goldTrim, true);
       dcRoof2.position.y = 12.8;
       dacheng.add(dcTerrace, dcBody, dcWin, dcRoof1, dcRoof2);
-      dacheng.add(plaque('大成殿', 4, 1.36, 0, 8.7, 7.5));
+      dacheng.add(plaque('大成殿', 4, 1.36, 0, 8.7, 8.15));
       dacheng.position.set(0, 0, -35.5);
+      craft(dacheng, ({bays}) => bays(0,2.04,7.52,22.66,7.89,7));
       courtyard.add(dacheng);
 
       // 10.7 东侧【江南贡院 · 明远楼】与科举博物馆号舍群

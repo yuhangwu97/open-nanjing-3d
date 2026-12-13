@@ -1,3 +1,4 @@
+import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -312,7 +313,7 @@ export default {
       const upperLeftPlaza = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 12.8, 3.2, 24), warmBeigeStoneMat);
       upperLeftPlaza.scale.set(1.2, 1, 0.85);
       upperLeftPlaza.position.set(-12.5, -1.2, 6.5);
-      const terraceBase = new THREE.Mesh(new THREE.CylinderGeometry(12.7, 14.5, 23, 24), warmBeigeStoneMat);
+      const terraceBase = new THREE.Mesh(new THREE.CylinderGeometry(12.7, 19.6, 23, 24), mats.mingStoneBase);
       terraceBase.scale.set(1.2, 1, 0.85);
       terraceBase.position.set(-12.5, -14.1, 6.5);
       fodingPagoda.add(terraceBase);
@@ -350,6 +351,31 @@ export default {
       const spirePearl = new THREE.Mesh(new THREE.SphereGeometry(0.58, 10, 10), mats.goldTrim);
       spirePearl.position.y = spireY0 + 7.7;
       fodingPagoda.add(spireBowl, spireMast, spirePearl);
+      craft(fodingPagoda, ({ puff, block, ring }) => {
+        for (let i = 0; i < 5; i++) {
+          const r = 12.82 + i * 1.31,
+            y = -2.86 - i * 4.18;
+          ring(-12.5, y, 6.5, r * 1.2, r * 0.85, 0.29, 0x8d8976, 36);
+          for (let j = 0; j < 32; j++) {
+            const a = (j * Math.PI) / 16 + i * 0.31;
+            puff(
+              -12.5 + Math.cos(a) * r * 1.2,
+              y,
+              6.5 + Math.sin(a) * r * 0.85,
+              2.36,
+              2.12 + Math.cos(j) * 0.86,
+              2.21,
+              [0x305a39, 0x547032, 0x7a8738, 0x385337][(i + j) % 4],
+              a,
+            );
+          }
+        }
+        ring(-12.5, 1.39, 6.5, 13.4, 9.36, 0.09, 0xe1d2b1, 40);
+        for (let i = 0; i < 40; i++) {
+          const a = (i * Math.PI) / 20;
+          block(-12.5 + 13.4 * Math.cos(a), 0.86, 6.5 + 9.36 * Math.sin(a), 0.22, 1.16, 0.22, 0xd3c7aa);
+        }
+      });
       group.add(fodingPagoda);
 
       // 5. 右侧环抱拱起：【巨型“佛手袈裟 / 菩提叶”暖香槟玫瑰金镂空大穹顶】
@@ -415,15 +441,30 @@ export default {
       kasayaWireMesh.position.y = 0.08;
       group.add(kasayaWireMesh);
 
-      // 大穹顶右下侧边缘下方的细密竖向支承立柱与阴影幕墙（还原实景图右侧大穹顶边缘下的一排立柱！）
-      for (let k = 0; k < 8; k++) {
-        const t = k / 7;
-        const colX = THREE.MathUtils.lerp(14, 34, t);
-        const colZ = THREE.MathUtils.lerp(14, 3, t);
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 5.5, 8), warmBeigeStoneMat);
-        col.position.set(colX, baseY + 2.4, colZ);
-        group.add(col);
-      }
+      // Trace the glass skirt along the actual front edge of the canopy.
+      craft(group, ({ block, line }) => {
+        const start = vSegs * (uSegs + 1);
+        for (let i = Math.ceil(uSegs * 0.32); i < uSegs; i++) {
+          const k = start + i;
+          const x = cPos.getX(k),
+            z = cPos.getZ(k),
+            y = cPos.getY(k);
+          const dx = cPos.getX(k + 1) - x,
+            dz = cPos.getZ(k + 1) - z;
+          const h = Math.max(0.48, y - baseY);
+          block(
+            x + dx / 2,
+            y - h / 2,
+            z + dz / 2,
+            Math.hypot(dx, dz) + 0.08,
+            h,
+            0.22,
+            0x3f5961,
+            -Math.atan2(dz, dx),
+          );
+          line([x, baseY - 1, z + 0.15], [x, y, z + 0.15], 0.094, 0xd8cabc);
+        }
+      });
 
       // 6. 正前方山崖：【三层弧形架空立柱退台长廊、U形半围合下沉庭院、浅蓝玻璃采光顶与右下角停车场】
       // 1:1 严格还原 image_a07cb5.jpg 下半部分极具辨识度的多层弧形建筑基座！
