@@ -1,3 +1,8 @@
+import { mausoleumPark } from '../landmarks/zhongshan/park.js';
+import { mingPark } from '../landmarks/zhongshan/ming.js';
+import { villaPark } from '../landmarks/zhongshan/villa.js';
+import { musicPark, doveFlight } from '../landmarks/zhongshan/music.js';
+import { toSite } from '../data/zhongshan.js';
 import { riverBridge } from './river-bridge.js';
 import { storefronts } from './market.js';
 import { occupyMarket, market } from '../data/market.js';
@@ -130,6 +135,21 @@ function ground(group, data) {
   };
 }
 
+const parks = { zhongshan: mausoleumPark, mingxiaoling: mingPark, meiling: villaPark, music: musicPark };
+
+// A mapped building can occupy a passage which is traversable in the new model.
+// Clear those footprints independently of pedestrian collision checks.
+function replacesBuilding(p, x, z) {
+  if (!parks[p.id]) return occupies(p, x, z);
+  if (Math.abs(x - p.x) > 80 || Math.abs(z - p.z) > 680) return false;
+  const { x: u, z: v } = toSite(p, x, z);
+  if (p.id === 'zhongshan')
+    return (Math.abs(u) < 17 && v > -32 && v < 261) || (Math.abs(u) < 9 && Math.abs(v - 665) < 4);
+  if (p.id === 'mingxiaoling')
+    return (Math.abs(u) < 39 && Math.abs(v) < 16) || (Math.abs(u) < 15 && v > 210 && v < 270);
+  return occupies(p, x, z);
+}
+
 function buildings(group, data, terrain) {
   const map = facadeTexture(false),
     lit = facadeTexture(true);
@@ -179,7 +199,7 @@ function buildings(group, data, terrain) {
       streetModels.some(
         (p) =>
           p.id &&
-          (occupies(p, cx, cz) ||
+          (replacesBuilding(p, cx, cz) ||
             Math.hypot(
               p.x - THREE.MathUtils.clamp(p.x, minX, maxX),
               p.z - THREE.MathUtils.clamp(p.z, minZ, maxZ),
@@ -293,7 +313,22 @@ export function makeStreets(data, landmarks) {
   group.scale.setScalar(SCALE);
   const { terrain, surface } = ground(group, data);
   const { walls, inside } = buildings(group, data.buildings, terrain);
+  let flock;
   for (const p of streetModels) {
+    if (parks[p.id]) {
+      const model = parks[p.id]();
+      model.position.set(p.x, 0.15, p.z);
+      model.rotation.y = p.angle;
+      if (p.id === 'music') {
+        const fly = doveFlight(model);
+        flock = (x, z, dt) => {
+          if (Math.hypot(x - p.x, z - p.z) < 220) fly(dt);
+        };
+        fly(0);
+      }
+      group.add(model);
+      continue;
+    }
     const source = p.id === 'gulou' ? landmarks.zifeng.getObjectByName('gulou') : landmarks[p.id];
     if (!source) continue;
     const model = (source.getObjectByName('street-model') || source).clone();
@@ -341,6 +376,7 @@ export function makeStreets(data, landmarks) {
   );
   let nearestCar;
   function detail(walking, x, z, night, summer, dt, yaw) {
+    flock?.(x, z, dt);
     bridge.update(x, z, night, dt);
     plantings(night, summer);
     signals.update(walking, x, z, dt);

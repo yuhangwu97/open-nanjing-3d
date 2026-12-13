@@ -1,3 +1,4 @@
+import { groundAt } from '../data/zhongshan.js';
 import { market } from '../data/market.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -421,7 +422,7 @@ export function streetLife(group, segments, clear, signals) {
       add(a.bus ? busLamps : lamps);
       if (night > 0.005) add(glowPool, 0, 0.052, a.bus ? 8.08 : 5.65);
     }
-    for (const a of walkers) walker(a);
+    for (const a of walkers) walker(a, 0.066 + groundAt(a.x, a.z));
     finish();
     return vehicles[0];
   };

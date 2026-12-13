@@ -76,9 +76,21 @@
 | --- | --- | --- |
 | ![三拱门楼](docs/palace.jpg) | ![夜间塔灯](docs/baoen.jpg) | ![阅江楼重檐](docs/yuejiang.jpg) |
 
-复制地址栏链接可以直接分享当前景点。在导览中选择「主城定位」查看周边街区，或用「街面漫游」从建筑前方开始走。小地图上方为北，橙点指向地标。距离取当前位置到模型锚点的直线距离。按地标名称可重新转向它。按两次 Esc 从街面回到原来的沙盘导览。
+复制地址栏链接可以直接分享当前景点。在导览中选择「主城定位」查看周边街区，或用「街面漫游」从建筑前方开始走。小地图上方为北，橙点指向地标。距离按当前位置与目标在地图上的直线距离计算。按地标名称可重新转向它。按两次 Esc 从街面回到原来的沙盘导览。
 
-主城路网包含 86 个定位点，其中 14 处有专门的三维模型。门楼、塔身和楼阁按地图建筑轮廓定位。景观步道、树木和狮子山高度经过艺术化处理，步道与机位不代表实际参观入口。
+主城路网包含 86 个定位点，其中 18 处有专门的三维模型。门楼、塔身和楼阁按地图建筑轮廓定位。景观步道、树木和狮子山高度经过艺术化处理，步道与机位不代表实际参观入口。
+
+### 沿钟山中轴走一段
+
+| [中山陵 · 祭堂](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=zhongshan&view=4) | [明孝陵 · 方城明楼](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=mingxiaoling) |
+| --- | --- |
+| ![祭堂三座拱门](docs/zhongshan-hall.jpg) | ![方城和明楼](docs/ming-fort.jpg) |
+| [美龄宫 · 南阳台](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=meiling) | [中山陵音乐台 · 半月池](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=music) |
+| ![美龄宫绿瓦和回车道](docs/meiling-villa.jpg) | ![池边看照壁与白鸽](docs/music-stage.jpg) |
+
+从[博爱坊](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=zhongshan&view=1)出发，穿过陵门，从碑亭中间的石碑旁绕过，再沿台阶向上走。小地图下方显示当前位置所在的级数，走回原路也会跟着减少。到明孝陵选[券洞](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=mingxiaoling&view=1)，沿洞里的台阶向北，可以看到宝城题刻。
+
+四处景点共设 16 个步行视角。底部按钮切换视角，点「← 路网」可切换景点。复制地址栏链接会保存所选视角，后续自由移动不改变分享位置。[建筑依据与简化范围](docs/landmarks.md#钟山四景)
 
 ### 选择视图
 

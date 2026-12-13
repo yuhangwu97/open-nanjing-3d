@@ -1,3 +1,4 @@
+import { mingFort } from './zhongshan/ming.js';
 import { craft } from './craft.js';
 import { plaque } from './details.js';
 import * as THREE from 'three';
@@ -88,106 +89,9 @@ export default {
       mingXiaoling.add(baochengGroup);
 
       // 2. 恢弘收分的条石【方城】与四面拱门重檐黄琉璃瓦【明楼】 (X = 395, Z = -14)
-      const fangcheng = new THREE.Group();
+      const fangcheng = mingFort();
       fangcheng.position.set(MX_X, 0, -14);
-
-      // 方城下部汉白玉须弥座与向上微收分的明代巨石城台 (宽 26.5m, 深 15m, 高 10.2m)
-      const fcPlinth = new THREE.Mesh(new THREE.BoxGeometry(27.6, 1.4, 16.0), mats.whiteMarble);
-      fcPlinth.position.y = 0.7;
-      // 采用左、右、上三块组合构建带真实圆拱券门洞口的收分方城城台
-      const fcLeftBlock = new THREE.Mesh(new THREE.BoxGeometry(10.6, 9.0, 15.0), mats.mingBrick);
-      fcLeftBlock.position.set(-7.9, 5.9, 0);
-      fcLeftBlock.castShadow = true;
-      fcLeftBlock.receiveShadow = true;
-      const fcRightBlock = new THREE.Mesh(new THREE.BoxGeometry(10.6, 9.0, 15.0), mats.mingBrick);
-      fcRightBlock.position.set(7.9, 5.9, 0);
-      fcRightBlock.castShadow = true;
-      fcRightBlock.receiveShadow = true;
-      const fcUpperBlock = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.6, 15.0), mats.mingBrick);
-      fcUpperBlock.position.set(0, 8.6, 0);
-      fcUpperBlock.castShadow = true;
-      fangcheng.add(fcPlinth, fcLeftBlock, fcRightBlock, fcUpperBlock);
-
-      // 方城正中央深邃的圆拱形登城隧道（54级台阶暗道）、汉白玉券脸石框与朱红券门
-      const tunnelVoid = new THREE.Mesh(new THREE.BoxGeometry(4.8, 5.2, 15.2), mats.darkDoor);
-      tunnelVoid.position.set(0, 3.8, 0);
-      const tunnelArchTop = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 15.3, 18), mats.darkDoor);
-      tunnelArchTop.rotation.x = Math.PI / 2;
-      tunnelArchTop.position.set(0, 6.2, 0);
-      [-7.55, 7.55].forEach(tz => {
-        const marbleArchRing = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.35, 8, 20, Math.PI), mats.whiteMarble);
-        marbleArchRing.position.set(0, 6.1, tz);
-        fangcheng.add(marbleArchRing);
-      });
-      // 宝城/方城题刻“此山明太祖之墓”古石匾
-      const tombInscrPlaque = new THREE.Mesh(
-        new THREE.PlaneGeometry(5.6, 1.35),
-        new THREE.MeshBasicMaterial({ map: createMingXiaolingPlaqueTexture('此山明太祖之墓', '#334155', '#f8fafc') })
-      );
-      tombInscrPlaque.position.set(0, 9.3, 7.58);
-      fangcheng.add(tunnelVoid, tunnelArchTop, tombInscrPlaque);
-
-      // 方城东西两侧登城折返石阶踏道与汉白玉护栏
-      [-15.2, 15.2].forEach(sx => {
-        const sideRamp = new THREE.Mesh(new THREE.BoxGeometry(3.2, 9.8, 12.6), mats.mingStoneBase);
-        sideRamp.position.set(sx, 4.9, -0.5);
-        const sideRail = new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.1, 13.0), mats.whiteMarble);
-        sideRail.position.set(sx, 10.1, -0.5);
-        fangcheng.add(sideRamp, sideRail);
-      });
-
-      // 方城顶面汉白玉雕花栏杆与青砖雉堞女墙
-      const fcTopDeck = new THREE.Mesh(new THREE.BoxGeometry(27.0, 0.7, 15.4), mats.whiteMarble);
-      fcTopDeck.position.y = 10.55;
-      fangcheng.add(fcTopDeck);
-      for (let bx = -13; bx <= 13; bx += 2.6) {
-        [-7.6, 7.6].forEach(bz => {
-          const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 0.7), mats.ancientBrickMat);
-          merlon.position.set(bx, 11.4, bz);
-          fangcheng.add(merlon);
-        });
-      }
-
-      // 方城之上的【明楼】（汉白玉须弥座 + 厚重朱红宫墙 + 四面圆拱券门 + 治隆唐宋御碑 + 重檐歇山明黄琉璃瓦屋顶）
-      const mlPedestal = new THREE.Mesh(new THREE.BoxGeometry(17.6, 1.3, 11.4), mats.whiteMarble);
-      mlPedestal.position.y = 11.45;
-      const mlCrimsonWalls = new THREE.Mesh(new THREE.BoxGeometry(16.2, 6.4, 10.2), mats.vermilionRed);
-      mlCrimsonWalls.position.y = 15.3;
-      mlCrimsonWalls.castShadow = true;
-      fangcheng.add(mlPedestal, mlCrimsonWalls);
-
-      // 明楼南北立面三道圆拱券洞门 + 东西立面圆拱券洞门 + 汉白玉券框
-      [-4.4, 0, 4.4].forEach(ax => {
-        [-5.12, 5.12].forEach(az => {
-          const archVoid = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.6, 0.35), mats.darkDoor);
-          archVoid.position.set(ax, 14.1, az);
-          const archCrown = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.38, 14), mats.darkDoor);
-          archCrown.rotation.x = Math.PI / 2;
-          archCrown.position.set(ax, 15.9, az);
-          const archTrim = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.16, 6, 16, Math.PI), mats.whiteMarble);
-          archTrim.position.set(ax, 15.9, az + (az > 0 ? 0.12 : -0.12));
-          fangcheng.add(archVoid, archCrown, archTrim);
-        });
-      });
-      [-8.12, 8.12].forEach(ex => {
-        const sideArch = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.8, 2.5), mats.darkDoor);
-        sideArch.position.set(ex, 14.2, 0);
-        fangcheng.add(sideArch);
-      });
-
-      // 明楼内康熙御题“治隆唐宋”鎏金巨碑与南檐“明楼”金字匾额
-      const zhilongStele = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.8, 0.65), mats.goldTrim);
-      zhilongStele.position.set(0, 14.8, 0);
-      const minglouPlaque = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.2, 1.25),
-        new THREE.MeshBasicMaterial({ map: createMingXiaolingPlaqueTexture('明 楼') })
-      );
-      minglouPlaque.position.set(0, 17.6, 5.22);
-      const mlRoof1 = createChineseRoof(20.6, 14.2, 2.4, mats.imperialYellowGlaze, false);
-      mlRoof1.position.y = 18.4;
-      const mlRoof2 = createChineseRoof(16.8, 10.8, 3.3, mats.imperialYellowGlaze, true);
-      mlRoof2.position.y = 20.6;
-      fangcheng.add(zhilongStele, minglouPlaque, mlRoof1, mlRoof2);
+      fangcheng.scale.set(.36, .68, .48);
       mingXiaoling.add(fangcheng);
 
       // 3. 【内红门】与【升仙桥】 (X = 395, Z = -4.5)
@@ -252,26 +156,6 @@ export default {
         }
       });
       xiangdian.add(plaque('孝陵殿',3.2,1.14,0,7.71,5.52));
-      craft(fangcheng, ({ block }) => {
-        for (const s of [-1, 1]) {
-          for (let j = 0; j < 13; j++) {
-            const y = 1.64 + j * 0.68;
-            block(8.06 * s, y, 7.52, 10.06, 0.047, 0.054, 0x817971);
-            for (let i = 0; i < 5; i++)
-              block(
-                s * (3.41 + i * 1.96 + (j % 2) * 0.86),
-                y + 0.33,
-                7.52,
-                0.054,
-                0.64,
-                0.057,
-                0x776f64,
-              );
-          }
-          for (let i = 0; i < 3; i++)
-            block(s * (2.92 + i * 3.09), 15.69, 5.07, 0.24, 5.9, 0.29, 0xaf3f22);
-        }
-      });
       mingXiaoling.add(xiangdian);
 
       // 5. 正门【文武方门】（朱红宫墙、五门三券洞、“明孝陵”金匾）、五孔汉白玉【金水桥】与六柱冲天【棂星门】

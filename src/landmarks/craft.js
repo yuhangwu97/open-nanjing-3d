@@ -118,7 +118,10 @@ export function forest(parent, rx, rz, height, palette, count) {
 // A plain stone or metal inscription. Transparent lettering also works on roof signs.
 export function inscription(text, w, h, x, y, z, ink, ground) {
   const canvas = document.createElement('canvas');
-  canvas.height = 128;
+  // An array describes vertical columns in traditional right-to-left order.
+  const vertical = Array.isArray(text);
+  const rows = vertical ? Math.max(...text.map((line) => line.length)) : 1;
+  canvas.height = vertical ? rows * 72 : 128;
   canvas.width = Math.ceil((canvas.height * w) / h);
   const ctx = canvas.getContext('2d');
   if (ground) {
@@ -129,7 +132,14 @@ export function inscription(text, w, h, x, y, z, ink, ground) {
   ctx.fillStyle = ink;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, canvas.width / 2, 66, canvas.width * 0.94);
+  if (vertical) {
+    const col = canvas.width / text.length;
+    ctx.font = 'bold 64px "STKaiti", "KaiTi", "PingFang SC", serif';
+    text.forEach((line, i) => {
+      const x = canvas.width - (i + 0.5) * col;
+      [...line].forEach((ch, j) => ctx.fillText(ch, x, j * 72 + 36, col));
+    });
+  } else ctx.fillText(text, canvas.width / 2, 66, canvas.width * 0.94);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   const sign = new THREE.Mesh(

@@ -1,3 +1,5 @@
+import { drawPark } from './park-map.js';
+import { offset, groundAt, zhongshanSites, siteAt, stepsAt } from '../data/zhongshan.js';
 import { setupRide } from './ride.js';
 import { atMarket } from '../data/market.js';
 import { bounds, inMap, mergeBanks } from '../data/banks.js';
@@ -74,16 +76,44 @@ export function setupExplore(ctx, sandbox, prepare) {
       document.body.classList.add('streets', 'walking');
     };
   }
+  let viewIndex = 0;
+  const views = el('site-views');
+  function destination() {
+    if (!selected?.views) return selected;
+    const [x, height, z] = selected.views[viewIndex].look;
+    const [dx, dz] = offset(selected, x, z);
+    return { x: selected.x + dx, z: selected.z + dz, aim: height - groundAt(loc.x, loc.z) };
+  }
+  function showViews(place) {
+    views.replaceChildren();
+    views.hidden = !place?.views;
+    if (views.hidden) return;
+    const items = walking ? place.views : zhongshanSites;
+    items.forEach((item, index) => {
+      const b = document.createElement('button');
+      b.textContent = item.title || item.name;
+      b.setAttribute('aria-pressed', walking ? index === viewIndex : item === place);
+      b.onclick = () => {
+        if (walking) walkTo(place, index);
+        else {
+          input.value = item.name;
+          aerial(item.x, item.z, 100, item);
+        }
+      };
+      views.append(b);
+    });
+  }
   function focus(place) {
+    showViews(place);
     selected = place;
     target.hidden = !place?.walk;
-    el('destination').textContent = place?.name || '';
+    el('destination').textContent = place?.views?.[viewIndex]?.title || place?.name || '';
     hint.textContent = place ? place.name : defaultHint;
     land.textContent = place?.walk ? '街面漫游' : '从中心漫游';
   }
   function faceTarget() {
     if (!selected?.walk) return;
-    const view = bearing(selected, loc);
+    const view = bearing(destination(), loc);
     yaw = view.yaw;
     pitch = view.pitch;
   }
@@ -134,8 +164,8 @@ export function setupExplore(ctx, sandbox, prepare) {
     markArea(null);
     streetMode = null;
     world.station(null);
-    focus(place);
     walking = false;
+    focus(place);
     cycle.hide();
     keys.clear();
     pad.clear();
@@ -158,7 +188,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     }
     controls.update();
   }
-  async function enter(startWalking, place) {
+  async function enter(startWalking, place, index = 0) {
     if (active || pending) return;
     status.hidden = false;
     status.textContent = '正在加载南京路网…';
@@ -184,7 +214,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     active = true;
     document.body.classList.add('streets');
     input.value = place?.name || '';
-    if (startWalking && place?.walk) walkTo(place);
+    if (startWalking && place?.walk) walkTo(place, index);
     else if (startWalking) {
       if (walk(-159, 207, null, null, { x: -159, z: 207, yaw: 1.41, pitch: 0.035 })) {
         streetMode = 'walk';
@@ -216,7 +246,18 @@ export function setupExplore(ctx, sandbox, prepare) {
     previous.restoreGuide?.();
     controls.update();
   }
-  function walkTo(place) {
+  function walkTo(place, index = 0) {
+    if (place.views) {
+      viewIndex = place.views[index] ? index : 0;
+      const view = place.views[viewIndex];
+      const from = (camera.aspect < 0.64 && view.mobile) || view.from;
+      const [dx, dz] = offset(place, ...from);
+      if (walk(place.x + dx, place.z + dz, place)) {
+        streetMode = 'walk';
+        setMode(streetMode, place.id, viewIndex);
+      }
+      return;
+    }
     const [dx, dz] = camera.aspect < 0.64 && place.portrait ? place.portrait : place.walk;
     walk(place.x + dx, place.z + dz, place);
   }
@@ -321,10 +362,16 @@ export function setupExplore(ctx, sandbox, prepare) {
   function updateMap() {
     const { x, z } = loc;
     const street = closest(world.names, x, z);
-    const landmark = destinations
-      .map((p) => ({ p, d: Math.hypot(x - p.x, z - p.z) }))
-      .filter(({ d }) => d < 160)
-      .sort((a, b) => a.d - b.d)[0]?.p;
+    const park = siteAt(x, z);
+    const climbed = el('climbed');
+    climbed.hidden = selected?.id !== 'zhongshan' || park?.p !== selected || Math.abs(park.x) > 13;
+    if (!climbed.hidden) climbed.textContent = Math.round(stepsAt(park.z)) + ' / 392 级';
+    const landmark =
+      park?.p ||
+      destinations
+        .map((p) => ({ p, d: Math.hypot(x - p.x, z - p.z) }))
+        .filter(({ d }) => d < 160)
+        .sort((a, b) => a.d - b.d)[0]?.p;
     const road = street && street.distance < 75 ? street.label : '';
     currentName = [landmark?.short || landmark?.name, road].filter(Boolean).join(' · ') || '南京漫游';
     el('here').textContent = exitName && step < 35 ? stationLabel(exitName) + '附近' : currentName;
@@ -360,14 +407,16 @@ export function setupExplore(ctx, sandbox, prepare) {
       map.lineWidth = Math.max(1.8, line[0] * 0.43);
       map.stroke();
     }
+    if (park) drawPark(map, park);
     if (selected?.walk) {
-      const { distance } = bearing(selected, loc);
+      const dest = destination();
+      const { distance } = bearing(dest, loc);
       const scale = Math.min(0.48, 74 / distance);
       map.fillStyle = '#ff8556';
       map.strokeStyle = '#fff6de';
       map.lineWidth = 2.5;
       map.beginPath();
-      map.arc(88 + (selected.x - x) * scale, 88 + (selected.z - z) * scale, 7, 0, Math.PI * 2);
+      map.arc(88 + (dest.x - x) * scale, 88 + (dest.z - z) * scale, 7, 0, Math.PI * 2);
       map.fill();
       map.stroke();
       el('distance').textContent = Math.round(distance) + ' m';
@@ -386,7 +435,9 @@ export function setupExplore(ctx, sandbox, prepare) {
     if (['老门东', '小吃街', '箍桶巷'].includes(query)) return market();
     if (place) {
       input.value = place.name;
-      aerial(place.x, place.z, place.altitude || 100, place);
+      const subView = place.views?.findIndex((view) => view.search?.includes(query));
+      if (subView >= 0) walkTo(place, subView);
+      else aerial(place.x, place.z, place.altitude || 100, place);
       input.blur();
       return;
     }
@@ -588,11 +639,15 @@ export function setupExplore(ctx, sandbox, prepare) {
       bridge: cycle.guided || world.bridge.onDeck(loc.x, loc.z),
     };
     camera.position
-      .set(loc.x, cycle.riding ? 1.84 : 1.72 + 0.035 * Math.sin(step * 3), loc.z)
+      .set(
+        loc.x,
+        groundAt(loc.x, loc.z) + (cycle.riding ? 1.84 : 1.72 + 0.035 * Math.sin(step * 3)),
+        loc.z,
+      )
       .multiplyScalar(SCALE);
     camera.rotation.set(pitch, -yaw, 0, 'YXZ');
     if (selected?.walk)
-      direction.style.transform = 'rotate(' + (bearing(selected, loc).yaw - yaw) + 'rad)';
+      direction.style.transform = 'rotate(' + (bearing(destination(), loc).yaw - yaw) + 'rad)';
     arrow.style.transform = 'rotate(' + yaw + 'rad)';
     if (elapsed - lastUpdate > 0.28) {
       lastUpdate = elapsed;

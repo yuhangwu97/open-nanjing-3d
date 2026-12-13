@@ -223,3 +223,16 @@ body:not(.walking) :is(#walk-target,#station-trip) { display:none }
 }
 body:has(#guide-drawer:not(.panel-hidden-right)) #btn-line { display:none }
 body:has(#guide-drawer:not(.panel-hidden-right)) .map-pin.active { visibility:hidden!important }
+
+#site-views {
+  position:fixed; left:50%; bottom:103px; transform:translateX(-50%);
+  padding:5px; display:flex; gap:3px; max-width:96vw; white-space:nowrap;
+}
+#site-views button { font-size:13px; padding:9px 12px }
+#site-views [aria-pressed=true] { background:var(--pine); color:white }
+body:not(.streets) #site-views, #site-views[hidden] { display:none }
+@media (max-width:930px) {
+  #site-views { bottom:116px }
+  .walking #site-views { bottom:155px }
+  #site-views button { font-size:12px; padding:9px 7px }
+}

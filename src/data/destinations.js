@@ -1,3 +1,4 @@
+import { zhongshanSites } from './zhongshan.js';
 import { places, south } from './places.js';
 import { northBank } from './banks.js';
 
@@ -14,7 +15,6 @@ const city = [
     guide: 'fifthbridge',
     altitude: 670,
   },
-  { name: '美龄宫', x: 5403, z: -259, guide: 'meiling', aliases: ['国民政府主席官邸'] },
   { name: '栖霞山', x: 15927, z: -12050, guide: 'qixiashan', aliases: ['栖霞寺'], altitude: 440 },
   { name: '千佛岩', x: 16119, z: -12086 },
   { name: '中山植物园', x: 4161, z: -1380 },
@@ -32,9 +32,6 @@ const city = [
   { name: '菱洲', x: 839, z: -2686 },
   { name: '翠洲', x: 1008, z: -3640 },
   { name: '南京站', x: 680, z: -4994 },
-  { name: '中山陵', x: 6048, z: -2120, guide: 'zhongshan', altitude: 220 },
-  { name: '中山陵音乐台', x: 6237, z: -1337 },
-  { name: '明孝陵', x: 4756, z: -1432, guide: 'mingxiaoling', altitude: 220 },
   { name: '紫霞湖', x: 5204, z: -1881 },
   { name: '灵谷寺', x: 7428, z: -1374 },
   { name: '南京奥体中心', x: -6078, z: 3865, guide: 'aoti', altitude: 215 },
@@ -74,7 +71,7 @@ const southern = [
   { name: '中国药科大学', x: 11719, z: 16076 },
   { name: '秣陵', x: 4945, z: 23634, altitude: 380 },
 ];
-export const destinations = [...places, ...south, ...city, ...northBank, ...southern];
+export const destinations = [...places, ...south, ...zhongshanSites, ...city, ...northBank, ...southern];
 export const areas = {
   center: { name: '主城', x: -550, z: -70, height: 1650, span: 1050 },
   jiangbei: { name: '江北', x: -8130, z: -7500, height: 1600, span: 1450 },

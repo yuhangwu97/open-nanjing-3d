@@ -1,3 +1,4 @@
+import { zhongshanSites, toSite } from './zhongshan.js';
 // Local metres east/south from the NW corner of tile 14/13598/6651.
 // The model anchors use the same OSM snapshot as public/map/nanjing.json.
 // Eye and walk are hand-framed camera offsets, not surveyed paths or entrances.
@@ -195,12 +196,17 @@ export const south = [
     label: 135,
   },
 ];
-export const streetModels = [...places, ...south].filter((p) => p.id);
+export const streetModels = [...places, ...south, ...zhongshanSites].filter((p) => p.id);
 
 export function occupies(p, x, z) {
   if (!p.id) return false;
   const dx = x - p.x,
     dz = z - p.z;
+  if (p.blocked) {
+    if (Math.abs(dx) > 165 || Math.abs(dz) > 710) return false;
+    const { x: u, z: v } = toSite(p, x, z);
+    return p.blocked(u, v);
+  }
   if (!p.bounds) return Math.hypot(dx, dz) < p.radius;
   const cos = Math.cos(p.angle || 0),
     sin = Math.sin(p.angle || 0);

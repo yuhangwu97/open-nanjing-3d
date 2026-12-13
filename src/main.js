@@ -1,3 +1,4 @@
+import { zhongshanSites } from './data/zhongshan.js';
 import { citySound } from './core/sound.js';
 import { setupCruise } from './ui/cruise.js';
 import { setupMetro } from './ui/metro.js';
@@ -295,7 +296,11 @@ if (mode === 'avenue') explore.avenue();
 if (mode === 'market') explore.market();
 if (['center', 'jiangbei', 'yuhuatai', 'jiangning'].includes(mode)) explore.region(mode);
 if (mode === 'ride') explore.ride();
-if (mode === 'walk') explore.enter(true);
+if (mode === 'walk') {
+  const params = new URLSearchParams(location.search);
+  const site = zhongshanSites.find((p) => p.id === params.get('site'));
+  explore.enter(true, site, Number(params.get('view')));
+}
 animate();
 document.getElementById('loading').remove();
 
