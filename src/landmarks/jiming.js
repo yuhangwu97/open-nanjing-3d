@@ -1,6 +1,8 @@
+import { mountainGate, towerScreens, cherries } from './city/temple.js';
+import { grey } from './city/streetscape.js';
+import { doubleRoof } from './zhongshan/architecture.js';
 import { craft } from './craft.js';
-import { plaque } from './details.js';
-import { pagodaTier } from './details.js';
+import { plaque, pagodaTier } from './details.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -11,7 +13,6 @@ import {
   createChinesePine,
   createCeremonialCypress,
   createWeepingWillow,
-  createCherryTree,
   createRedMapleTree,
   createLushGreenTree,
   createNiushouLushTree,
@@ -87,26 +88,10 @@ export default {
       }
 
       // 2. 南麓坡脚：明黄色“古鸡鸣寺”三门山门 + 百级登寺石阶 (Z = +20 -> +4)
-      const shanmen = new THREE.Group();
+      const shanmen = mountainGate();
+      shanmen.name='shanmen';
+      shanmen.scale.setScalar(.68);
       shanmen.position.set(-3, 0, 26);
-      const smWall = new THREE.Mesh(new THREE.BoxGeometry(14.5, 5.2, 3.2), mats.imperialYellowGlaze);
-      smWall.position.y = 2.6;
-      smWall.castShadow = true;
-      [-4.2, 0, 4.2].forEach((ax, aIdx) => {
-        const arch = new THREE.Mesh(new THREE.BoxGeometry(aIdx === 1 ? 2.6 : 2.0, aIdx === 1 ? 3.5 : 3.0, 3.5), mats.vermilionRed);
-        arch.position.set(ax, aIdx === 1 ? 1.75 : 1.5, 0);
-        const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(aIdx === 1 ? 2.1 : 1.6, aIdx === 1 ? 3.2 : 2.7, 3.65), mats.ancientLatticeMat);
-        doorLeaf.position.set(ax, aIdx === 1 ? 1.6 : 1.35, 0);
-        shanmen.add(arch, doorLeaf);
-      });
-      const smRoof = createChineseRoof(17.2, 5.8, 2.4, mats.darkGreyTile, true);
-      smRoof.position.y = 5.2;
-      const jmPlaque = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.6, 1.45),
-        new THREE.MeshBasicMaterial({ map: createJimingPlaqueTexture() })
-      );
-      jmPlaque.position.set(0, 4.35, 1.68);
-      shanmen.add(smWall, smRoof, jmPlaque);
       jimingGroup.add(shanmen);
 
       // 百级青石登寺石阶与汉白玉护栏（从山门一路拾级而上直达中庭毗卢宝殿）
@@ -134,14 +119,12 @@ export default {
       plYellowWall.castShadow = true;
       const plLatticeFront = new THREE.Mesh(new THREE.BoxGeometry(11.8, 4.2, 9.05), mats.ancientLatticeMat);
       plLatticeFront.position.y = 3.6;
-      const plRoof1 = createChineseRoof(17.5, 11.8, 2.2, mats.darkGreyTile, false);
-      plRoof1.position.y = 6.3;
-      const plRoof2 = createChineseRoof(14.2, 9.4, 2.8, mats.darkGreyTile, true);
-      plRoof2.position.y = 8.2;
+      piluHall.name='pilu';
+      doubleRoof(piluHall,17.8,12.46,6.52,4.51,grey);
       // 庭院祈福青铜大香炉与长明宝鼎
       const incenseBurner = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.9, 1.8, 12), mats.bronze);
       incenseBurner.position.set(0, 2.1, 6.2);
-      piluHall.add(plTerrace, plYellowWall, plLatticeFront, plRoof1, plRoof2, incenseBurner);
+      piluHall.add(plTerrace, plYellowWall, plLatticeFront, incenseBurner);
       craft(piluHall, ({ bays, block, puff }) => {
         bays(0, 1.35, 4.59, 11.83, 4.57, 5, 0x80351c, 0x382927);
         for (const x of [-6.42, 6.42]) {
@@ -217,6 +200,8 @@ export default {
         yaoshiPagoda.add(disc);
       }
       yaoshiPagoda.add(spireBase, spireShaft, gourd);
+      yaoshiPagoda.name = 'pagoda';
+      towerScreens(yaoshiPagoda);
       jimingGroup.add(yaoshiPagoda);
 
       // 5. 东侧粉白夹道的【鸡鸣寺路樱花大道】（连接鸡鸣寺山门直通北侧解放门台城明城墙）
@@ -228,14 +213,10 @@ export default {
       cherrySidewalkR.position.set(19.2, 0.18, 2);
       jimingGroup.add(cherryRoad, cherrySidewalkL, cherrySidewalkR);
 
-      for (let c = 0; c < 11; c++) {
-        const cz = -20 + c * 4.2;
-        [9.5, 19.5].forEach((cx, sIdx) => {
-          const chTree = createCherryTree(1.08 + (c % 2) * 0.12, c * 3 + sIdx);
-          chTree.position.set(cx, 0.2, cz);
-          jimingGroup.add(chTree);
-        });
-      }
+      const sakura = [];
+      for (let c = 0; c <= 12; c++)
+        for (const x of [9.5, 19.5]) sakura.push([x, 0.23, -20 + c * 3.8, 0.76 + (c % 3) * 0.1]);
+      cherries(jimingGroup, sakura);
 
       // 鸡鸣寺与鸡笼山四周苍松翠柏点缀
       for (let p = 0; p < 12; p++) {

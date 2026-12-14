@@ -9,7 +9,6 @@ export function inMap(x, z, margin = 0) {
   );
 }
 export const northBank = [
-  { name: '南京长江大桥', guide: 'bridge', altitude: 680, x: -4211, z: -7778 },
   { name: '桥北·弘阳广场', x: -6085, z: -10726 },
   { name: '浦口火车站', x: -6406, z: -5892 },
   { name: '江浦·文德路', x: -15341, z: -1575 },

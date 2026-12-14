@@ -1,5 +1,6 @@
 import { drawPark } from './park-map.js';
-import { offset, groundAt, zhongshanSites, siteAt, stepsAt } from '../data/zhongshan.js';
+import { citySights, westGate } from '../data/sights.js';
+import { offset, toSite, zhongshanSites, siteAt, stepsAt } from '../data/zhongshan.js';
 import { setupRide } from './ride.js';
 import { atMarket } from '../data/market.js';
 import { bounds, inMap, mergeBanks } from '../data/banks.js';
@@ -82,16 +83,16 @@ export function setupExplore(ctx, sandbox, prepare) {
     if (!selected?.views) return selected;
     const [x, height, z] = selected.views[viewIndex].look;
     const [dx, dz] = offset(selected, x, z);
-    return { x: selected.x + dx, z: selected.z + dz, aim: height - groundAt(loc.x, loc.z) };
+    return { x: selected.x + dx, z: selected.z + dz, aim: height - world.groundAt(loc.x, loc.z) };
   }
   function showViews(place) {
     views.replaceChildren();
     views.hidden = !place?.views;
     if (views.hidden) return;
-    const items = walking ? place.views : zhongshanSites;
+    const items = walking ? place.views : citySights.includes(place) ? citySights : zhongshanSites;
     items.forEach((item, index) => {
       const b = document.createElement('button');
-      b.textContent = item.title || item.name;
+      b.textContent = item.title || item.short || (item.id === 'bridge' ? '长江大桥' : item.name);
       b.setAttribute('aria-pressed', walking ? index === viewIndex : item === place);
       b.onclick = () => {
         if (walking) walkTo(place, index);
@@ -343,6 +344,17 @@ export function setupExplore(ctx, sandbox, prepare) {
       excursion.textContent = '去大桥骑行 →';
       excursion.onclick = ride;
     }
+    if (place?.id === 'bridge' || place?.id === 'fuzimiao' || place?.id === 'laomendong') {
+      excursion.hidden = false;
+      const [title, action] =
+        place.id === 'bridge'
+          ? ['骑车过江 →', ride]
+          : place.id === 'laomendong'
+            ? ['逛小吃街 →', market]
+            : ['乘画舫夜游 →', () => el('btn-cruise').click()];
+      excursion.textContent = title;
+      excursion.onclick = action;
+    }
     const stationYaw = world.station(station, point, camera.aspect);
     walking = true;
     loc.x = point.x;
@@ -368,15 +380,30 @@ export function setupExplore(ctx, sandbox, prepare) {
     if (!climbed.hidden) climbed.textContent = Math.round(stepsAt(park.z)) + ' / 392 级';
     const landmark =
       park?.p ||
+      (selected?.views && Math.hypot(x - selected.x, z - selected.z) < 155 ? selected : null) ||
       destinations
         .map((p) => ({ p, d: Math.hypot(x - p.x, z - p.z) }))
         .filter(({ d }) => d < 160)
         .sort((a, b) => a.d - b.d)[0]?.p;
     const road = street && street.distance < 75 ? street.label : '';
-    currentName = [landmark?.short || landmark?.name, road].filter(Boolean).join(' · ') || '南京漫游';
+    currentName =
+      [...new Set([landmark?.short || landmark?.name, road].filter(Boolean))].join(' · ') || '南京漫游';
     el('here').textContent = exitName && step < 35 ? stationLabel(exitName) + '附近' : currentName;
     map.fillStyle = '#173736';
     map.fillRect(0, 0, 176, 176);
+    // The north-up inset uses the same water mask as the walking surface.
+    map.fillStyle = '#296478';
+    for (let row = 0; row < 176; row += 4) {
+      let start = -1;
+      for (let col = 0; col <= 176; col += 4) {
+        const wet = col < 176 && world.terrain(x + (col - 86) / 0.48, z + (row - 86) / 0.48) === 1;
+        if (wet && start < 0) start = col;
+        if (!wet && start >= 0) {
+          map.fillRect(start, row, col - start, 4);
+          start = -1;
+        }
+      }
+    }
     map.lineCap = 'round';
     // Include paths and unnamed lanes around parks, even when no road has a label.
     if (Math.hypot(mapX - x, mapZ - z) > 85) {
@@ -408,6 +435,10 @@ export function setupExplore(ctx, sandbox, prepare) {
       map.stroke();
     }
     if (park) drawPark(map, park);
+    for (const place of citySights) {
+      const p = place.id === 'xuanwu' ? { ...westGate, id: place.id } : place;
+      if (Math.hypot(x - p.x, z - p.z) < 510) drawPark(map, { p, ...toSite(p, x, z) });
+    }
     if (selected?.walk) {
       const dest = destination();
       const { distance } = bearing(dest, loc);
@@ -432,11 +463,12 @@ export function setupExplore(ctx, sandbox, prepare) {
       [areas[id].name, areas[id].name + '区'].includes(query),
     );
     if (areaId) return region(areaId);
-    if (['老门东', '小吃街', '箍桶巷'].includes(query)) return market();
+    if (query === '小吃街') return market();
     if (place) {
       input.value = place.name;
       const subView = place.views?.findIndex((view) => view.search?.includes(query));
-      if (subView >= 0) walkTo(place, subView);
+      if (place.site) walkTo(place.site, place.view);
+      else if (subView >= 0) walkTo(place, subView);
       else aerial(place.x, place.z, place.altitude || 100, place);
       input.blur();
       return;
@@ -641,7 +673,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     camera.position
       .set(
         loc.x,
-        groundAt(loc.x, loc.z) + (cycle.riding ? 1.84 : 1.72 + 0.035 * Math.sin(step * 3)),
+        world.groundAt(loc.x, loc.z) + (cycle.riding ? 1.84 : 1.72 + 0.035 * Math.sin(step * 3)),
         loc.z,
       )
       .multiplyScalar(SCALE);
@@ -663,8 +695,8 @@ export function setupExplore(ctx, sandbox, prepare) {
     avenue,
     reset,
     pauseForCruise,
-    get streetMode() {
-      return streetMode;
+    restoreMode() {
+      setMode(streetMode, walking && selected?.views ? selected.id : null, viewIndex);
     },
     get location() {
       return walking

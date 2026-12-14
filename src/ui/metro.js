@@ -225,7 +225,7 @@ export function setupMetro(explore) {
   };
   modal.onclose = () => {
     running = false;
-    setMode(explore.streetMode);
+    explore.restoreMode();
   };
   function open() {
     if (modal.open) return;

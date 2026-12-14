@@ -1,3 +1,9 @@
+import { bridgePath } from '../data/bridge.js';
+import { lakeScene } from '../landmarks/city/lake.js';
+import { qinhuaiBank } from '../landmarks/city/qinhuai-bank.js';
+import { oldQuarter } from '../landmarks/city/streetscape.js';
+import { hillTemple } from '../landmarks/city/temple.js';
+import { parkHeight, onQuay, onLakePath } from '../data/sights.js';
 import { mausoleumPark } from '../landmarks/zhongshan/park.js';
 import { mingPark } from '../landmarks/zhongshan/ming.js';
 import { villaPark } from '../landmarks/zhongshan/villa.js';
@@ -24,20 +30,46 @@ const { west, east, north, south } = bounds;
 const width = east - west,
   depth = south - north;
 
-function polygons(ctx, data, fill) {
+function polygons(ctx, data, fill, joinTiles = false) {
+  // Only seal pairs of matching clipped edges. Expanding every polygon
+  // would cover narrow roads and change the wet/dry shoreline mask.
+  const edges = new Set();
+  const joins = new Path2D();
   ctx.fillStyle = fill;
   for (const rings of data) {
     ctx.beginPath();
     for (const points of rings) {
-      ctx.moveTo(points[0], points[1]);
-      for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+      // Rings in the tiles omit the closing vertex. Start at the last
+      // one so that the join check also sees the closing segment.
+      ctx.moveTo(points.at(-2), points.at(-1));
+      for (let i = 0; i < points.length; i += 2) {
+        const x = points[i],
+          z = points[i + 1],
+          a = points.at(i - 2),
+          b = points.at(i - 1);
+        ctx.lineTo(x, z);
+        if (!joinTiles || (a !== x && b !== z) || Math.abs(x - a) + Math.abs(z - b) < 40) continue;
+        const key =
+          x === a
+            ? [x, Math.min(z, b), x, Math.max(z, b)].join()
+            : [Math.min(x, a), z, Math.max(x, a), z].join();
+        if (edges.has(key)) {
+          joins.moveTo(a, b);
+          joins.lineTo(x, z);
+        } else edges.add(key);
+      }
       ctx.closePath();
     }
     ctx.fill('evenodd');
   }
+  if (joinTiles) {
+    ctx.strokeStyle = fill;
+    ctx.lineWidth = (2 * Math.max(width, depth)) / RES;
+    ctx.stroke(joins);
+  }
 }
 
-function ground(group, data) {
+function ground(group, data, route) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = RES;
   const c = canvas.getContext('2d', { willReadFrequently: true });
@@ -46,7 +78,7 @@ function ground(group, data) {
   c.fillStyle = '#dcd6bd';
   c.fillRect(west, north, width, depth);
   polygons(c, data.green, '#79a979');
-  polygons(c, data.water, '#4096ad');
+  polygons(c, data.water, '#4096ad', true);
   c.lineJoin = c.lineCap = 'round';
   const surface = [],
     stripes = [];
@@ -63,7 +95,9 @@ function ground(group, data) {
         dz = z - line[i - 1];
       const len = Math.hypot(dx, dz);
       if (!len) continue;
-      c.lineTo(x, z);
+      const elevated = route.height(x - dx / 2, z - dz / 2) > 1 && w >= 6;
+      if (elevated) c.moveTo(x, z);
+      else c.lineTo(x, z);
       const road = {
         avenue,
         x: x - dx / 2,
@@ -74,8 +108,8 @@ function ground(group, data) {
         h: 1,
         d: len + 0.4,
       };
-      surface.push({ ...road, color: w >= 10 ? 0x465464 : w >= 6 ? 0x697678 : 0xbab49e });
-      if (w >= 8) stripes.push({ ...road, y: 0.09, w: 0.26, d: len });
+      surface.push({ ...road, elevated, color: w >= 10 ? 0x465464 : w >= 6 ? 0x697678 : 0xbab49e });
+      if (!elevated && w >= 8) stripes.push({ ...road, y: 0.09, w: 0.26, d: len });
     }
     c.strokeStyle = w >= 10 ? '#4d5b62' : w >= 6 ? '#6d797c' : '#bdb8a5';
     c.lineWidth = Math.max(w, 3);
@@ -108,7 +142,12 @@ function ground(group, data) {
     }
     for (const batch of buckets.values()) instances(parent, geo, material, batch);
   }
-  drawRoads(group, plane, roadMat, surface);
+  drawRoads(
+    group,
+    plane,
+    roadMat,
+    surface.filter((r) => !r.elevated),
+  );
   drawRoads(
     group,
     plane,
@@ -140,6 +179,11 @@ const parks = { zhongshan: mausoleumPark, mingxiaoling: mingPark, meiling: villa
 // A mapped building can occupy a passage which is traversable in the new model.
 // Clear those footprints independently of pedestrian collision checks.
 function replacesBuilding(p, x, z) {
+  if (p.clears) {
+    if (Math.abs(x - p.x) > 1500 || Math.abs(z - p.z) > 900) return false;
+    const local = toSite(p, x, z);
+    return p.clears(local.x, local.z);
+  }
   if (!parks[p.id]) return occupies(p, x, z);
   if (Math.abs(x - p.x) > 80 || Math.abs(z - p.z) > 680) return false;
   const { x: u, z: v } = toSite(p, x, z);
@@ -311,10 +355,27 @@ export function closest(lines, x, z, allow = () => true) {
 export function makeStreets(data, landmarks) {
   const group = new THREE.Group();
   group.scale.setScalar(SCALE);
-  const { terrain, surface } = ground(group, data);
+  const route = bridgePath(data.names);
+  const { terrain, surface } = ground(group, data, route);
   const { walls, inside } = buildings(group, data.buildings, terrain);
+  const siteUpdates = [];
+  const custom = {
+    xuanwu: lakeScene,
+    fuzimiao: qinhuaiBank,
+    laomendong: oldQuarter,
+    jiming: hillTemple,
+  };
   let flock;
   for (const p of streetModels) {
+    if (custom[p.id]) {
+      const { group: model, update } = custom[p.id](landmarks[p.id], data.names, terrain);
+      model.position.set(p.x, 0.15, p.z);
+      model.rotation.y = p.angle;
+      group.add(model);
+      if (update) siteUpdates.push({ p, update });
+      continue;
+    }
+    if (p.id === 'bridge') continue;
     if (parks[p.id]) {
       const model = parks[p.id]();
       model.position.set(p.x, 0.15, p.z);
@@ -346,10 +407,12 @@ export function makeStreets(data, landmarks) {
     if (p.id === 'memorial') model.scale.set(1.65, 2, 1.8);
     group.add(model);
   }
-  const bridge = riverBridge(group, data.names, terrain);
+  const bridge = riverBridge(group, route, terrain);
+  const groundAt = (x, z) => route.height(x, z) || parkHeight(x, z);
   const free = (x, z) =>
     inMap(x, z, 3) &&
-    (terrain(x, z) !== 1 || bridge.route.onDeck(x, z)) &&
+    (terrain(x, z) !== 1 || bridge.route.onDeck(x, z) || onQuay(x, z) || onLakePath(x, z)) &&
+    !route.railing(x, z) &&
     !inside(x, z) &&
     !occupyMarket(x, z) &&
     !streetModels.some((p) => occupies(p, x, z));
@@ -361,7 +424,7 @@ export function makeStreets(data, landmarks) {
   }
   const canopy = planeTrees(group, surface, free);
   const signals = trafficSignals(group, surface);
-  const traffic = streetLife(group, surface, free, signals);
+  const traffic = streetLife(group, surface, free, signals, groundAt);
   const plantings = gardens(group, terrain, free);
   const shops = storefronts(
     group,
@@ -376,6 +439,7 @@ export function makeStreets(data, landmarks) {
   );
   let nearestCar;
   function detail(walking, x, z, night, summer, dt, yaw) {
+    for (const { p, update } of siteUpdates) if (Math.hypot(x - p.x, z - p.z) < 2100) update(night, dt);
     flock?.(x, z, dt);
     bridge.update(x, z, night, dt);
     plantings(night, summer);
@@ -396,6 +460,8 @@ export function makeStreets(data, landmarks) {
     get car() {
       return nearestCar;
     },
+    groundAt,
+    terrain,
     bridge: bridge.route,
     group,
     station,

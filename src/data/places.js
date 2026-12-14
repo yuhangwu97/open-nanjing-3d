@@ -1,4 +1,5 @@
-import { zhongshanSites, toSite } from './zhongshan.js';
+import { walkSites } from './sights.js';
+import { toSite } from './zhongshan.js';
 // Local metres east/south from the NW corner of tile 14/13598/6651.
 // The model anchors use the same OSM snapshot as public/map/nanjing.json.
 // Eye and walk are hand-framed camera offsets, not surveyed paths or entrances.
@@ -15,17 +16,6 @@ export const places = [
     aim: 210,
     walk: [-65, 149],
     label: 449,
-  },
-  {
-    name: '鸡鸣寺',
-    x: 542,
-    z: -1962,
-    id: 'jiming',
-    scale: 1.3,
-    radius: 36,
-    eye: [-38, 46, 98],
-    aim: 23,
-    walk: [0, 65],
   },
   {
     name: '鼓楼',
@@ -62,22 +52,6 @@ export const places = [
     walk: [0, 98],
   },
   {
-    name: '夫子庙',
-    id: 'fuzimiao',
-    aliases: ['南京夫子庙', '天下文枢', '棂星门', '大成殿'],
-    x: -55,
-    z: 2558,
-    scale: 1.25,
-    angle: -0.04,
-    radius: 32,
-    bounds: [-25, 25, -56, 1],
-    aim: 6,
-    eye: [-12, 19, 43],
-    walk: [0, 17],
-    portrait: [0, 23],
-    label: 17,
-  },
-  {
     name: '雨花台风景区',
     id: 'yuhuatai',
     aliases: ['雨花台烈士陵园', '雨花台烈士纪念碑', '雨花台风景名胜区'],
@@ -93,7 +67,6 @@ export const places = [
     walk: [11, 54],
     label: 47,
   },
-  { name: '玄武湖', altitude: 450, x: 1069, z: -3237, guide: 'xuanwu' },
   {
     name: '总统府',
     x: 771,
@@ -196,14 +169,16 @@ export const south = [
     label: 135,
   },
 ];
-export const streetModels = [...places, ...south, ...zhongshanSites].filter((p) => p.id);
+export const streetModels = [...places, ...south, ...walkSites].filter((p) => p.id);
 
 export function occupies(p, x, z) {
   if (!p.id) return false;
   const dx = x - p.x,
     dz = z - p.z;
   if (p.blocked) {
-    if (Math.abs(dx) > 165 || Math.abs(dz) > 710) return false;
+    if (p.id === 'xuanwu') {
+      if (Math.abs(dx) > 1420 || Math.abs(dz) > 870) return false;
+    } else if (Math.abs(dx) > 165 || Math.abs(dz) > 710) return false;
     const { x: u, z: v } = toSite(p, x, z);
     return p.blocked(u, v);
   }

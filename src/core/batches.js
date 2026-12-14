@@ -42,10 +42,10 @@ export function instances(scene, geometry, material, items, shadows = false) {
   const mesh = new InstancedMesh(geometry, material, items.length);
   const tint = new Color();
   const transform = new Object3D();
-  items.forEach(({ x, y, z, w, h, d, angle = 0, color }, i) => {
+  items.forEach(({ x, y, z, w, h, d, angle = 0, pitch = 0, color }, i) => {
     transform.position.set(x, y, z);
     transform.scale.set(w, h, d);
-    transform.rotation.y = angle;
+    transform.rotation.set(pitch, angle, 0, 'YXZ');
     transform.updateMatrix();
     mesh.setMatrixAt(i, transform.matrix);
     if (color !== undefined) mesh.setColorAt(i, tint.set(color));

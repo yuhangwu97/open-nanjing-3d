@@ -19,7 +19,7 @@ export function clearView(x, z) {
 const approaches = {
   baoen_temple: [27, 90, 10],
   yuejiang_tower: [47, 88, 8],
-  jiming: [36, 70, 7],
+  jiming: [0, 0, 0], // The temple builds its own terraced garden.
   presidential_palace: [6, 15, 32],
   nanbo: [58, 106, 18],
 };
@@ -81,6 +81,7 @@ export function gardens(group, terrain, free) {
         z = p.z + random() * 540 - 270;
       if (
         Math.hypot(x - p.x, z - p.z) < to + 7 ||
+        (p.id === 'jiming' && x > 493 && x < 705 && z > -2100 && z < -1730) ||
         terrain(x, z) !== 3 ||
         !free(x, z) ||
         !clearView(x, z)

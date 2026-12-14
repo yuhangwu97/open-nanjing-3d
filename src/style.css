@@ -232,7 +232,12 @@ body:has(#guide-drawer:not(.panel-hidden-right)) .map-pin.active { visibility:hi
 #site-views [aria-pressed=true] { background:var(--pine); color:white }
 body:not(.streets) #site-views, #site-views[hidden] { display:none }
 @media (max-width:930px) {
-  #site-views { bottom:116px }
+  #site-views { bottom:133px }
   .walking #site-views { bottom:155px }
   #site-views button { font-size:12px; padding:9px 7px }
+}
+.walking:has(#walk-target:not([hidden])) #station-trip { margin-top:47px }
+@media(max-width:540px) {
+  #site-views { overflow-x:auto; max-width:96vw }
+  #site-views button { padding-inline:6px; flex-shrink:0 }
 }

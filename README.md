@@ -78,7 +78,21 @@
 
 复制地址栏链接可以直接分享当前景点。在导览中选择「主城定位」查看周边街区，或用「街面漫游」从建筑前方开始走。小地图上方为北，橙点指向地标。距离按当前位置与目标在地图上的直线距离计算。按地标名称可重新转向它。按两次 Esc 从街面回到原来的沙盘导览。
 
-主城路网包含 86 个定位点，其中 18 处有专门的三维模型。门楼、塔身和楼阁按地图建筑轮廓定位。景观步道、树木和狮子山高度经过艺术化处理，步道与机位不代表实际参观入口。
+主城路网包含 86 个定位点，其中 21 处有专门的三维模型。门楼、塔身和楼阁按地图建筑轮廓定位。景观步道、树木和狮子山高度经过艺术化处理，步道与机位不代表实际参观入口。
+
+### 从秦淮河走到长江边
+
+| [夫子庙 · 双龙照壁](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=fuzimiao&view=3) | [老门东 · 牌坊](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=laomendong) |
+| --- | --- |
+| ![隔泮池望双龙照壁](docs/qinhuai-dragons.jpg) | ![老门东牌坊与街巷](docs/mendong-arch.jpg) |
+| [鸡鸣寺 · 山门](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=jiming) | [玄武湖 · 玄武门](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=xuanwu) |
+| ![从樱花树间望见药师佛塔](docs/jiming-gate.jpg) | ![从玄武门穿城入湖](docs/xuanwu-gate.jpg) |
+
+这五处共设 24 个步行视角。点「← 路网」切换景点，再点「街面漫游」。从夫子庙可以转乘画舫，从老门东可以跳转到小吃街。到[南京长江大桥南堡](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=bridge)后，点「骑车过江」顺桥北行。也可以到[江边看桥](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=bridge&view=3)，等一列火车从公路下方经过。
+
+[![南堡桥头的三面红旗与玉兰灯](docs/bridgehead.jpg)](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=bridge)
+
+[查看五处建筑的资料和取景说明](docs/landmarks.md#金陵五景)
 
 ### 沿钟山中轴走一段
 
@@ -193,7 +207,7 @@ graph TD
 | **25** | **阅江楼 · 狮子山** | `(-53, -228)` | 金瓦绿边、重檐、翼楼与山前石阶 |
 | **26** | **雨花台风景区** | `(9, 307)` | 纪念碑、松柏步道、石阶与倒影池 |
 
-> 想要认领新景点？请查看 **[🏛️ 南京全域地标认领英雄榜 (LANDMARKS_WISHLIST.md)](LANDMARKS_WISHLIST.md)**（灵谷寺、紫金山天文台、老门东等景点待认领）
+> 想要认领新景点？请查看 **[🏛️ 南京全域地标认领英雄榜 (LANDMARKS_WISHLIST.md)](LANDMARKS_WISHLIST.md)**（灵谷寺、紫金山天文台等景点待认领）
 
 ---
 

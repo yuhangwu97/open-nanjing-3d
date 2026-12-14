@@ -1,6 +1,18 @@
 # 景点怎么画
 
-沙盘为每座建筑留出观察空间，压缩了地标之间的距离。点开导览中的「主城定位」可以查看地图上的位置和周边道路。86 个定位点中有 18 处带街面模型，其中 14 处直接复用沙盘模型，钟山四处另按路网尺度布置。[底图范围和坐标说明](../public/map/README.md)
+沙盘为每座建筑留出观察空间，压缩了地标之间的距离。点开导览中的「主城定位」可以查看地图上的位置和周边道路。86 个定位点中有 21 处带街面模型。其中 12 处直接复用沙盘模型，另外 9 处结合路网、地形或水岸重新布置。[底图范围和坐标说明](../public/map/README.md)
+
+## 金陵五景
+
+| 景点 | 建筑与取景 | 资料依据 |
+| --- | --- | --- |
+| [夫子庙](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=fuzimiao) | 从天下文枢穿棂星门到大成殿，回到泮池对望约 110 米长的照壁。岸上能看双龙，画舫上可以近看鳞片和龙须。 | [孔子研究院的孔庙格局与泮池介绍](https://m.kongziyjy.org/nd.jsp?id=2847) |
+| [老门东](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=laomendong&view=1) | 石牌坊按底图上的长条形建筑定向，保留四柱三间与柱上楹联。入巷看灰瓦、马头墙和铺面，另有小吃街入口。 | [南京地方志的门东街巷记录](https://dfz.nanjing.gov.cn/gzdt/202411/t20241101_4998828.html)和[门东楹联](https://m.thepaper.cn/baijiahao_9152225) |
+| [玄武湖](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=xuanwu) | 从三孔玄武门走上通往环洲的湖堤。五洲沿用离线底图岸线，分别以柳枝、樱花、览胜楼与菊圃、水榭与荷叶、松林表现。 | [南京地方志的五洲沿革](https://dfz.nanjing.gov.cn/gzdt/202610/t20261009_5922087.html)和[北湖秋韵](https://dfz.nanjing.gov.cn/gzdt/202409/t20240930_4778236.html) |
+| [鸡鸣寺](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=jiming&view=2) | 药师佛塔以底图中八角形建筑为中心。山门、毗卢宝殿和佛塔分居三个高度，鸡鸣寺路沿弯道种樱花。 | [江苏省农业农村厅的古鸡鸣寺介绍](https://nynct.jiangsu.gov.cn/art/2025/2/14/art_12455_11491971.html) |
+| [南京长江大桥](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=bridge) | 从南向北布置九个 160 米桥孔和靠浦口的 128 米桥孔。上层行车，下层通火车。步行能看到桥头堡、群雕、红旗、玉兰灯和栏杆花饰。 | [桥孔布置资料第 3 页](https://sygc.com.cn/sygcen/article/pdf/20160716#page=3)、[南京市档案馆桥头堡档案](https://dag.nanjing.gov.cn/dawh/dags/202404/t20240418_4211846.html)和[东南大学的桥梁修缮介绍](https://arch.seu.edu.cn/2019/0422/c9118a270365/page.htm) |
+
+[街面视角与落点](../src/data/sights.js)使用离线底图的局部米制坐标。[大桥高程](../src/data/bridge.js)采用示意曲线，主桥桥面放在场景水面上方 42 米，骑行、车辆和步行共用这条曲线。街铺名称、景观植物、花期、台阶数量和列车运行均为创作或简化处理。五处可用地址栏分享固定视角，不能用来判断现场通行条件。
 
 ## 钟山四景
 

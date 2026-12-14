@@ -1,3 +1,4 @@
+import { causewayLength } from '../data/sights.js';
 import { flights, sectorRadius } from '../data/zhongshan.js';
 
 // The street extract contains few paths on the mountain. Draw the model's
@@ -15,7 +16,29 @@ export function drawPark(map, park) {
   function building(z, w, d) {
     map.fillRect(-w / 2, z - d / 2, w, d);
   }
-  if (p.id === 'zhongshan') {
+  if (p.id === 'fuzimiao') {
+    building(-45.5, 37, 25);
+    building(-5.5, 21, 5);
+    building(22, 18, 5);
+    map.fillRect(-44, 101, 110, 4);
+    map.fillRect(15, 43, 25, 8);
+  } else if (p.id === 'jiming') {
+    building(0, 17, 17);
+    building(45, 25, 17);
+    building(104, 46, 5);
+    map.fillStyle = '#86b8ac';
+    building(83, 10, 32);
+    building(42, 10, 22);
+  } else if (p.id === 'laomendong') {
+    building(0, 18, 5);
+    for (const x of [-15, 7]) map.fillRect(x, -114, 8, 110);
+  } else if (p.id === 'xuanwu') {
+    building(0, 150, 12);
+    map.fillStyle = '#86b8ac';
+    map.fillRect(-7, -causewayLength, 14, causewayLength + 25);
+  } else if (p.id === 'bridge') {
+    for (const x of [-22, 12]) map.fillRect(x, -6, 10, 12);
+  } else if (p.id === 'zhongshan') {
     map.fillStyle = '#52897e';
     map.fillRect(-10, 0, 20, 700);
     map.fillStyle = '#96bdb1';

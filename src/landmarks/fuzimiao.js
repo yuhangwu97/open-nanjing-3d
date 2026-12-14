@@ -1,3 +1,6 @@
+import { carvedDragons, gateStonework } from './city/qinhuai-bank.js';
+import { grey } from './city/streetscape.js';
+import { doubleRoof } from './zhongshan/architecture.js';
 import { craft } from './craft.js';
 import { dragonWall, plaque } from './details.js';
 import { addRiverLife } from './qinhuai.js';
@@ -72,7 +75,9 @@ export default {
       firePearl.position.set(0, 4.1, -0.95);
       screenWall.add(wallBody, wallRoof, firePearl);
 
+      screenWall.name = 'dragon-screen';
       dragonWall(screenWall);
+      carvedDragons(screenWall);
       screenWall.position.set(FX, 0.8, FZ + 18.8);
       group.add(screenWall);
 
@@ -145,6 +150,7 @@ export default {
       const statueCrown = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.45, 0.85), mats.bronze);
       statueCrown.position.y = 8.95;
       confuciusMon.add(ped1, ped2, ped3, statueRobe, statueSleeves, statueHead, statueCrown);
+      confuciusMon.name='confucius';
       wenshuPlaza.add(confuciusMon);
 
       // 3) 三足青铜大香炉（位于孔子巨像南侧御道中央）与守门双石狮
@@ -162,6 +168,7 @@ export default {
         tripodBurner.add(leg);
       });
       tripodBurner.add(burnerBelly, burnerRim);
+      tripodBurner.name='burner';
       wenshuPlaza.add(tripodBurner);
 
       // 御道南北两端守门汉白玉双石狮
@@ -215,7 +222,8 @@ export default {
           // 古典朱红描金华表宫灯
           const lampPost = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 4.6, 8), mats.vermilionRed);
           lampPost.position.set(gx * 0.72, 3.2, gz * 0.85);
-          const lampCrown = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.95, 0.85), mats.redLantern);
+          const lampCrown = new THREE.Mesh(new THREE.SphereGeometry(0.47, 10, 7), mats.redLantern);
+          lampCrown.scale.y=1.34;
           lampCrown.position.set(gx * 0.72, 5.6, gz * 0.85);
           wenshuPlaza.add(lampPost, lampCrown);
         });
@@ -298,6 +306,7 @@ export default {
       const lxBeam = new THREE.Mesh(new THREE.BoxGeometry(17.2, 1.25, 0.85), mats.vermilionRed);
       lxBeam.position.y = 4.4;
       lingxingGate.add(lxBeam);
+      gateStonework(lingxingGate);
       lingxingGate.add(plaque('棂星门', 2.65, 1, 0, 4.4, 0.46));
       lingxingGate.position.set(0, 0.8, -22);
       courtyard.add(lingxingGate);
@@ -311,14 +320,12 @@ export default {
       dcBody.castShadow = true;
       const dcWin = new THREE.Mesh(new THREE.BoxGeometry(19.5, 4.2, 14.8), mats.ancientLatticeMat);
       dcWin.position.y = 5.6;
-      const dcRoof1 = createChineseRoof(28, 19.0, 2.8, mats.darkGreyTile, false);
-      dcRoof1.position.y = 10.0;
-      const dcRoof2 = createChineseRoof(23, 15.0, 3.8, mats.goldTrim, true);
-      dcRoof2.position.y = 12.8;
-      dacheng.add(dcTerrace, dcBody, dcWin, dcRoof1, dcRoof2);
+      dacheng.name = 'great-hall';
+      dacheng.add(dcTerrace, dcBody, dcWin);
+      doubleRoof(dacheng, 29.8, 20.5, 10.17, 6.63, grey);
       dacheng.add(plaque('大成殿', 4, 1.36, 0, 8.7, 8.15));
       dacheng.position.set(0, 0, -35.5);
-      craft(dacheng, ({bays}) => bays(0,2.04,7.52,22.66,7.89,7));
+      craft(dacheng, ({ bays }) => bays(0, 2.04, 7.52, 22.66, 7.89, 7));
       courtyard.add(dacheng);
 
       // 10.7 东侧【江南贡院 · 明远楼】与科举博物馆号舍群

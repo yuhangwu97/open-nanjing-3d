@@ -1,4 +1,3 @@
-import { groundAt } from '../data/zhongshan.js';
 import { market } from '../data/market.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -334,7 +333,7 @@ export function crowd(actors, limit = 200) {
   return { begin, walker, finish, batch, root, add };
 }
 
-export function streetLife(group, segments, clear, signals) {
+export function streetLife(group, segments, clear, signals, groundAt = () => 0) {
   const routes = corridors(segments);
   const actors = new THREE.Group();
   actors.name = 'street-life';
@@ -414,7 +413,7 @@ export function streetLife(group, segments, clear, signals) {
       if (a.bus ? bus.count >= 32 : lamps.count >= 128) continue;
       advanceCar(a, vehicles, dt);
       if (signals) a.rate = Math.min(a.rate, signals.limit(a));
-      root.position.set(a.x, 0.055, a.z);
+      root.position.set(a.x, 0.055 + groundAt(a.x, a.z), a.z);
       root.rotation.y = a.angle;
       root.scale.setScalar(a.scale);
       root.updateMatrix();

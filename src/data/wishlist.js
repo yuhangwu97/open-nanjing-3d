@@ -142,11 +142,11 @@ export const LANDMARKS_WISHLIST = [
     id: 'laomendong',
     district: '秦淮区',
     name: '老门东历史文化街区',
-    status: 'waiting',
+    status: 'implemented',
     icon: '🏮',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '城南旧事牌坊、青砖灰瓦老建筑群、民俗非遗工坊与紫藤花道'
+    maintainer: 'yuhangwu97',
+    description: '主城路网中的老门东石牌坊、楹联、箍桶巷铺面与花灯'
   },
   {
     id: 'baoen_temple',

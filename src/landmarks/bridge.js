@@ -1,3 +1,4 @@
+import { bridgehead, sculptedPier } from './city/towers.js';
 import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
@@ -132,57 +133,15 @@ export default {
 
       [riverCenterZ + 52, riverCenterZ - 52].forEach(zTower => {
         [-7.8, 7.8].forEach(xOff => {
-          const tower = new THREE.Group();
-          const lowerShaft = new THREE.Mesh(new THREE.BoxGeometry(5.8, 30, 7.5), mats.palaceCream);
-          lowerShaft.position.y = 15;
-          lowerShaft.castShadow = true;
-          const upperHall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 5.5, 8.2), mats.palaceCream);
-          upperHall.position.y = 32.5;
-          const windowBand = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 7.0), mats.warmWindowGlow);
-          windowBand.position.y = 32.8;
-          const reliefFrame = new THREE.Mesh(new THREE.BoxGeometry(6.1, 10, 2.2), mats.goldTrim);
-          reliefFrame.position.y = 16;
-          tower.add(lowerShaft, upperHall, windowBand, reliefFrame);
-
-          [-1.2, 0, 1.2].forEach((flagOffset, fIdx) => {
-            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 8.5, 6), mats.goldTrim);
-            pole.position.set(flagOffset, 38.5, fIdx * 0.6 - 0.6);
-            const redFlag = new THREE.Mesh(
-              new THREE.BoxGeometry(0.35, 4.8 + (fIdx === 1 ? 0.8 : 0), 3.6),
-              mats.redFlagMat
-            );
-            redFlag.position.set(flagOffset, 38.2, fIdx * 0.6 + 1.1);
-            redFlag.castShadow = true;
-            redFlag.rotation.y = (fIdx-1)*.41;
-            redFlag.position.x += Math.sin(redFlag.rotation.y)*1.7;
-            redFlag.position.y += fIdx === 1 ? 1.15 : .2;
-            tower.add(pole, redFlag);
-          });
-
-          craft(tower, ({ block }) => {
-            for (const y of [29.95, 31.4, 34.1, 35.28]) block(0, y, 0, 6.92, 0.24, 8.65, 0xe3d6ba);
-            for (const s of [-1, 1]) {
-              for (let i = -3; i <= 3; i++) {
-                block(i * 0.81, 32.75, s * 4.12, 0.61, 2.14, 0.13, 0x34454b);
-                block(s * 3.34, 32.75, i * 1.04, 0.12, 2.14, 0.87, 0x34454b);
-              }
-              for (let i = -2; i <= 2; i++) {
-                block(i * 1.08, 26.62, s * 3.77, 0.48, 4.8, 0.18, 0x786752);
-                block(s * 2.96, 26.62, i * 1.31, 0.14, 4.86, 0.68, 0x786752);
-              }
-            }
-          });
-          tower.position.set(bridgeCenterX + xOff, 0, zTower);
+          const tower = bridgehead(42, xOff);
+          tower.scale.set(0.554, 0.569, 0.59);
+          tower.position.set(bridgeCenterX + xOff, 24, zTower);
+          tower.rotation.y = zTower > riverCenterZ ? 0 : Math.PI;
           group.add(tower);
-        });
-
-        const statueZ = zTower > riverCenterZ ? zTower + 15 : zTower - 15;
-        [-7.8, 7.8].forEach(xOff => {
-          const ped = new THREE.Mesh(new THREE.BoxGeometry(4.2, 8.5, 4.2), mats.palaceCream);
-          ped.position.set(bridgeCenterX + xOff, 23.5 + 4.25, statueZ);
-          const heroStatue = new THREE.Mesh(new THREE.ConeGeometry(1.6, 5.2, 7), mats.whiteMarble);
-          heroStatue.position.set(bridgeCenterX + xOff, 23.5 + 11.0, statueZ);
-          group.add(ped, heroStatue);
+          const pier = sculptedPier();
+          pier.scale.set(0.78, 0.69, 0.78);
+          pier.position.set(bridgeCenterX + xOff, 23.84, zTower + (zTower > riverCenterZ ? 15 : -15));
+          group.add(pier);
         });
       });
 

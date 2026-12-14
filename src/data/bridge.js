@@ -1,3 +1,15 @@
+// Main span level and approach grades are an illustration. The road, rail
+// structures, moving traffic and first-person camera use the same profile.
+export const southTower = 1760,
+  northTower = 3420;
+// Chainage increases towards Pukou. The short span is on the north bank.
+export const spans = [...Array(9).fill(160), 128];
+export const spanStart = (southTower + northTower - spans.reduce((sum, length) => sum + length, 0)) / 2;
+export function deckLevel(s) {
+  const f = Math.min(1, Math.max(0, Math.min((s - 560) / 1200, (4610 - s) / 1190)));
+  return 42 * f * f * (3 - 2 * f);
+}
+
 // Use the northbound carriageway in the street snapshot. Its fragments are
 // split across four tiles. Keep the heading continuous at each seam.
 export function bridgePath(names) {
@@ -35,20 +47,40 @@ export function bridgePath(names) {
     const yaw = Math.atan2(q.x - p.x, p.z - q.z);
     return { x: x + offset * Math.cos(yaw), z: z + offset * Math.sin(yaw), yaw };
   }
-  // Near the edge of a water pixel the 7 m mask can cover a whole bike
-  // lane. Resolve these points against the actual 14 m road instead.
-  function onDeck(x, z) {
-    if (x < -5570 || x > -3155 || z < -9490 || z > -5775) return false;
+  // Distance along the northbound road and signed offset perpendicular to
+  // it. The southbound lane is centred 10.4 metres to its left.
+  function project(x, z) {
+    if (x < -5600 || x > -3120 || z < -9500 || z > -5750) return;
+    let best,
+      distance = 21;
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1],
         b = points[i];
-      if (z > a.z + 7 || z < b.z - 7) continue;
+      if (z > a.z + 21 || z < b.z - 21) continue;
       const dx = b.x - a.x,
-        dz = b.z - a.z;
-      const k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
-      if (Math.hypot(x - a.x - k * dx, z - a.z - k * dz) < 6.55) return true;
+        dz = b.z - a.z,
+        d = b.at - a.at;
+      const k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (d * d)));
+      const u = x - a.x - k * dx,
+        v = z - a.z - k * dz;
+      const gap = Math.hypot(u, v);
+      if (gap >= distance) continue;
+      distance = gap;
+      best = { s: a.at + k * d, side: (v * dx - u * dz) / d };
     }
-    return false;
+    return best;
   }
-  return { sample, length, onDeck };
+  function onDeck(x, z) {
+    const p = project(x, z);
+    return !!p && p.side >= -16.95 && p.side <= 6.55;
+  }
+  function height(x, z) {
+    const p = project(x, z);
+    return p && p.side >= -17.08 && p.side <= 6.68 ? deckLevel(p.s) : 0;
+  }
+  function railing(x, z) {
+    const p = project(x, z);
+    return p && deckLevel(p.s) > 1 && (Math.abs(p.side + 17) < 0.47 || Math.abs(p.side - 6.58) < 0.47);
+  }
+  return { sample, length, onDeck, project, height, railing };
 }

@@ -69,7 +69,7 @@ export function stageGround(x, z) {
   const r = Math.hypot(x, z);
   return clamp((r - seatStart) / 29) * 5.25 * fade((r - 49) / 11) * fade(-z / 7);
 }
-function site(id, name, x, z, angle, params) {
+export function site(id, name, x, z, angle, params) {
   const p = { id, name, x, z, angle, scale: 1, ...params };
   p.aliases = [...new Set([...p.aliases, ...p.views.flatMap((v) => v.search || [])])];
   p.walk = offset(p, ...p.views[0].from);

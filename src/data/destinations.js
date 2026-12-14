@@ -1,4 +1,4 @@
-import { zhongshanSites } from './zhongshan.js';
+import { islands, lake, walkSites } from './sights.js';
 import { places, south } from './places.js';
 import { northBank } from './banks.js';
 
@@ -21,16 +21,11 @@ const city = [
   { name: '紫金山天文台入口', x: 3760, z: -2501 },
   { name: '江南贡院', x: 123, z: 2476 },
   { name: '夫子庙画舫码头', x: 24, z: 2606 },
-  { name: '老门东牌坊', x: -131, z: 3392 },
   { name: '白鹭洲公园', x: 525, z: 2883 },
   { name: '六朝博物馆', x: 953, z: 61 },
   { name: '江宁织造博物馆', x: 453, z: 76 },
   { name: '玄武门登城口', x: -194, z: -3090 },
-  { name: '环洲', x: 184, z: -3195 },
-  { name: '樱洲', x: 413, z: -3174 },
-  { name: '梁洲', x: 455, z: -3771 },
-  { name: '菱洲', x: 839, z: -2686 },
-  { name: '翠洲', x: 1008, z: -3640 },
+  ...islands.map(({ title, x, z }, i) => ({ name: title, x, z, site: lake, view: i + 1 })),
   { name: '南京站', x: 680, z: -4994 },
   { name: '紫霞湖', x: 5204, z: -1881 },
   { name: '灵谷寺', x: 7428, z: -1374 },
@@ -71,7 +66,7 @@ const southern = [
   { name: '中国药科大学', x: 11719, z: 16076 },
   { name: '秣陵', x: 4945, z: 23634, altitude: 380 },
 ];
-export const destinations = [...places, ...south, ...zhongshanSites, ...city, ...northBank, ...southern];
+export const destinations = [...places, ...south, ...walkSites, ...city, ...northBank, ...southern];
 export const areas = {
   center: { name: '主城', x: -550, z: -70, height: 1650, span: 1050 },
   jiangbei: { name: '江北', x: -8130, z: -7500, height: 1600, span: 1450 },

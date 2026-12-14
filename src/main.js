@@ -1,4 +1,4 @@
-import { zhongshanSites } from './data/zhongshan.js';
+import { walkSites } from './data/sights.js';
 import { citySound } from './core/sound.js';
 import { setupCruise } from './ui/cruise.js';
 import { setupMetro } from './ui/metro.js';
@@ -298,7 +298,7 @@ if (['center', 'jiangbei', 'yuhuatai', 'jiangning'].includes(mode)) explore.regi
 if (mode === 'ride') explore.ride();
 if (mode === 'walk') {
   const params = new URLSearchParams(location.search);
-  const site = zhongshanSites.find((p) => p.id === params.get('site'));
+  const site = walkSites.find((p) => p.id === params.get('site'));
   explore.enter(true, site, Number(params.get('view')));
 }
 animate();

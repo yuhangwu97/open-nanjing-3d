@@ -1,3 +1,4 @@
+import { atlasLake } from './city/lake.js';
 import { craft } from './craft.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
@@ -39,7 +40,7 @@ export default {
     const group = new THREE.Group();
   const animatedLakeBoats = [];
 
-      // 11.1 地标十二：【玄武湖景区（实景图三 1:1 自然五洲绿岛） & 台城/解放门真实明城墙】
+      // 11.1 地标十二：【玄武湖景区五洲示意 & 台城/解放门真实明城墙】
       // 大幅右移至 X = 155, Z = -165，景区整体扩建放大 1.42x
       // 严格对照实景航拍图三 (image_9d646c.jpg) 重构：
       // - 摒弃原本生硬的 5 个圆形饼状柱体，采用自然有机的多边形曲线轮廓刻画【环洲（弯月抱湖半岛+内湖水湾+左侧笔直金色梧桐长堤+中央红杉林+疏林草坪+黄白游船码头）】、【樱洲（环洲怀抱之中）】、【梁洲（左上芳桥相连）】、【翠洲（右侧修长弧形林荫“翠虹堤”相连+白色游艇码头）】、【菱洲】
@@ -115,7 +116,7 @@ export default {
         return grp;
       }
 
-      // 2. 【环洲 & 樱洲】（1:1还原图三前景核心：左侧笔直金色梧桐长堤、弯月抱湖半岛、内部水湾内湖、中央红杉林簇与疏林草坪）
+      // 2. 【环洲 & 樱洲】（左侧笔直金色梧桐长堤、弯月抱湖半岛、内部水湾内湖、中央红杉林簇与疏林草坪）
       const huanzhouPts = [
         [-24, 24], [-26, 8], [-27, -8], [-22, -14], [-8, -14],
         [8, -10], [16, -2], [18, 8], [10, 14], [2, 16],
@@ -135,18 +136,18 @@ export default {
       const coveGeo = new THREE.ExtrudeGeometry(innerCoveShape, { depth: 0.45, bevelEnabled: false });
       coveGeo.rotateX(Math.PI / 2);
       const innerCoveWater = new THREE.Mesh(coveGeo, mats.lakeWater);
-      innerCoveWater.position.y = 1.38;
+      innerCoveWater.position.y = 1.55;
       xuanwuGroup.add(innerCoveWater);
 
       // 环洲内湾中心草坪与图三标志性的【深秋火红水杉林簇】
       const centerMeadow = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 8.2, 0.2, 20), lushLawnMat);
-      centerMeadow.scale.set(1.3, 1, 0.85);
-      centerMeadow.position.set(-4, 1.35, 2);
+      centerMeadow.scale.set(.87, 1, .66);
+      centerMeadow.position.set(-5, 1.62, 2);
       xuanwuGroup.add(centerMeadow);
 
-      for (let r = 0; r < 16; r++) {
+      for (let r = 0; r < 10; r++) {
         const rx = -10 + (r % 6) * 2.2 + (r % 2) * 0.5;
-        const rz = 4 + Math.floor(r / 6) * 2.2;
+        const rz = 12 + Math.floor(r / 6) * 2.2;
         const redwood = new THREE.Group();
         const cone = new THREE.Mesh(sharedGeos.cypressTier, metasequoiaRedMat);
         cone.position.y = 2.2;
@@ -296,24 +297,8 @@ export default {
       });
 
       // 6. 西岸【玄武门】三孔重檐城楼
-      const xuanwuGate = new THREE.Group();
-      xuanwuGate.position.set(-55, 0, -4);
-      const xwWall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 8.2, 18), mats.mingBrick);
-      xwWall.position.y = 4.1;
-      xwWall.castShadow = true;
-      [-4.5, 0, 4.5].forEach(az => {
-        const arch = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.2, 2.5), mats.darkDoor);
-        arch.position.set(0, 2.1, az);
-        xuanwuGate.add(arch);
-      });
-      const xwTower = new THREE.Mesh(new THREE.BoxGeometry(5.0, 4.4, 12.5), mats.ancientLatticeMat);
-      xwTower.position.y = 10.2;
-      const xwRoof1 = createChineseRoof(7.2, 14.8, 1.9, mats.darkGreyTile, false);
-      xwRoof1.position.y = 12.4;
-      const xwRoof2 = createChineseRoof(5.8, 12.2, 2.5, mats.darkGreyTile, true);
-      xwRoof2.position.y = 14.2;
-      xuanwuGate.add(xwWall, xwTower, xwRoof1, xwRoof2);
-      xuanwuGroup.add(xuanwuGate);
+      atlasLake(xuanwuGroup);
+
 
       // -------------------------------------------------------------------------
       // 7. 彻底重塑【玄武湖台城 / 解放门六百年明城墙】（告别假管道与错位方块！）
@@ -467,10 +452,11 @@ export default {
           }
         }
       });
-      scene.add(xuanwuGroup);
+      group.add(xuanwuGroup);
 
       // 玄武湖动态游船
       const worldGroup = new THREE.Group();
+      xuanwuGroup.add(worldGroup);
       for (let b = 0; b < 8; b++) {
         const boat = new THREE.Group();
         const isDuck = b % 2 === 0;
@@ -482,10 +468,10 @@ export default {
         worldGroup.add(boat);
         animatedLakeBoats.push({
           mesh: boat,
-          cx: LX + (b % 2 === 0 ? -42 : 34),
-          cz: LZ + ((b % 4) - 1.5) * 18,
-          rx: 8.5 + (b % 3) * 2.5,
-          rz: 6.5 + (b % 3) * 2.0,
+          cx: b % 2 === 0 ? -38 : 29,
+          cz: b % 2 === 0 ? 10+(b-3)*2.6 : 16+(b-3)*1.8,
+          rx: 5.6 + (b % 3) * .65,
+          rz: 3.1 + (b % 3) * .6,
           speed: 0.32 + b * 0.05,
           phase: b * 1.1
         });

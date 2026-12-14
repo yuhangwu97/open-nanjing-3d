@@ -81,7 +81,7 @@ export function setupCruise(ctx, climate, routes, explore, stopMotion) {
     camera.near = previous.near;
     camera.updateProjectionMatrix();
     previous.resume?.();
-    setMode(null);
+    explore.restoreMode();
     previous.trigger?.focus({ preventScroll: true });
     previous = null;
   }
