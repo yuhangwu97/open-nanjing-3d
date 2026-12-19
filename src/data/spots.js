@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tourSpots } from './tours.js';
 import { campusSpots } from './campuses.js';
 
 export const SPOTS_DB = {
@@ -650,4 +651,20 @@ export const SPOTS_DB = {
         tips: '从明镜湖看山门，再沿寺旁的石塔向上看枫林。'
       },
       ...campusSpots,
+      ...tourSpots,
     };
+
+// Administrative areas are search terms as well as route-list context.
+const districts = {
+  玄武区: ['seu', 'njust', 'presidential_palace', 'jiming', 'xuanwu', 'mingxiaoling', 'zhongshan', 'meiling', 'nanbo'],
+  秦淮区: ['fuzimiao', 'citywall', 'baoen_temple', 'nuaa'],
+  鼓楼区: ['nju', 'yuejiang_tower', 'zifeng', 'bridge'],
+  建邺区: ['memorial', 'aoti', 'qingao', 'yuzui', 'fifthbridge'],
+  雨花台区: ['yuhuatai', 'nanzhan'],
+  栖霞区: ['qixiashan'],
+  江宁区: ['niushoushan', 'fangshan', 'lukou_airport'],
+  浦口区: ['qingao_arena', 'laoshan'],
+};
+for (const [district, ids] of Object.entries(districts)) {
+  for (const id of ids) SPOTS_DB[id].district = district;
+}

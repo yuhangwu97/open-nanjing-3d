@@ -141,30 +141,11 @@ export default {
         group.add(gondola);
       }
 
-      // 二茅峰 · 紫金山天文台 (X = 442, Z = -148)
-      const obsY = getPurpleMountainHeight(442, -148);
-      const obsGroup = new THREE.Group();
-      const obsBase = new THREE.Mesh(new THREE.BoxGeometry(22, 3.8, 13), mats.mingStoneBase);
-      obsBase.position.y = 1.4;
-      obsGroup.add(obsBase);
-      [[-6.2, 0, 2.6], [0, -1.2, 3.6], [6.5, 0.8, 2.5]].forEach(([dx, dz, r]) => {
-        const drum = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.06, 3.2, 18), mats.whiteMarble);
-        drum.position.set(dx, 4.4, dz);
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14, 0, Math.PI * 2, 0, Math.PI / 2), mats.silverDome);
-        dome.position.set(dx, 6.0, dz);
-        obsGroup.add(drum, dome);
-      });
-      const armillary = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.16, 8, 20), mats.bronze);
-      armillary.position.set(-8.5, 4.6, 3.5);
-      obsGroup.add(armillary);
-      obsGroup.position.set(442, obsY - 1.2, -148);
-      group.add(obsGroup);
-
       // 紫金山漫山苍松与五彩秋林
       for (let i = 0; i < 185; i++) {
         const tx = 402 + ((i * 53) % 245);
         const tz = -25 - ((i * 37) % 215);
-        if (Math.abs(tx - AX) < 30 && tz > -148) continue;
+        if ((Math.abs(tx - AX) < 30 && tz > -148) || Math.hypot(tx - 442, tz + 148) < 22) continue;
         const ty = getPurpleMountainHeight(tx, tz);
         if (ty < 2.2 || ty > 74) continue;
         const tree = (i % 3 !== 0 || ty > 32) ? createChinesePine(1.0 + (i % 3) * 0.2, i) : createWutongTree(0.95, i);

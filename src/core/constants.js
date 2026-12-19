@@ -106,6 +106,10 @@ export function getPurpleMountainHeight(x, z) {
     }
   }
 
+  // The observatory stands on a level terrace. Blend its edges into the ridge.
+  const terrace = Math.max(Math.abs(x - 442) - 15, Math.abs(z + 148) - 11);
+  if (terrace < 14) h = THREE.MathUtils.lerp(90, h, THREE.MathUtils.smoothstep(terrace, 2, 14));
+
   // Feather the edges of the 290 × 300 terrain into the surrounding plain.
   const edge = Math.min(145-Math.abs(x-525), 150-Math.abs(z+130));
   const foot = THREE.MathUtils.smoothstep(edge, 0, 27);

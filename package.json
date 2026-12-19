@@ -1,7 +1,7 @@
 {
   "name": "open-nanjing-3d",
   "version": "1.0.0",
-  "description": "金陵漫游 · 南京 30 处景点的 Three.js 沙盘、街区漫游与地铁导览",
+  "description": "金陵漫游 · 南京 57 处地标的 Three.js 沙盘、街区漫游与地铁导览",
   "main": "index.js",
   "scripts": {
     "dev": "vite",

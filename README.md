@@ -9,7 +9,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-r186-blue.svg?style=flat-square&logo=three.js)](https://threejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.x-646CFF.svg?style=flat-square&logo=vite)](https://vitejs.dev/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
-[![Wishlist](https://img.shields.io/badge/Wishlist-100%2B%20Landmarks-orange.svg?style=flat-square)](LANDMARKS_WISHLIST.md)
+[![Wishlist](https://img.shields.io/badge/Atlas-57%20Landmarks-orange.svg?style=flat-square)](LANDMARKS_WISHLIST.md)
 [![GitHub stars](https://img.shields.io/github/stars/yuhangwu97/open-nanjing-3d?style=flat-square)](https://github.com/yuhangwu97/open-nanjing-3d)
 
 [🌐 在线演示 (Live Demo)](https://yuhangwu97.github.io/open-nanjing-3d/) · [🏛️ 认领新景点 (Wishlist)](LANDMARKS_WISHLIST.md) · [🤝 贡献指南 (Contributing)](CONTRIBUTING.md) · [🐛 报告问题 (Issues)](https://github.com/yuhangwu97/open-nanjing-3d/issues)
@@ -38,7 +38,7 @@
 
 ### 进城、登山、看古寺
 
-30 处景点共设 119 个分景机位。选择主题路线后，沙盘只标出沿途站点。点「全城漫游」恢复全部地标。
+南京 11 个区的 57 处地标共设 200 个分景机位。选择主题路线后，沙盘只标出沿途站点。点「全城漫游」恢复全部地标。
 
 在「搜索地标」中输入「双龙照壁」或「中山陵 祭堂」，可以直达对应机位。用方向键上下选择，按回车进入。切换「观赏机位」后复制地址栏链接，朋友打开就能看到同一机位。比如 `?spot=fuzimiao&camera=3` 对应夫子庙的「泮池与照壁」。自由拖动和缩放不会改写这个机位。
 
@@ -47,6 +47,16 @@
 | ![从长干桥望向城台与券门](docs/citywall.jpg) | ![老山山脊上的五层六面瞭望塔](docs/laoshan.jpg) | ![枫林间的栖霞寺山门、明镜湖与舍利塔](docs/qixia.jpg) |
 
 模型按建筑轮廓和相对方位做了简化。沙盘会压缩距离、调整比例，主城路网使用地图坐标。详见[建筑参考与取舍](docs/landmarks.md)。
+
+### 从城内园林到江北山湖
+
+[金陵园林](https://yuhangwu97.github.io/open-nanjing-3d/?route=garden) · [山野江北](https://yuhangwu97.github.io/open-nanjing-3d/?route=north) · [南郊山湖](https://yuhangwu97.github.io/open-nanjing-3d/?route=south)
+
+![从音乐台、红山大熊猫到石臼湖水上列车的九个三维机位](docs/tours.jpg)
+
+搜索「胡家花园」可以找到愚园，搜索「无梁殿」可以直达灵谷景区的砖券建筑。按区名搜索，如「高淳区」，可以列出该区的地标。选中景点后点「百度地图」查询南京同名地点。如果沙盘还没有收录，搜索框下方提供[百度地图区域检索](https://lbsyun.baidu.com/docs/webapi/mapadjustment/uri/web)入口，点击后才会打开外部地图。
+
+57 处按可独立选择的三维模型计数，涵盖景区、公园、博物馆、校园和交通地标。站内使用自建模型与压缩布局，未导入百度地图全量地点库。地图搜索结果、独立机位和仅在街面展示的老门东均不另计。
 
 ### 金陵学府
 
@@ -135,7 +145,7 @@
 
 ### 选择视图
 
-- **景点沙盘** 共 30 个地标。路线栏有 7 个选项，包含「全城漫游」和 6 条主题路线。点击地标查看导览，用「取景」菜单直达 19 个机位，拖动、缩放后可保存不带界面的 PNG。按 H 切换纯享模式。
+- **景点沙盘** 共 57 个地标。路线栏有 10 个选项，包含「全城漫游」和 9 条主题路线。点击地标查看导览，用「取景」菜单直达 46 个机位，拖动、缩放后可保存不带界面的 PNG。按 H 切换纯享模式。
 - **主城路网** 按地理坐标绘制约 41 × 60 公里的长江两岸街区。可搜索路名或地标，点击地图落到附近道路。左键拖动旋转，右键平移，滚轮缩放。路宽、立面、树木和灯光为模拟效果，未区分所有桥隧高程。浏览时以路网视图判断相对位置。
 - **自由漫游** 从新街口附近的中山东路开始。用 WASD 移动、Shift 加速、拖动转向，也可以按住屏幕方向键并用另一根手指转向。小地图上方为北。按 Esc 或左上角返回路网，再返回沙盘。
 - **时间与天气** 点击右上角的时间，拖动滑杆或播放昼夜变化，1 倍速下 2 分钟走完一天。晴、雨、雪、雾可手动选择或每 30 秒自动切换。时间和天气是场景模拟。
@@ -157,7 +167,7 @@
 
 **Open Nanjing 3D** 是由 [@yuhangwu97](https://github.com/yuhangwu97) 发起的完全开源项目，致力于利用 WebGL 与现代前端工程，构建覆盖**南京全域 11 个行政区**的 3D 高拟真数字孪生沙盘与互动文旅导览系统。
 
-项目收录 **30 处地标** 的 3D 模型、全域水系交通与导览资料。通过景点插件，可以用 JS 文件或 `.glb` 3D 模型新增景点。
+项目收录 **57 处地标** 的 3D 模型、全域水系交通与导览资料。通过景点插件，可以用 JS 文件或 `.glb` 3D 模型新增景点。
 
 ```mermaid
 graph TD
@@ -189,7 +199,7 @@ graph TD
 
 ## ✨ 核心特色 (Key Features)
 
-- 🏛️ **30 处金陵地标**
+- 🏛️ **57 处金陵地标**
   从**南京长江大桥**双层公铁与红旗桥头堡、**中山陵**博爱坊与祭堂、**明孝陵**石象路神道、**美龄宫**航拍梧桐宝石项链，到扎哈·哈迪德**青奥双塔与南京眼**、**450米紫峰大厦**、**牛首山佛顶宫**双曲天幕与摩尼宝珠、**栖霞山**420+棵漫山红枫古刹。
 - 🚶 **第一人称 392 级登陵漫游**：
   国内首创 3D 第一人称漫步模式，真实还原从中正路、博爱坊、陵门、碑亭直至祭堂攀登 392 级台阶的微观视角与历史讲解。
@@ -204,7 +214,7 @@ graph TD
 
 ---
 
-## 🏛️ 已收录的 30 处地标 (Implemented Landmarks)
+## 🏛️ 已收录的 57 处地标 (Implemented Landmarks)
 
 | 编号 | 景点名称 | 沙盘示意坐标 (X, Z) | 标志性看点 |
 | :---: | :--- | :---: | :--- |
@@ -238,8 +248,35 @@ graph TD
 | **28** | **东南大学 · 四牌楼校区** | `(46, -46)` | 大礼堂铜穹顶、爱奥尼柱廊、涌泉池与南门 |
 | **29** | **南京航空航天大学 · 明故宫校区** | `(192, 68)` | 南京航空航天馆、室外机坪、御河石桥与航空史景墙 |
 | **30** | **南京理工大学 · 孝陵卫校区** | `(427, 182)` | 二道门、校名石、二号路与水杉林下的二月兰 |
+| **31** | [灵谷景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=linggu_temple) | `(735, -98)` | 无梁殿 · 灵谷塔 |
+| **32** | [紫金山天文台科普园区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=zijin_observatory) | `(442, -148)` | 观测圆顶 · 浑仪 |
+| **33** | [中山陵音乐台](https://yuhangwu97.github.io/open-nanjing-3d/?spot=music_stage) | `(628, 30)` | 回音壁 · 月牙池 |
+| **34** | [琵琶湖](https://yuhangwu97.github.io/open-nanjing-3d/?spot=pipa_lake) | `(296, -32)` | 姊妹湖 · 明城墙 |
+| **35** | [江宁织造博物馆](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jiangning_weaving_museum) | `(96, -12)` | 曹府戏苑 · 屋顶花园 |
+| **36** | [瞻园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=zhanyuan) | `(32, 107)` | 静妙堂 · 太湖石 |
+| **37** | [白鹭洲公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=bailuzhou_park) | `(252, 236)` | 春在阁 · 水上花灯 |
+| **38** | [愚园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yuyuan) | `(-43, 110)` | 愚湖 · 粉墙花窗 |
+| **39** | [颐和路历史文化街区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yihe_road) | `(-72, -117)` | 梧桐树影 · 民国公馆 |
+| **40** | [清凉山公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=qingliangshan) | `(-143, -112)` | 扫叶楼 · 银杏谷 |
+| **41** | [莫愁湖公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=mochou_lake) | `(-116, 167)` | 胜棋楼 · 海棠柳岸 |
+| **42** | [江苏大剧院](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jiangsu_grand_theatre) | `(-211, -43)` | 荷叶平台 · 水滴剧场 |
+| **43** | [燕子矶公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yanziji) | `(255, -427)` | 临江峭壁 · 御碑亭 |
+| **44** | [浦口火车站旧址](https://yuhangwu97.github.io/open-nanjing-3d/?spot=pukou_station) | `(-456, -370)` | 风雨廊 · 背影月台 |
+| **45** | [珍珠泉风景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=pearl_spring) | `(-645, -363)` | 泉眼涌珠 · 镜山湖 |
+| **46** | [金牛湖风景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jinniu_lake) | `(432, -753)` | 金牛山 · 湖上扬帆 |
+| **47** | [恋山坝上草原](https://yuhangwu97.github.io/open-nanjing-3d/?spot=lian_shan) | `(-42, -716)` | 三峰草甸 · 山脊小径 |
+| **48** | [桂子山石柱林景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=guizi_mountain) | `(185, -733)` | 玄武岩 · 柱状节理 |
+| **49** | [南京市红山森林动物园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=hongshan_zoo) | `(123, -320)` | 大熊猫馆 · 林间栖架 |
+| **50** | [阳山碑材](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yangshan_stele) | `(864, -76)` | 明代采石场 · 三块碑材 |
+| **51** | [汤山国家地质公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=tangshan) | `(995, 66)` | 猿人洞 · 地质岩层 |
+| **52** | [金陵小城·燕集里](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jinling_town) | `(-218, 631)` | 文心馆 · 凌霄台 |
+| **53** | [天生桥景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=tiansheng_bridge) | `(488, 744)` | 胭脂河 · 凿石留桥 |
+| **54** | [无想山国家森林公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=wuxiang_mountain) | `(391, 913)` | 山顶天池 · 竹海 |
+| **55** | [石臼湖特大桥](https://yuhangwu97.github.io/open-nanjing-3d/?spot=shijiu_bridge) | `(129, 859)` | S9 水上列车 · 天空之镜 |
+| **56** | [高淳老街](https://yuhangwu97.github.io/open-nanjing-3d/?spot=gaochun_old_street) | `(-92, 934)` | 一字街 · 胭脂石路 |
+| **57** | [固城湖水慢城](https://yuhangwu97.github.io/open-nanjing-3d/?spot=gucheng_lake) | `(-286, 875)` | 千亩荷园 · 水杉大道 |
 
-> 想要认领新景点？请查看 **[🏛️ 南京全域地标认领英雄榜 (LANDMARKS_WISHLIST.md)](LANDMARKS_WISHLIST.md)**（灵谷寺、紫金山天文台等景点待认领）
+参照[建模资料](docs/landmarks.md#园林与山湖)了解景观取舍，或在[景点清单](LANDMARKS_WISHLIST.md)提出新的地点。
 
 ---
 

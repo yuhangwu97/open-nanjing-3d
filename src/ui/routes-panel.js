@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { baiduSearch, placeName } from './baidu.js';
 import { viewLabel } from './guide-drawer.js';
 
 const normalize = (text) => text.normalize('NFKC').toLowerCase().trim();
@@ -7,12 +8,14 @@ function searchSpots(spots, query) {
   const matches = [];
   const terms = query.split(/\s+/);
   // 「南大」 is also part of 「东南大学」. Prefer an explicit alias when present.
-  const owner = Object.values(spots).find(spot => spot.aliases?.some(a => normalize(a) === query));
+  const owner = Object.values(spots).find(spot =>
+    normalize(placeName(spot)) === query || spot.aliases?.some(a => normalize(a) === query));
   if (owner) return [{ id: owner.id }];
   for (const spot of Object.values(spots)) {
     const name = normalize(spot.name);
-    const named = (term) => name.includes(term) || spot.aliases?.some(a => normalize(a) === term);
-    const tags = normalize([spot.badge, ...spot.tags].join(' '));
+    const named = (term) => name.includes(term) || normalize(placeName(spot)).includes(term) ||
+      spot.aliases?.some(a => normalize(a).includes(term));
+    const tags = normalize([spot.district, spot.badge, ...spot.tags].join(' '));
     const views = spot.subViews.map((view, index) => {
       const label = normalize(viewLabel(view));
       const keywords = [label, ...(view.aliases || [])].map(normalize);
@@ -27,7 +30,7 @@ function searchSpots(spots, query) {
       for (const hit of exact ? [exact] : hits) {
         matches.push({ id: spot.id, view: hit.index, rank: exact ? 0 : 2 });
       }
-    } else if (terms.every((term) => name.includes(term) || tags.includes(term))) {
+    } else if (terms.every((term) => named(term) || tags.includes(term))) {
       matches.push({ id: spot.id, rank: name.includes(query) ? 1 : 3 });
     }
   }
@@ -127,7 +130,7 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
           new THREE.MeshBasicMaterial({ color: route.color, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
         );
         groundRing.rotation.x = -Math.PI / 2;
-        groundRing.position.set(np.x, 1.2, np.z);
+        groundRing.position.set(np.x, 1.2 + (SPOTS_DB[sKey].base ?? 0), np.z);
         const beam = new THREE.Mesh(
           new THREE.CylinderGeometry(0.45, 0.45, np.y, 8),
           new THREE.MeshBasicMaterial({ color: route.color, transparent: true, opacity: 0.45 })
@@ -152,20 +155,32 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
   }
 
   function renderStops() {
-    const query = normalize(search.value);
+    const input = search.value.trim();
+    const query = normalize(input);
+    const map = document.getElementById('search-baidu');
+    map.hidden = !input;
+    if (input) {
+      map.href = baiduSearch(input);
+      map.textContent = '在百度地图查找「' + input + '」 ↗';
+    }
     const route = ROUTES_DB[currentRouteId];
-    const stops = query ? searchSpots(SPOTS_DB, query) : route.stops.map(id => ({ id }));
+    let stops = query ? searchSpots(SPOTS_DB, query) : route.stops.map(id => ({ id }));
+    // Preserve exact names like 南京大学 before trying a city-prefixed query.
+    if (!stops.length && query.startsWith('南京')) {
+      const local = query.replace(/^南京市?\s*/, '');
+      if (local) stops = searchSpots(SPOTS_DB, local);
+    }
     document.getElementById('route-title').textContent = query ? '全城搜索' :
       currentRouteId === 'all' ? '南京地标' : route.title.slice(route.title.indexOf(' ') + 1);
     document.getElementById('route-subtitle').textContent = query ?
-      (stops.length ? '找到 ' + stops.length + ' 个结果' : '没找到，试试「长江」或「中山陵」') :
-      currentRouteId === 'campus' ? route.subtitle : '选择地标，飞往现场查看机位与攻略';
+      (stops.length ? '找到 ' + stops.length + ' 个结果' : '沙盘暂未收录该名称，可在百度地图继续查找') :
+      currentRouteId === 'all' ? '共 ' + stops.length + ' 处地标，选择一处查看模型和机位' : route.subtitle;
     document.getElementById('route-tip').innerHTML = query || currentRouteId === 'all' ? '' : route.tip;
     list.replaceChildren();
     stops.forEach(({ id, view }, i) => {
       const spot = SPOTS_DB[id];
       const item = document.createElement('button');
-      const detail = view === undefined ? spot.duration + ' · ' + spot.badge :
+      const detail = view === undefined ? (spot.district || spot.duration) + ' · ' + spot.badge :
         '直达机位 · ' + viewLabel(spot.subViews[view]);
       item.innerHTML = `<b>${i + 1}</b><span>${spot.name}<small>${detail}</small></span>`;
       item.onclick = () => onSelectSpot(id, view);
@@ -177,7 +192,10 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
   search.addEventListener('input', renderStops);
   search.addEventListener('keydown', e => {
     if (e.isComposing) return;
-    if (e.key === 'Enter') list.firstElementChild?.click();
+    if (e.key === 'Enter' && list.firstElementChild) {
+      e.preventDefault();
+      list.firstElementChild.click();
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       list.firstElementChild?.focus();

@@ -99,32 +99,62 @@ export const LANDMARKS_WISHLIST = [
   {
     id: 'linggu_temple',
     district: '玄武区',
-    name: '灵谷寺 · 无梁殿 & 灵谷塔',
-    status: 'waiting',
-    icon: '⛩️',
+    name: '灵谷景区',
+    status: 'implemented',
+    icon: '🏯',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '天下第一禅林、明代纯砖拱券无梁殿、九层灵谷塔与深山古刹'
+    maintainer: '社区共建',
+    description: '无梁殿的五道拱门、松林石径与九层八角灵谷塔'
   },
   {
     id: 'zijin_observatory',
     district: '玄武区',
-    name: '紫金山天文台',
-    status: 'waiting',
+    name: '紫金山天文台科普园区',
+    status: 'implemented',
     icon: '🔭',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '中国现代天文学摇篮，白色天文穹顶圆球与古代青铜浑天仪'
+    maintainer: '社区共建',
+    description: '山脊上的白色观测圆顶、穹顶开缝与浑仪环架'
   },
   {
     id: 'music_stage',
     district: '玄武区',
-    name: '钟山音乐台',
-    status: 'waiting',
-    icon: '🕊️',
+    name: '中山陵音乐台',
+    status: 'implemented',
+    icon: '🎵',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '半圆形露天照壁与弧形看台，千羽白鸽飞舞与紫藤回廊'
+    maintainer: '社区共建',
+    description: '十二块扇形草坪、弧形回音壁、月牙池与白鸽'
+  },
+  {
+    id: 'hongshan_zoo',
+    district: '玄武区',
+    name: '南京市红山森林动物园',
+    status: 'implemented',
+    icon: '🐼',
+    difficulty: '⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '大熊猫馆、竹丛、原木栖架和两只大熊猫'
+  },
+  {
+    id: 'jiangning_weaving_museum',
+    district: '玄武区',
+    name: '江宁织造博物馆',
+    status: 'implemented',
+    icon: '🧵',
+    difficulty: '⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '白墙水院、屋顶花园和曹府戏苑的木柱格扇'
+  },
+  {
+    id: 'pipa_lake',
+    district: '玄武区',
+    name: '琵琶湖',
+    status: 'implemented',
+    icon: '🪷',
+    difficulty: '⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '琵琶湖与前湖、明城墙、木栈道与荷花'
   },
 
   // ================= 秦淮区 =================
@@ -151,12 +181,12 @@ export const LANDMARKS_WISHLIST = [
   {
     id: 'zhanyuan',
     district: '秦淮区',
-    name: '瞻园 (金陵第一园)',
-    status: 'waiting',
-    icon: '🌿',
+    name: '瞻园',
+    status: 'implemented',
+    icon: '🪨',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '明代中山王徐达府邸，江南四大名园之一，北宋太湖石假山与静妙堂水榭'
+    maintainer: '社区共建',
+    description: '静妙堂、南北两池、太湖石与长廊'
   },
   {
     id: 'laomendong',
@@ -192,11 +222,21 @@ export const LANDMARKS_WISHLIST = [
     id: 'bailuzhou_park',
     district: '秦淮区',
     name: '白鹭洲公园',
-    status: 'waiting',
-    icon: '🪷',
+    status: 'implemented',
+    icon: '🏮',
     difficulty: '⭐⭐',
-    maintainer: '待认领',
-    description: '徐达私家花园，水上烟雨楼台与金陵灯会主会场'
+    maintainer: '社区共建',
+    description: '春在阁、水中小洲、拱桥和荷花灯'
+  },
+  {
+    id: 'yuyuan',
+    district: '秦淮区',
+    name: '愚园',
+    status: 'implemented',
+    icon: '🌸',
+    difficulty: '⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '胡家花园的月洞门、愚湖、梅枝和马头墙'
   },
 
   // ================= 鼓楼区 =================
@@ -243,12 +283,22 @@ export const LANDMARKS_WISHLIST = [
   {
     id: 'yihe_road',
     district: '鼓楼区',
-    name: '颐和路民国公馆区',
-    status: 'waiting',
-    icon: '🏡',
+    name: '颐和路历史文化街区',
+    status: 'implemented',
+    icon: '🍂',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '一条颐和路，半部民国史；黄墙灰瓦庭院、法式梧桐林荫大道'
+    maintainer: '社区共建',
+    description: '梧桐夹道、鹅黄院墙与坡屋顶公馆'
+  },
+  {
+    id: 'qingliangshan',
+    district: '鼓楼区',
+    name: '清凉山公园',
+    status: 'implemented',
+    icon: '🍁',
+    difficulty: '⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '三拱山门、石阶、银杏谷与扫叶楼'
   },
 
   // ================= 建邺区 =================
@@ -305,22 +355,22 @@ export const LANDMARKS_WISHLIST = [
   {
     id: 'mochou_lake',
     district: '建邺区',
-    name: '莫愁湖公园 · 胜棋楼',
-    status: 'waiting',
+    name: '莫愁湖公园',
+    status: 'implemented',
     icon: '🪷',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '金陵第一名胜，明太祖朱元璋与徐达奕棋胜棋楼，海棠花海与环湖步道'
+    maintainer: '社区共建',
+    description: '两层胜棋楼、曲桥、水亭和岸边垂柳'
   },
   {
-    id: 'grand_theatre',
+    id: 'jiangsu_grand_theatre',
     district: '建邺区',
     name: '江苏大剧院',
-    status: 'waiting',
+    status: 'implemented',
     icon: '🎭',
     difficulty: '⭐⭐⭐⭐',
-    maintainer: '待认领',
-    description: '亚洲最大剧场复合体，四颗金色“水滴荷叶”水韵江南现代建筑群'
+    maintainer: '社区共建',
+    description: '荷叶形平台、四座水滴形剧场和弧形玻璃带'
   },
 
   // ================= 雨花台区 =================
@@ -359,12 +409,12 @@ export const LANDMARKS_WISHLIST = [
   {
     id: 'yanziji',
     district: '栖霞区',
-    name: '燕子矶公园 (万里长江第一矶)',
-    status: 'waiting',
-    icon: '🌊',
+    name: '燕子矶公园',
+    status: 'implemented',
+    icon: '⛰️',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '悬崖峭壁扼守大江险滩，康熙乾隆南巡御碑亭与大江东去壮丽绝壁'
+    maintainer: '社区共建',
+    description: '临江岩壁、御碑亭、乾隆题刻与江上货船'
   },
 
   // ================= 江宁区 =================
@@ -401,32 +451,32 @@ export const LANDMARKS_WISHLIST = [
   {
     id: 'yangshan_stele',
     district: '江宁区',
-    name: '阳山碑材 (明代天下第一碑)',
-    status: 'waiting',
+    name: '阳山碑材',
+    status: 'implemented',
     icon: '🪨',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '朱棣为朱元璋树立的旷世巨碑，碑座、碑身、碑帽三块万吨巨型山体石构'
+    maintainer: '社区共建',
+    description: '碑身、碑额和底部凿空的碑座'
   },
   {
-    id: 'tangshan_hotspring',
+    id: 'tangshan',
     district: '江宁区',
-    name: '汤山国家地质公园 (古猿人洞 & 温泉)',
-    status: 'waiting',
-    icon: '♨️',
+    name: '汤山国家地质公园',
+    status: 'implemented',
+    icon: '🪨',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '千年温泉康养圣地，世界知名溶洞古猿人头骨出土地'
+    maintainer: '社区共建',
+    description: '猿人洞、钟乳石、木栈道与博物馆的层叠外墙'
   },
   {
     id: 'jinling_town',
     district: '江宁区',
-    name: '金陵小城 · 燕集里',
-    status: 'waiting',
-    icon: '🏯',
+    name: '金陵小城·燕集里',
+    status: 'implemented',
+    icon: '🏮',
     difficulty: '⭐⭐⭐⭐',
-    maintainer: '待认领',
-    description: '重现六朝风雅金陵风貌，蓝绿孔雀釉色飞檐与文心馆山水画卷'
+    maintainer: '社区共建',
+    description: '文心馆的孔雀蓝飞檐、临水廊柱与凌霄台'
   },
 
   // ================= 浦口区 =================
@@ -453,97 +503,107 @@ export const LANDMARKS_WISHLIST = [
   {
     id: 'pukou_station',
     district: '浦口区',
-    name: '浦口火车站 (百年老站 · 背影月台)',
-    status: 'waiting',
+    name: '浦口火车站旧址',
+    status: 'implemented',
     icon: '🚂',
     difficulty: '⭐⭐⭐⭐',
-    maintainer: '待认领',
-    description: '中国唯一完整保存的民国风格火车站，朱自清《背影》月台雨棚与红顶英式钟楼'
+    maintainer: '社区共建',
+    description: '米黄色站房、双柱拱形风雨廊、月台和绿皮车'
   },
   {
     id: 'pearl_spring',
     district: '浦口区',
-    name: '珍珠泉风景名胜区',
-    status: 'waiting',
+    name: '珍珠泉风景区',
+    status: 'implemented',
     icon: '💧',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '一泉三景“晴雨泉”，碧绿澄澈泉水湖泊与万福寺古韵'
+    maintainer: '社区共建',
+    description: '石围泉眼、泉水涟漪、镜山湖竹筏与木码头'
   },
 
   // ================= 六合区 =================
   {
     id: 'jinniu_lake',
     district: '六合区',
-    name: '金牛湖风景区 (茉莉花发源地)',
-    status: 'waiting',
-    icon: '🌸',
+    name: '金牛湖风景区',
+    status: 'implemented',
+    icon: '⛵',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '世界名曲《茉莉花》源起之地，碧波万顷金牛山与帆船水上基地'
+    maintainer: '社区共建',
+    description: '金牛山、湖面帆船、浮标和码头'
   },
   {
     id: 'lian_shan',
     district: '六合区',
-    name: '练山草甸 (南京小呼伦贝尔)',
-    status: 'waiting',
+    name: '恋山坝上草原',
+    status: 'implemented',
     icon: '🌾',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '连绵起伏的金黄/翠绿天然火山高原草甸，滑翔伞与露营圣地'
+    maintainer: '社区共建',
+    description: '三座相连的草坡、山脊小径、野花和营地帐篷'
+  },
+  {
+    id: 'guizi_mountain',
+    district: '六合区',
+    name: '桂子山石柱林景区',
+    status: 'implemented',
+    icon: '🪨',
+    difficulty: '⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '玄武岩石壁、五棱和六棱石柱、观景栈道'
   },
 
   // ================= 溧水区 =================
   {
     id: 'tiansheng_bridge',
     district: '溧水区',
-    name: '天生桥风景区 (胭脂河)',
-    status: 'waiting',
-    icon: '🌉',
+    name: '天生桥景区',
+    status: 'implemented',
+    icon: '⛰️',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '明初开凿人工运河奇观，横跨两岸石壁天然石桥与江南小三峡'
+    maintainer: '社区共建',
+    description: '胭脂河、两岸陡壁与凿石留出的桥面'
   },
   {
     id: 'wuxiang_mountain',
     district: '溧水区',
     name: '无想山国家森林公园',
-    status: 'waiting',
-    icon: '⛰️',
+    status: 'implemented',
+    icon: '🎋',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '山水相依林海竹海，无想禅寺与天池碧水'
+    maintainer: '社区共建',
+    description: '天池、竹林、环湖步道和观景台'
   },
   {
     id: 'shijiu_bridge',
-    district: '溧水区/高淳区',
-    name: '石臼湖特大桥 (千与千寻水上列车)',
-    status: 'waiting',
-    icon: '🚇',
+    district: '溧水区',
+    name: '石臼湖特大桥',
+    status: 'implemented',
+    icon: '🚆',
     difficulty: '⭐⭐⭐⭐',
-    maintainer: '待认领',
-    description: '南京S9号线横跨万顷石臼湖，天水一色如海上列车'
+    maintainer: '社区共建',
+    description: '溧水与高淳之间的跨湖桥、公路和 S9 线列车'
   },
 
   // ================= 高淳区 =================
   {
     id: 'gaochun_old_street',
     district: '高淳区',
-    name: '高淳老街 (金陵第一古街)',
-    status: 'waiting',
+    name: '高淳老街',
+    status: 'implemented',
     icon: '🏮',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '华东保存最完好的明清徽派老街，粉墙黛瓦马头墙与红芒石板路'
+    maintainer: '社区共建',
+    description: '一字街的木门店铺、马头墙与胭脂石路'
   },
   {
     id: 'gucheng_lake',
     district: '高淳区',
     name: '固城湖水慢城',
-    status: 'waiting',
-    icon: '🦀',
+    status: 'implemented',
+    icon: '🪷',
     difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '千亩荷花水生植物园、水上森林、湿地芦苇与高淳螃蟹原产地'
+    maintainer: '社区共建',
+    description: '水杉大道、荷塘栈桥、乌篷船和芦苇丛中的水鸟'
   }
 ];

@@ -1,3 +1,4 @@
+import { baiduSearch, placeName } from './baidu.js';
 import { destinations } from '../data/destinations.js';
 
 export function viewLabel(view) {
@@ -38,6 +39,9 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
     const street = document.getElementById('guide-street');
     const walk = document.getElementById('guide-walk');
     document.getElementById('guide-cruise').hidden = spotId !== 'fuzimiao';
+    const map = document.getElementById('guide-baidu');
+    map.href = baiduSearch(placeName(spot));
+    map.title = '在百度地图中查找' + placeName(spot);
     street.hidden = !place;
     walk.hidden = !place?.walk;
     street.onclick = () => onExplore(place, false);
@@ -56,6 +60,10 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
       if (spot.school) {
         const caption = document.createElement('small');
         caption.textContent = spot.campus + '校区 · ' + spot.landmark;
+        nameEl.append(caption);
+      } else if (spot.district && spot.badge) {
+        const caption = document.createElement('small');
+        caption.textContent = spot.district + ' · ' + spot.badge;
         nameEl.append(caption);
       }
     }

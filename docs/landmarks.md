@@ -54,3 +54,37 @@
 - 在建筑本地坐标内添加门窗、栏杆或标牌。街面模型会复制同一组构件并应用场地朝向与比例。
 - 沙盘中的护城河与长干桥只在沙盘显示，街面保留底图水系和路面。
 - 摄像机与标注使用沙盘坐标。地标中心、街面落点、地铁出入口和步行范围单独校准。
+
+## 园林与山湖
+
+以下 27 个地标每处设置一个总览和两个近景机位。各景围绕最有辨识度的建筑或地貌取景，园林范围、道路距离及邻接关系均有压缩。红山动物园选取大熊猫馆，紫金山天文台选取山上的科普园区，琵琶湖和前湖合并为一处。参考资料用于理解场所和外观，不代表实测尺寸。
+
+| 沙盘地标 | 模型重点 | 参考资料 |
+| --- | --- | --- |
+| [灵谷景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=linggu_temple) | 无梁殿 · 灵谷塔 | [中山陵园管理局](https://zschina.nanjing.gov.cn/lyzx/202605/t20260513_5839043.html) |
+| [紫金山天文台科普园区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=zijin_observatory) | 观测圆顶 · 浑仪 | [紫金山天文台](https://www.pmo.cas.cn/xwdt2019/kpdt2019/201909/t20190915_5385880.html) |
+| [中山陵音乐台](https://yuhangwu97.github.io/open-nanjing-3d/?spot=music_stage) | 回音壁 · 月牙池 | [中山陵园管理局](https://zschina.nanjing.gov.cn/fjms/jqjd/zsljq/zyjd/201808/t20180825_3860683.html) |
+| [琵琶湖](https://yuhangwu97.github.io/open-nanjing-3d/?spot=pipa_lake) | 姊妹湖 · 明城墙 | [中山陵园管理局](https://zschina.nanjing.gov.cn/ztzl/bwgjl/202607/t20260714_5876166.html) |
+| [江宁织造博物馆](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jiangning_weaving_museum) | 曹府戏苑 · 屋顶花园 | [江北新区管委会](https://njna.nanjing.gov.cn/jd/yjjd/jddt/202407/t20240703_4705574.html) |
+| [瞻园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=zhanyuan) | 静妙堂 · 太湖石 | [江苏省风景园林协会](https://www.jsfjyl.org.cn/news/49.html) |
+| [白鹭洲公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=bailuzhou_park) | 春在阁 · 水上花灯 | [秦淮区政府](https://www.njqh.gov.cn/dmqh/yzqh/bzgy/) |
+| [愚园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yuyuan) | 愚湖 · 粉墙花窗 | [南京地方志](https://dfz.nanjing.gov.cn/gzdt/202412/t20241211_5030483.html) |
+| [颐和路历史文化街区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yihe_road) | 梧桐树影 · 民国公馆 | [住建部](https://www.mohurd.gov.cn/xinwen/dfxx/art/2025/art_935af31e58384f0297b515ea8dbe185b.html) |
+| [清凉山公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=qingliangshan) | 扫叶楼 · 银杏谷 | [扬子晚报](https://www.yangtse.com/news/jiangsu/nanjing/202610/t20261030_407872.html) |
+| [莫愁湖公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=mochou_lake) | 胜棋楼 · 海棠柳岸 | [建邺区政府](https://www.njjy.gov.cn/cszwgk/zdgk/202208/t20220802_3662038.html) |
+| [江苏大剧院](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jiangsu_grand_theatre) | 荷叶平台 · 水滴剧场 | [河西新城区管委会](https://newtown.nanjing.gov.cn/xcyx/pzxc/wtpt/201703/t20170320_2110460.html) |
+| [燕子矶公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yanziji) | 临江峭壁 · 御碑亭 | [南京地方志](https://dfz.nanjing.gov.cn/gzdt/202401/t20240104_4138036.html) |
+| [浦口火车站旧址](https://yuhangwu97.github.io/open-nanjing-3d/?spot=pukou_station) | 风雨廊 · 背影月台 | [南京地方志](https://dfz.nanjing.gov.cn/gzdt/202505/t20250521_5566898.html) |
+| [珍珠泉风景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=pearl_spring) | 泉眼涌珠 · 镜山湖 | [中国江苏网](https://jsnews.jschina.com.cn/shms/201904/t20190404_2280605.shtml) |
+| [金牛湖风景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jinniu_lake) | 金牛山 · 湖上扬帆 | [南京市体育局](https://sports.nanjing.gov.cn/ztzl/njtyxfxcj/clxm/202307/t20230720_3967208.html) |
+| [恋山坝上草原](https://yuhangwu97.github.io/open-nanjing-3d/?spot=lian_shan) | 三峰草甸 · 山脊小径 | [南京市体育局](https://sports.nanjing.gov.cn/ztzl/njtyxfxcj/tyxx/202501/t20250115_5057079.html) |
+| [桂子山石柱林景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=guizi_mountain) | 玄武岩 · 柱状节理 | [六合区政府](https://www.njlh.gov.cn/lhgln/lhly/jqjd/202107/t20210705_3026551.html) |
+| [南京市红山森林动物园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=hongshan_zoo) | 大熊猫馆 · 林间栖架 | [江北新区管委会](https://njna.nanjing.gov.cn/jd/tqjd/tpxw/202512/t20251203_5704286.html) |
+| [阳山碑材](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yangshan_stele) | 明代采石场 · 三块碑材 | [南京地方志](https://dfz.nanjing.gov.cn/gzdt/202503/t20250310_5091783.html) |
+| [汤山国家地质公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=tangshan) | 猿人洞 · 地质岩层 | [南京市农业农村局](https://nyncj.nanjing.gov.cn/nygzdt/202611/t20261116_6040788.html) |
+| [金陵小城·燕集里](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jinling_town) | 文心馆 · 凌霄台 | [中国江苏网](https://jsnews.jschina.com.cn/nj/a/202109/t20210919_2857144.shtml) |
+| [天生桥景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=tiansheng_bridge) | 胭脂河 · 凿石留桥 | [人民网](https://travel.people.com.cn/n1/2020/0907/c41570-31851477.html) |
+| [无想山国家森林公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=wuxiang_mountain) | 山顶天池 · 竹海 | [南京市农业农村局](https://nyncj.nanjing.gov.cn/nygzdt/202609/t20260920_5913757.html) |
+| [石臼湖特大桥](https://yuhangwu97.github.io/open-nanjing-3d/?spot=shijiu_bridge) | S9 水上列车 · 天空之镜 | [南京市水务局](https://shuiwu.nanjing.gov.cn/bmdt/202508/t20250804_5621208.html) |
+| [高淳老街](https://yuhangwu97.github.io/open-nanjing-3d/?spot=gaochun_old_street) | 一字街 · 胭脂石路 | [高淳老街](https://www.njgclj.cn/mobile/aboutinfo.asp?id=1) |
+| [固城湖水慢城](https://yuhangwu97.github.io/open-nanjing-3d/?spot=gucheng_lake) | 千亩荷园 · 水杉大道 | [南京市体育局](https://sports.nanjing.gov.cn/ztzl/njtyxfxcj/tyxx/202307/t20230725_3970700.html) |

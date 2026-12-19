@@ -8,7 +8,7 @@ import { setupClimate } from './ui/climate.js';
 import { setupExplore } from './ui/explore.js';
 import { setupPostcards } from './ui/postcards.js';
 import { sharedGeos } from './core/geo-builder.js';
-import { batchVegetation } from './core/batches.js';
+import { atlasDetail, batchVegetation } from './core/batches.js';
 import { buildCity, buildRidges } from './core/city.js';
 import { buildAtlas } from './ui/atlas.js';
 import * as THREE from 'three';
@@ -147,6 +147,7 @@ ctx.landmarks=loadAllLandmarks(sandbox, ctx);
 batchVegetation(ctx.landmarks.fangshan, sharedGeos);
 batchVegetation(ctx.landmarks.niushoushan, sharedGeos);
 batchVegetation(sandbox, sharedGeos);
+const setAtlasDetail = atlasDetail(sandbox, camera);
 const climate=setupClimate(ctx,setCityMode);
 
 // ============================================================================
@@ -159,7 +160,7 @@ function flyToCamera(targetPos, targetLook) {
     endPos: new THREE.Vector3(...targetPos),
     startLook: controls.target.clone(),
     endLook: new THREE.Vector3(...targetLook),
-    progress: 0
+    startedAt: performance.now()
   };
 }
 
@@ -173,16 +174,21 @@ function selectSpotAndOpenGuide(spotId, customViewIdx = -1) {
 function goToFullSandboxOverview(routeId) {
   if (guideCtrl) guideCtrl.setGuideDrawerOpen(false);
   routesCtrl?.setRoutePanelOpen(Boolean(routeId));
-  if (routeId === 'campus') {
-    // Fit the 530-unit campus corridor between the itinerary and toolbar.
-    // On phones the itinerary overlays the map and can be dismissed.
+  if (['campus', 'north', 'south', 'garden'].includes(routeId)) {
+    // Fit the route between the itinerary and toolbar, including sites at
+    // the edges of the table. On phones the itinerary overlays the map.
+    const bounds = new THREE.Box3().setFromPoints(ROUTES_DB[routeId].stops.map(id => SPOTS_DB[id].pinPos));
+    const center = bounds.getCenter(new THREE.Vector3());
+    const span = bounds.getSize(new THREE.Vector3());
     const compact = innerWidth <= 700 || innerHeight <= 550 || innerWidth - 490 < innerHeight * 0.4;
     const left = compact ? 0 : document.getElementById('route-panel').getBoundingClientRect().right;
     const right = compact ? 0 : 94;
     const focal = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    const distance = THREE.MathUtils.clamp(630 * focal / (innerWidth - left - right) + 90, 630, 3200);
-    const x = 210 - (left - right) * distance / (2 * focal);
-    flyToCamera([x, distance * 0.78, 65 + distance * 0.63], [x, 6, 65]);
+    const vertical = (span.z * 0.8 + span.y + 96) / Math.max(240, innerHeight - 236);
+    const horizontal = (span.x + 112) / (innerWidth - left - right);
+    const distance = THREE.MathUtils.clamp(Math.max(horizontal, vertical) * focal + span.z * 0.32, 550, 3260);
+    const x = center.x - (left - right) * distance / (2 * focal);
+    flyToCamera([x, distance * 0.78, center.z + distance * 0.63], [x, 6, center.z]);
   } else flyToCamera([10, 890, 1435], [10, 8, 146]);
 }
 
@@ -294,8 +300,8 @@ function animate() {
 
   // 更新相机飞行动画
   if (camTween) {
-    camTween.progress += dt * 1.45;
-    const t = Math.min(1, camTween.progress);
+    // Camera flights should finish on time even on a slow GPU.
+    const t = Math.min(1, (performance.now() - camTween.startedAt) / 690);
     const ease = 1 - Math.pow(1 - t, 3);
     camera.position.lerpVectors(camTween.startPos, camTween.endPos, ease);
     controls.target.lerpVectors(camTween.startLook, camTween.endLook, ease);
@@ -315,6 +321,7 @@ function animate() {
   explore.update(dt,elapsed,night);
   ctx.sound.update(explore.walking || (ctx.cruise !== null && ctx.sailing));
   if (!explore.active && ctx.cruise === null) pinsCtrl.update3DMapPins();
+  setAtlasDetail(explore.active);
   renderer.render(scene, camera);
 }
 

@@ -158,7 +158,7 @@ export function setupMapPins(camera, spots, select) {
       innerWidth,
       innerHeight,
       innerHeight <= 550 ? 65 : compact ? (activeId ? 120 : 78) : 118,
-      compact || innerWidth <= 1020 ? 147 : 113,
+      compact ? 172 : innerWidth <= 1020 ? 147 : 113,
       [
         ...(activeId ? [drawer.getBoundingClientRect()] : []),
         ...(!panel.classList.contains('panel-hidden-left') ? [panel.getBoundingClientRect()] : []),

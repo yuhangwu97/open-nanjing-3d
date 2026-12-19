@@ -55,3 +55,26 @@ export function instances(scene, geometry, material, items, shadows = false) {
   scene.add(mesh);
   return mesh;
 }
+
+// Far above the table, small fittings cover only a few pixels but each
+// still costs a draw call. Keep reflection layers and instanced groups intact.
+export function atlasDetail(root, camera) {
+  const fine = 8, medium = 9;
+  root.updateMatrixWorld(true);
+  root.traverse(mesh => {
+    if (!mesh.isMesh || mesh.isInstancedMesh || !mesh.layers.isEnabled(0)) return;
+    const geometry = mesh.geometry;
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    const diameter = 2 * geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis();
+    if (diameter >= 6) return;
+    mesh.layers.disable(0);
+    mesh.layers.enable(diameter < 2.5 ? fine : medium);
+  });
+  return (streets) => {
+    // Street maps clone some atlas buildings at full scale.
+    if (streets || camera.position.y < 440) camera.layers.enable(fine);
+    else camera.layers.disable(fine);
+    if (streets || camera.position.y < 760) camera.layers.enable(medium);
+    else camera.layers.disable(medium);
+  };
+}

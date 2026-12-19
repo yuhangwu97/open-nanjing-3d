@@ -1,13 +1,15 @@
+import { tourSpots } from './tours.js';
+
 export const ROUTES_DB = {
       all: {
         id: 'all',
-        title: '🌟 金陵三十景',
+        title: '🌟 南京全城漫游',
         subtitle: '主城文博 · 鸡鸣寺紫峰 · 栖霞红枫 · 河西江北 · 南站机场 · 名山圣境',
         stops: [
           'laoshan', 'bridge', 'yuejiang_tower', 'xuanwu', 'jiming', 'zifeng', 'qixiashan', 'zhongshan', 'mingxiaoling', 'meiling', 'nanbo', 'presidential_palace',
           'fuzimiao', 'citywall', 'baoen_temple', 'yuhuatai', 'nanzhan', 'fangshan', 'niushoushan', 'lukou_airport',
           'yuzui', 'fifthbridge', 'qingao', 'aoti', 'qingao_arena', 'memorial',
-          'nju', 'seu', 'nuaa', 'njust'
+          'nju', 'seu', 'nuaa', 'njust', ...Object.keys(tourSpots)
         ],
         color: 0xf59e0b,
         tip: '从江北到城南，选择一站查看建筑和取景机位。'
@@ -20,6 +22,30 @@ export const ROUTES_DB = {
         color: 0x8d50ab,
         tip: '沿线向东，从北大楼和大礼堂看起，经过航空航天馆，到水杉林下赏二月兰。每站都可以切换到街面漫游。',
       },
+      garden: {
+        id: 'garden',
+        title: '🍃 金陵园林',
+        subtitle: '从颐和路到白鹭洲，走进七处公馆、山林和水院',
+        stops: ['yihe_road', 'qingliangshan', 'mochou_lake', 'yuyuan', 'zhanyuan', 'bailuzhou_park', 'jiangning_weaving_museum'],
+        color: 0x53753d,
+        tip: '从愚园的月洞门望向湖面，再到瞻园看叠石。最后去长江路，找一找江宁织造博物馆屋顶上的小园林。',
+      },
+      north: {
+        id: 'north',
+        title: '⛵ 山野江北',
+        subtitle: '从红山和燕子矶出发，跨江探访浦口与六合',
+        stops: ['hongshan_zoo', 'yanziji', 'bridge', 'pukou_station', 'pearl_spring', 'lian_shan', 'guizi_mountain', 'jinniu_lake'],
+        color: 0x237e94,
+        tip: '先在红山看熊猫，再登燕子矶。沿浦口老站的站台走到江北，登上恋山，最后在金牛湖看帆船。',
+      },
+      south: {
+        id: 'south',
+        title: '🏞️ 南郊山湖',
+        subtitle: '从汤山到高淳，沿着山石、湖泊和老街向南',
+        stops: ['yangshan_stele', 'tangshan', 'jinling_town', 'tiansheng_bridge', 'wuxiang_mountain', 'shijiu_bridge', 'gaochun_old_street', 'gucheng_lake'],
+        color: 0x357061,
+        tip: '从阳山的巨大石料看起，经过胭脂河的天生桥，到石臼湖找水上列车。老街与水慢城都在高淳。',
+      },
       hub: {
         id: 'hub',
         title: '🚄 空铁门户与金陵名山圣境线',
@@ -31,16 +57,16 @@ export const ROUTES_DB = {
       classic: {
         id: 'classic',
         title: '🔥 钟山帝陵·栖霞红枫与文脉线',
-        subtitle: '栖霞山 → 中山陵 → 明孝陵 → 美龄宫 → 南京博物院 → 总统府 → 玄武湖 → 古鸡鸣寺 → 夫子庙大广场 → 中华门瓮城',
-        stops: ['qixiashan', 'zhongshan', 'mingxiaoling', 'meiling', 'nanbo', 'presidential_palace', 'xuanwu', 'jiming', 'fuzimiao', 'citywall'],
+        subtitle: '灵谷塔、音乐台与紫金山天文台，串起钟山到城南的文博之旅',
+        stops: ['qixiashan', 'linggu_temple', 'music_stage', 'zhongshan', 'zijin_observatory', 'mingxiaoling', 'meiling', 'pipa_lake', 'nanbo', 'presidential_palace', 'xuanwu', 'jiming', 'fuzimiao', 'citywall'],
         color: 0x3b82f6,
         tip: '从南京博物院往西，到长江路看总统府的三拱门楼。再从玄武湖回望鸡鸣寺和紫峰大厦。'
       },
       modern: {
         id: 'modern',
         title: '🏙️ 摩天双城与跨江天际线',
-        subtitle: '紫峰大厦 → 奥体中心 → 青奥双塔&南京眼 → 长江五桥 → 鱼嘴灯塔 → 青奥体育馆 → 长江大桥',
-        stops: ['zifeng', 'aoti', 'qingao', 'fifthbridge', 'yuzui', 'qingao_arena', 'bridge'],
+        subtitle: '紫峰大厦 → 江苏大剧院 → 奥体中心 → 青奥双塔&南京眼 → 长江五桥 → 鱼嘴灯塔 → 青奥体育馆 → 长江大桥',
+        stops: ['zifeng', 'jiangsu_grand_theatre', 'aoti', 'qingao', 'fifthbridge', 'yuzui', 'qingao_arena', 'bridge'],
         color: 0x06b6d4,
         tip: '💡 <b>感受现代化国际金陵</b>：从450米蓝宝石玻璃蓝紫峰大厦出发，纵览河西奥体双红斜拱、扎哈青奥双塔与南京眼、鱼嘴灯塔落日，再跨长江五桥打卡江北“江鸥展翅”青奥体育馆与下关长江大桥。'
       },

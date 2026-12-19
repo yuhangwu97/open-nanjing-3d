@@ -44,6 +44,8 @@ h3 { font-size:14px; color:var(--red); margin:16px 0 7px }
 #route-steps-list button { padding:12px 5px; border-bottom:1px solid var(--edge); text-align:left; width:100%; justify-content:start; gap:12px }
 #route-steps-list small { letter-spacing:0; font-size:12px; opacity:.75 }
 #route-tip { margin-top:14px }
+#search-baidu:not([hidden]) { margin-top:8px; font-size:13px; color:var(--pine); background:#1646350c; overflow-wrap:anywhere }
+#search-baidu[hidden] { display:none }
 #guide-camera-btns,dl { display:grid; grid-template-columns:1fr 1fr; gap:6px }
 .subview-btn { border:1px solid var(--edge); font-size:13px; text-align:left }
 dl { grid-template-columns:auto 1fr; gap:8px 13px; font-size:13px }
@@ -70,16 +72,25 @@ li,p { margin:6px 0; font-size:13px; line-height:1.75 }
 #loading[role=alert] { width:min(360px,90vw); line-height:1.8 }
 #loading button { background:var(--pine); color:white; margin-top:12px; width:100% }
 body:has(#loading[role=alert]) > :not(#loading) { display:none!important }
-@media(max-width:1200px) {
+@media(max-width:1650px) {
   .route-pill { padding:10px; gap:6px; font-size:14px }
   .route-pill svg { width:33px }
   #routes { gap:6px }
 }
-@media(max-width:900px) {
+@media(max-width:1270px) {
   #routes { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:.75vw; padding-inline:1.25vw }
   .route-pill { flex-direction:column; font-size:clamp(10px,3vw,14px); gap:3px; padding:7px 0; border-radius:clamp(9px,3vw,13px) }
   .route-pill svg { width:28px; height:23px }
   .route-pill small { display:none }
+}
+@media(max-width:700px) {
+  #routes { grid-auto-flow:row; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; padding:7px 10px 12px }
+  .route-pill { min-width:0; min-height:39px; font-size:clamp(11px,3.1vw,14px); padding:4px 0 }
+  .route-pill svg { display:none }
+}
+@media(min-width:410px) and (max-width:700px) {
+  .route-pill { flex-direction:row }
+  .route-pill svg { display:block; width:17px }
 }
 @media(max-width:700px),(max-height:550px) {
   .brand { padding:6px; gap:5px }
@@ -190,7 +201,8 @@ body:not(.streets) :is(.street-bar,.street-foot,.attribution),body:not(.walking)
   .walk-head button { flex:none }
   #here { text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
   .attribution { font-size:9px }
-  #route-panel { top:72px; max-height:calc(100dvh - 160px) }
+  #route-panel { top:72px; max-height:calc(100dvh - 180px - env(safe-area-inset-bottom)) }
+  #guide-drawer { scrollbar-width:thin }
 }
 @media(max-height:550px){
   #climate { top:69px; max-height:calc(100dvh - 80px); overflow:auto }
@@ -220,8 +232,9 @@ body:not(.streets) #street-labels,.walking #street-labels { display:none }
 .quality-option { border-top:1px solid var(--edge); padding-top:12px; font-weight:600 }
 .quality-option small { letter-spacing:0; color:#57716b; font-size:12px }
 
-#guide-actions { display:flex; gap:6px }
-#guide-actions button { flex:1; background:#1646350c; margin-top:12px }
+#guide-actions { display:flex; gap:6px; flex-wrap:wrap }
+#guide-actions :is(button,a) { flex:1 0 auto; padding:8px 5px; background:#1646350c; margin-top:12px; font-size:13px }
+#guide-baidu { color:var(--pine) }
 #guide-actions #guide-walk { background:var(--pine); color:white }
 :is(#walk-target,#station-trip) { position:fixed; left:var(--gap); top:calc(var(--gap) + 207px); padding:7px 12px; font-size:13px; gap:8px }
 #distance { letter-spacing:0; font-variant-numeric:tabular-nums }

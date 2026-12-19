@@ -4,6 +4,9 @@
 // 2. 导出包含 id, name, build(scene, ctx) 的默认对象
 // 3. 在本文件中 import 并加入 landmarks 列表
 
+import { tourModel } from './tours/detail.js';
+import { tours } from '../data/tours.js';
+import { tourLayout } from '../data/tour-layout.js';
 import bridge from './bridge.js';
 import fifthbridge from './fifth-bridge.js';
 import yuzui from './yuzui.js';
@@ -44,7 +47,7 @@ function site(id, name, create, scale) {
       const { x, z } = ctx.SPOTS_DB[id].routeNodePos;
       const model = create();
       model.scale.setScalar(scale);
-      model.position.set(x, 0, z);
+      model.position.set(x, ctx.SPOTS_DB[id].base ?? 0, z);
       scene.add(model);
       return model;
     },
@@ -80,6 +83,10 @@ export const landmarks = [
   laoshan,
   fangshan,
   lukou_airport,
+  ...tours.map(({ id, name, create }) => {
+    const { scale } = tourLayout[id];
+    return site(id, name, () => tourModel(create, scale), scale);
+  }),
 ];
 
 export function loadAllLandmarks(scene, ctx) {

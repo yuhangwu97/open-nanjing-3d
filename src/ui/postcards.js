@@ -1,3 +1,4 @@
+import { tourSpots } from '../data/tours.js';
 import { campusSpots } from '../data/campuses.js';
 
 const views = [
@@ -16,6 +17,8 @@ const views = [
   ['大报恩寺塔', [98, 39, 314], [43, 21, 265]],
   ['狮子山阅江楼', [-85, 24, -175], [-53, 16, -228]],
   ['钟山远眺', [410, 146, 288], [514, 38, -108]],
+  ...Object.values(tourSpots).map(({ name, defaultCam }) =>
+    [name, defaultCam.cam, defaultCam.look]),
   ...Object.values(campusSpots).map(({ landmark, defaultCam }) =>
     [landmark, defaultCam.cam, defaultCam.look]),
 ];
@@ -43,8 +46,9 @@ export function setupPostcards(ctx, flyTo, setImmersive, routes) {
     );
   }
   button.onclick = () => {
-    const spot = campusSpots[new URLSearchParams(location.search).get('spot')];
-    if (spot?.landmark) index = views.findIndex(([name]) => name === spot.landmark);
+    const id = new URLSearchParams(location.search).get('spot');
+    const caption = campusSpots[id]?.landmark || tourSpots[id]?.name;
+    if (caption) index = views.findIndex(([name]) => name === caption);
     previous = [ctx.camera.position.toArray(), ctx.controls.target.toArray()];
     routes.setPhotographing(true);
     strip.classList.remove('hidden');

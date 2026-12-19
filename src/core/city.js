@@ -1,5 +1,6 @@
 import { getPurpleMountainHeight } from './constants.js';
 import * as THREE from 'three';
+import { tourLayout } from '../data/tour-layout.js';
 import { instances } from './batches.js';
 import { makeDistricts, seededRandom } from './districts.js';
 
@@ -63,7 +64,7 @@ export function buildCity(scene) {
     const z = -262 + random() * 241;
     const ground = getPurpleMountainHeight(x, z);
     if (ground < 2 || (z > -149 && Math.abs(x - 525) < 32)) continue;
-    if (Math.hypot(x - 442, z + 148) < 18 || Math.hypot(x - 528, z + 192) < 12) continue;
+    if (Math.hypot(x - 442, z + 148) < 22 || Math.hypot(x - 528, z + 192) < 12) continue;
     const size = 1.8 + (i % 11) * 0.24;
     const color =
       ground > 75 ? 0x2b563d : Math.sin(x / 13 + z / 19) + random() > 1 ? 0xa96127 : 0x446a35;
@@ -140,6 +141,8 @@ export function buildRidges(scene) {
     [551, -380, 153, 55, 36],
     [699, 24, 43, 135, 39],
   ];
+  // Leave a flat apron around each new site, then blend back into the ridges.
+  const parcels = Object.values(tourLayout);
   const pos = geometry.attributes.position;
   const colors = [];
   for (let i = 0; i < pos.count; i++) {
@@ -152,6 +155,12 @@ export function buildRidges(scene) {
     }
     height *=
       0.86 + 0.16 * Math.sin(x / 28 + z / 50) + 0.1 * Math.sin(z / 21 - x / 13) + 0.07 * Math.cos(z / 8);
+    if (height > 0) {
+      for (const site of parcels) {
+        const margin = Math.max(Math.abs(x - site.x), Math.abs(z - site.z)) - 40 * site.scale;
+        if (margin < 54) height *= THREE.MathUtils.smoothstep(margin, 15, 54);
+      }
+    }
     pos.setXYZ(i, x, height - 1, z);
     const tint = new THREE.Color(0x497354).lerp(new THREE.Color(0x789894), Math.min(1, height / 130));
     colors.push(tint.r, tint.g, tint.b);
