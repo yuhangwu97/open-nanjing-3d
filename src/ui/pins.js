@@ -1,5 +1,6 @@
 import { labelLayout, positionLabel } from './label-layout.js';
 import { campusPins } from '../data/campuses.js';
+import { onLaoshan } from '../data/jiangbei.js';
 import { Matrix4, Vector3 } from 'three';
 
 function behindWall(eye, target, wall) {
@@ -89,8 +90,8 @@ export function setupMapPins(camera, spots, select) {
     ['qixiashan', '明镜湖', 762, 7, -348],
     ['qixiashan', '栖霞寺', 790, 15, -354],
     ['qixiashan', '舍利塔', 815, 22, -358],
-    ['laoshan', '老鹰山瞭望塔', -824, 124, -92],
-    ['laoshan', '兜率寺', -828, 78, 32],
+    ['laoshan', '老鹰山瞭望塔', ...onLaoshan(-4, 124, -32)],
+    ['laoshan', '兜率寺', ...onLaoshan(-8, 78, 92)],
     ['citywall', '长干桥', -10, 3, 241],
   ].map(([owner, name, x, y, z, wall]) => {
     const el = document.createElement('div');

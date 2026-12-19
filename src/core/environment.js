@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mats, wutongCrownMats } from './materials.js';
 import { autumnGolds } from './constants.js';
+import { laoshan } from '../data/jiangbei.js';
 
 let hemiLight, sunLight, cloudMatGlobal, leafMat, skyDomeMat, nightStarsMat;
 const nightPointLights = [];
@@ -113,7 +114,7 @@ export function setupLighting(scene,camera) {
     addNightGlowLight(0, 30, 365, 0xfbbf24, 175, 0);      // 南京南站C位平挑金色屋檐暖金灯火
     addNightGlowLight(-635, 30, 95, 0x38bdf8, 145, 0);    // 南京青奥体育馆江鸥展翅流光
     addNightGlowLight(-10, 20, 215, 0xf59e0b, 130, 0);    // 南京城墙·中华门瓮城亮化
-    addNightGlowLight(-820, 72, -60, 0x34d399, 165, 0);   // 老山国家森林公园状元塔灯光
+    addNightGlowLight(laoshan.x, 72, laoshan.z, 0x34d399, 165, 0); // 老山
     addNightGlowLight(455, 38, 405, 0xfbbf24, 140, 0);    // 方山定林寺斜塔暖光
     addNightGlowLight(-315, 25, 620, 0x60a5fa, 180, 0);   // 南京禄口国际机场T1/T2与助航灯
 

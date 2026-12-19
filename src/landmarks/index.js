@@ -40,13 +40,14 @@ import { campusLayout } from '../data/campus-layout.js';
 import { campusModel } from './campuses/overview.js';
 
 // The same model is scaled for the illustrated atlas and cloned at metre scale on the street map.
-function site(id, name, create, scale) {
+function site(id, name, create, scale, angle = 0) {
   return {
     id, name,
     build(scene, ctx) {
       const { x, z } = ctx.SPOTS_DB[id].routeNodePos;
-      const model = create();
+      const model = create(ctx);
       model.scale.setScalar(scale);
+      model.rotation.y += angle;
       model.position.set(x, ctx.SPOTS_DB[id].base ?? 0, z);
       scene.add(model);
       return model;
@@ -84,8 +85,8 @@ export const landmarks = [
   fangshan,
   lukou_airport,
   ...tours.map(({ id, name, create }) => {
-    const { scale } = tourLayout[id];
-    return site(id, name, () => tourModel(create, scale), scale);
+    const { scale, angle } = tourLayout[id];
+    return site(id, name, ctx => tourModel(create, scale, ctx), scale, angle);
   }),
 ];
 

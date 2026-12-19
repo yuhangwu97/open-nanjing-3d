@@ -1,11 +1,15 @@
 import { CITY_ROAD_SEGMENTS, YANGTZE_MAIN_CURVE, getYangtzeHalfWidth } from './constants.js';
 import { tourLayout } from '../data/tour-layout.js';
 import { campusLayout } from '../data/campus-layout.js';
+import { ridgeMargin } from '../data/jiangbei.js';
 
 // These are illustration coordinates, not geographic parcels. Reserve space
 // for the larger footprints (railway platforms, parks and approach ramps).
 const protectedAreas = [
-  ...Object.values(tourLayout).map(({ x, z, scale }) => [x, z, 41 * scale, 41 * scale]),
+  ...Object.values(tourLayout).map(({ x, z, scale, angle = 0 }) => {
+    const half = 41 * scale * (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)));
+    return [x, z, half, half];
+  }),
   ...Object.values(campusLayout).map(({ x, z, scale }) => [x, z + 18 * scale, 55 * scale, 50 * scale]),
   [-145, -310, 34, 170],
   [-131, -44, 51, 36],
@@ -27,7 +31,6 @@ const protectedAreas = [
   [126, 410, 118, 76],
   [-635, 95, 76, 72],
   [-10, 215, 66, 36],
-  [-824, -92, 170, 169],
   [455, 535, 109, 102],
   [239, 675, 110, 75],
   [796, -388, 86, 86],
@@ -43,6 +46,7 @@ const river = Array.from({ length: 181 }, (_, i) => {
 });
 
 export function onLand(x, z, margin) {
+  if (ridgeMargin(x, z) < 1.42 * margin) return false;
   if (
     protectedAreas.some(
       ([cx, cz, w, d]) => Math.abs(x - cx) < w + margin && Math.abs(z - cz) < d + margin,
@@ -76,6 +80,10 @@ export const blocks = [
   [-525, -516, 10, 5],
   [338, -451, 10, 3],
   [535, 159, 2, 4],
+  // Continue the Jiangbei business districts up to the foot of Laoshan.
+  [-930, -133, 6, 7],
+  [-930, 146, 4, 4],
+  [-662, -634, 6, 3],
 ];
 export const blockSize = 38;
 
@@ -150,6 +158,9 @@ export function makeDistricts() {
     [-715, -468, 128, 71],
     [215, 695, 160, 40],
     [585, 480, 72, 146],
+    [-905, -295, 155, 74],
+    [-828, 194, 142, 69],
+    [-500, -637, 107, 68],
   ]) {
     for (let i = 0; i < (rx * rz) / 32; i++) {
       const a = random() * Math.PI * 2,

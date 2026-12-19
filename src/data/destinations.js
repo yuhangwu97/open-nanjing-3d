@@ -69,7 +69,7 @@ const southern = [
 export const destinations = [...places, ...south, ...walkSites, ...city, ...northBank, ...southern];
 export const areas = {
   center: { name: '主城', x: -550, z: -70, height: 1650, span: 1050 },
-  jiangbei: { name: '江北', x: -8130, z: -7500, height: 1600, span: 1450 },
+  jiangbei: { name: '江北', x: -11100, z: -6330, height: 3670, span: 2760 },
   yuhuatai: { name: '雨花台', x: -3040, z: 7250, height: 1390, span: 1680 },
   jiangning: { name: '江宁', x: 1750, z: 13800, height: 2410, span: 2550 },
 };

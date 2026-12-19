@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { tourSpots } from './tours.js';
 import { campusSpots } from './campuses.js';
+import { onLaoshan } from './jiangbei.js';
 
 export const SPOTS_DB = {
       yuhuatai: {
@@ -556,18 +557,18 @@ export const SPOTS_DB = {
         icon: '🌲',
         name: '南京老山国家森林公园',
         badge: '老山林海 · 山顶观景台',
-        pinPos: new THREE.Vector3(-824, 122, -92),
-        routeNodePos: new THREE.Vector3(-820, 26, -60),
+        pinPos: new THREE.Vector3(...onLaoshan(-4, 122, -32)),
+        routeNodePos: new THREE.Vector3(...onLaoshan(0, 26, 0)),
         tags: ['江北山脊', '老鹰山瞭望塔', '兜率寺', '不老村'],
         duration: '3.5 - 5 小时',
         ticket: '成人票约 30 元 / 不老村免费',
         bestTime: '08:30-16:30 (森林负氧离子洗肺)',
-        defaultCam: { cam: [-900, 141, -106], look: [-822, 102, -90] },
+        defaultCam: { cam: onLaoshan(-80, 141, -46), look: onLaoshan(-2, 102, -30) },
         subViews: [
-          { label: '江北群峰全景', cam: [-545, 215, 37], look: [-820, 67, -60] },
-          { label: '老鹰山瞭望塔', cam: [-780, 130, -116], look: [-824, 108, -92] },
-          { label: '狮子岭与兜率寺', cam: [-748, 115, 54], look: [-828, 72, 32] },
-          { label: '东麓林间公路', cam: [-719, 85, -165], look: [-778, 32, -139] }
+          { label: '江北群峰全景', cam: onLaoshan(275, 215, 97), look: onLaoshan(0, 67, 0) },
+          { label: '老鹰山瞭望塔', cam: onLaoshan(40, 130, -56), look: onLaoshan(-4, 108, -32) },
+          { label: '狮子岭与兜率寺', cam: onLaoshan(-18, 84, 119), look: onLaoshan(-8, 72, 92) },
+          { label: '东麓林间公路', cam: onLaoshan(101, 85, -105), look: onLaoshan(42, 32, -79) }
         ],
         highlights: [
           '<b>林海</b>　老山横贯浦口，山间的谷地把一整片树海分出层次。老鹰山的瞭望塔有五层，六边形的围栏沿着每一层平台展开。',

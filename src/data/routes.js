@@ -35,11 +35,12 @@ export const ROUTES_DB = {
         title: '⛵ 山野江北',
         subtitle: '过长江大桥，看江北园区、老山湖景与六合山野',
         stops: [
-          'hongshan_zoo', 'yanziji', 'bridge', 'pukou_station', 'research_park', 'xiangshan_lake',
-          'pearl_spring', 'medicine_valley', 'lian_shan', 'guizi_mountain', 'jinniu_lake',
+          'hongshan_zoo', 'yanziji', 'bridge', 'pukou_station', 'qingao_arena', 'research_park',
+          'xiangshan_lake', 'laoshan', 'pearl_spring', 'medicine_valley',
+          'lian_shan', 'guizi_mountain', 'jinniu_lake',
         ],
         color: 0x237e94,
-        tip: '过江后，先看浦口老站和研创园的空中连桥。沿象山湖栈道赏山色，到珍珠泉看涌泉，再从医药谷的双帆楼一路向北去金牛湖。',
+        tip: '过江到浦口老站，沿江往西南看青奥体育馆和研创园。再折向北，沿象山湖登老山，经过珍珠泉和医药谷，最后去六合看草甸、石柱林和金牛湖。',
       },
       south: {
         id: 'south',

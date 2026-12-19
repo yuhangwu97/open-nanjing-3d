@@ -1,4 +1,5 @@
 import { blocks, blockSize, onLand } from './districts.js';
+import { laoshan } from '../data/jiangbei.js';
 import * as THREE from 'three';
 import { YANGTZE_MAIN_CURVE } from './constants.js';
 
@@ -218,8 +219,8 @@ export function createMasterplanGroundTexture() {
         ctx.restore();
       }
 
-      // 江北老山森林氧吧深翠底色 (X = -820, Z = -60)
-      drawSoftZone(-820, -60, 260, 380, 'rgba(20, 86, 38, 0.94)', 'rgba(26, 72, 38, 0.48)');
+      // 江北老山森林底色
+      drawSoftZone(laoshan.x, laoshan.z, 350, 290, 'rgba(20, 86, 38, 0.94)', 'rgba(26, 72, 38, 0.48)');
       // 江北新城与青奥体育馆文体带底色 (X = -635, Z = 95)
       drawSoftZone(-615, 115, 165, 220, 'rgba(42, 84, 72, 0.88)', 'rgba(36, 68, 58, 0.38)');
       // 河西新城现代CBD蓝灰城市底色 (纪念馆 -> 奥体 -> 青奥双塔)

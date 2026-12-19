@@ -1,3 +1,5 @@
+import { northSite } from './jiangbei.js';
+
 // Illustrated atlas coordinates, not geographic coordinates. Each site is
 // authored in its own 80 × 80 frame, with the front facing positive Z.
 export const tourLayout = {
@@ -18,14 +20,14 @@ export const tourLayout = {
   yangshan_stele: { x: 864, z: -76, scale: 1.22 },
   tangshan: { x: 995, z: 66, scale: 1.29 },
   jinling_town: { x: -218, z: 631, scale: 1.04 },
-  pukou_station: { x: -456, z: -370, scale: 1.18 },
-  pearl_spring: { x: -645, z: -363, scale: 1.42 },
-  research_park: { x: -626, z: 288, scale: 1.24 },
-  medicine_valley: { x: -356, z: -498, scale: 1.23 },
-  xiangshan_lake: { x: -658, z: -87, scale: 1.35 },
-  jinniu_lake: { x: 432, z: -753, scale: 1.8 },
-  lian_shan: { x: -42, z: -716, scale: 1.56 },
-  guizi_mountain: { x: 185, z: -733, scale: 1.35 },
+  pukou_station: northSite('pukou_station', 1.10),
+  pearl_spring: northSite('pearl_spring', 1.42),
+  research_park: northSite('research_park', 1.18),
+  medicine_valley: northSite('medicine_valley', 1.23),
+  xiangshan_lake: northSite('xiangshan_lake', 1.35),
+  jinniu_lake: northSite('jinniu_lake', 1.8),
+  lian_shan: northSite('lian_shan', 1.56),
+  guizi_mountain: northSite('guizi_mountain', 1.35),
   tiansheng_bridge: { x: 488, z: 744, scale: 1.24 },
   wuxiang_mountain: { x: 391, z: 913, scale: 1.45 },
   shijiu_bridge: { x: 129, z: 859, scale: 1.72 },

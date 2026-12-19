@@ -4,7 +4,7 @@ import { campusSites } from '../data/campuses.js';
 import { offset, toSite, zhongshanSites, siteAt, stepsAt } from '../data/zhongshan.js';
 import { setupRide } from './ride.js';
 import { atMarket } from '../data/market.js';
-import { bounds, inMap, mergeBanks } from '../data/banks.js';
+import { bounds, inMap, mergeBanks, northBank } from '../data/banks.js';
 import { areas, destinations, findPlace } from '../data/destinations.js';
 import { setMode } from './mode.js';
 import { stations, stationLabel } from '../data/metro.js';
@@ -173,8 +173,10 @@ export function setupExplore(ctx, sandbox, prepare) {
   }
   function aerial(x, z, altitude, place) {
     if (streetMode) setMode(null);
-    markArea(null);
-    streetMode = null;
+    const site = northBank.includes(place) && (place.guide || place.id);
+    streetMode = site ? 'jiangbei' : null;
+    markArea(streetMode);
+    if (site) setMode(streetMode, site);
     world.station(null);
     walking = false;
     focus(place);
@@ -500,13 +502,22 @@ export function setupExplore(ctx, sandbox, prepare) {
   function markArea(id) {
     for (const tab of areaTabs) tab.setAttribute('aria-pressed', String(tab.dataset.area === id));
   }
-  async function region(id) {
+  async function region(id, site) {
     const area = areas[id];
     if (!active) await enter(false);
     if (!active || !area) return;
     input.blur();
+    const focus = id === 'jiangbei' && site && northBank.find(p => (p.guide || p.id) === site);
+    if (focus) {
+      input.value = focus.name;
+      aerial(focus.x, focus.z, focus.altitude || 100, focus);
+      return;
+    }
     input.value = area.name;
-    aerial(area.x, area.z, Math.min(7700, Math.max(area.height, area.span / camera.aspect)));
+    // On a wide screen frame both river banks rather than empty space west
+    // of the last Jiangbei tile. Keep the parks centred on narrow screens.
+    const shift = id === 'jiangbei' ? THREE.MathUtils.clamp((camera.aspect - 1) * 6500, 0, 5200) : 0;
+    aerial(area.x + shift, area.z, Math.min(7700, Math.max(area.height, area.span / camera.aspect)));
     markArea(id);
     hint.textContent = area.name + ' · 选择地标或点路面落地';
     setMode(id);
@@ -711,7 +722,8 @@ export function setupExplore(ctx, sandbox, prepare) {
     reset,
     pauseForCruise,
     restoreMode() {
-      setMode(streetMode, walking && selected?.views ? selected.id : null, viewIndex);
+      const site = streetMode === 'jiangbei' ? selected?.guide || selected?.id : walking && selected?.views ? selected.id : null;
+      setMode(streetMode, site, walking ? viewIndex : 0);
     },
     get location() {
       return walking

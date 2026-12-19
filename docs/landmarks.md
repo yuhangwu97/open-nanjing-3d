@@ -1,6 +1,6 @@
 # 景点怎么画
 
-沙盘为每座建筑留出观察空间，压缩了地标之间的距离。点开导览中的「主城定位」可以查看地图上的位置和周边道路。90 个定位点中有 25 处带街面模型。其中 16 处复用沙盘模型，另外 9 处结合路网、地形或水岸重新布置。[底图范围和坐标说明](../public/map/README.md)
+沙盘为每座建筑留出观察空间，压缩了地标之间的距离。点开导览中的「主城定位」可以查看地图上的位置和周边道路。93 个定位点中有 28 处带街面模型。其中 18 处复用沙盘模型，另外 10 处结合路网、地形或水岸重新布置。[底图范围和坐标说明](../public/map/README.md)
 
 ## 金陵学府
 
@@ -61,9 +61,15 @@
 
 | 地标与全景 | 近景机位 | 建模参考 |
 | --- | --- | --- |
-| [江北研创园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park) | [全景会议室](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park&camera=2) · [屋顶花园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park&camera=3) | [孵鹰大厦设计资料与实景](https://www.credaward.com/project/nanjing-itrip-fuying-building/) |
-| [南京生物医药谷](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley) | [弧面玻璃帆](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley&camera=2) · [水畔步道](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley&camera=3) | [商务中心建筑设计](https://www.ud-arch.com/zh/2020/02/bpv-business-center-case-study/) · [建成实景](https://www.archina.com/index.php?a=show&g=Works&id=159141&m=index) |
-| [象山湖公园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake) | [临水望山](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake&camera=2) · [祈福长廊](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake&camera=3) | [湖山不老径环线](https://njna.nanjing.gov.cn/ztzl/wlzl/dtsd/202609/t20260929_5919171.html) · [公园景观](https://jsnews.jschina.com.cn/hxms/201710/t20171027_1145444.shtml) |
+| [江北研创园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park) | [全景会议室](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park&camera=2) · [屋顶花园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park&camera=3) · [园区入口](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park&camera=4) | [孵鹰大厦设计资料与实景](https://www.credaward.com/project/nanjing-itrip-fuying-building/) |
+| [南京生物医药谷](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley) | [弧面玻璃帆](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley&camera=2) · [水畔步道](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley&camera=3) · [花带迎宾](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley&camera=4) | [商务中心建筑设计](https://www.ud-arch.com/zh/2020/02/bpv-business-center-case-study/) · [建成实景](https://www.archina.com/index.php?a=show&g=Works&id=159141&m=index) |
+| [象山湖公园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake) | [临水望山](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake&camera=2) · [祈福长廊](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake&camera=3) · [花岸人家](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake&camera=4) | [湖山不老径环线](https://njna.nanjing.gov.cn/ztzl/wlzl/dtsd/202609/t20260929_5919171.html) · [公园景观](https://jsnews.jschina.com.cn/hxms/201710/t20171027_1145444.shtml) |
+
+点「主城定位」可在[江北路网](https://yuhangwu97.github.io/open-nanjing-3d/?mode=jiangbei)里比较地标和道路的相对位置。研创园和医药谷在路网中也能看到两组楼宇。象山湖在路网中沿水库轮廓生成岸石、植被和观景平台，切回沙盘可看栈台倒影与祈福长廊。近处的倒影只渲染湖边景物，开启性能模式后使用静态水面。木牌寄语、花境和庭院铺装为美术创作。
+
+![从江北研创园沿老山到南京生物医药谷的路网定位](jiangbei-map.jpg)
+
+[定位依据与精度说明](../public/map/README.md#江北地标定位)
 
 ## 园林与山湖
 

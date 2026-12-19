@@ -1,5 +1,6 @@
 import { walkSites } from './sights.js';
 import { toSite } from './zhongshan.js';
+import { northBank } from './banks.js';
 // Local metres east/south from the NW corner of tile 14/13598/6651.
 // The model anchors use the same OSM snapshot as public/map/nanjing.json.
 // Eye and walk are hand-framed camera offsets, not surveyed paths or entrances.
@@ -169,7 +170,7 @@ export const south = [
     label: 135,
   },
 ];
-export const streetModels = [...places, ...south, ...walkSites].filter((p) => p.id);
+export const streetModels = [...places, ...south, ...walkSites, ...northBank].filter((p) => p.id);
 
 export function occupies(p, x, z) {
   if (!p.id) return false;

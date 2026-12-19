@@ -1,6 +1,7 @@
 import { getPurpleMountainHeight } from './constants.js';
 import * as THREE from 'three';
 import { tourLayout } from '../data/tour-layout.js';
+import { ridgeMargin } from '../data/jiangbei.js';
 import { instances } from './batches.js';
 import { makeDistricts, seededRandom } from './districts.js';
 
@@ -156,6 +157,7 @@ export function buildRidges(scene) {
     height *=
       0.86 + 0.16 * Math.sin(x / 28 + z / 50) + 0.1 * Math.sin(z / 21 - x / 13) + 0.07 * Math.cos(z / 8);
     if (height > 0) {
+      height *= THREE.MathUtils.smoothstep(ridgeMargin(x, z), 15, 54);
       for (const site of parcels) {
         const margin = Math.max(Math.abs(x - site.x), Math.abs(z - site.z)) - 40 * site.scale;
         if (margin < 54) height *= THREE.MathUtils.smoothstep(margin, 15, 54);

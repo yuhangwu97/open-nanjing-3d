@@ -3,8 +3,8 @@ import { Color, Matrix4, Vector3 } from 'three';
 // At city scale skip fine latticework, handrails and individual blooms. Move
 // the large silhouettes to the front of each batch once. Changing only the
 // instance count avoids duplicating geometry or allocating during a flight.
-export function tourModel(create, scale) {
-  const root = create();
+export function tourModel(create, scale, ctx) {
+  const root = create(ctx);
   const part = new Matrix4(), swap = new Matrix4(), size = new Vector3();
   const color = new Color(), other = new Color();
   const range = Math.max(360, 400 * scale);

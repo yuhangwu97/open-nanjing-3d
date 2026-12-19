@@ -61,7 +61,7 @@ export function streetLabels(names, locate) {
   window.addEventListener('resize', invalidate);
   document.fonts.ready.then(invalidate);
   const regions = {
-    jiangbei: ['浦口火车站', '江北新区', '南京长江大桥', '珍珠泉', '桥北·弘阳广场', '大厂'],
+    jiangbei: ['浦口火车站', '江北研创园', '象山湖公园', '南京生物医药谷', '珍珠泉', '老山', '南京青奥体育公园', '江北新区', '南京长江大桥', '桥北·弘阳广场', '大厂'],
     jiangning: ['牛首山', '江宁方山', '百家湖', '东山', '九龙湖', '南京南站', '秣陵'],
     yuhuatai: ['雨花台风景区', '南京南站', '铁心桥', '板桥', '花神湖', '莲花湖公园'],
   };

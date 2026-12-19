@@ -1,5 +1,6 @@
 import { bridgePath } from '../data/bridge.js';
 import { lakeScene } from '../landmarks/city/lake.js';
+import { xiangshanPark } from '../landmarks/city/xiangshan.js';
 import { qinhuaiBank } from '../landmarks/city/qinhuai-bank.js';
 import { oldQuarter } from '../landmarks/city/streetscape.js';
 import { hillTemple } from '../landmarks/city/temple.js';
@@ -349,6 +350,10 @@ export function makeStreets(data, landmarks) {
   };
   let flock;
   for (const p of streetModels) {
+    if (p.id === 'xiangshan_lake') {
+      group.add(xiangshanPark(p, data, terrain));
+      continue;
+    }
     if (custom[p.id]) {
       const { group: model, update } = custom[p.id](landmarks[p.id], data.names, terrain);
       model.position.set(p.x, 0.15, p.z);
@@ -375,6 +380,13 @@ export function makeStreets(data, landmarks) {
     const source = p.id === 'gulou' ? landmarks.zifeng.getObjectByName('gulou') : landmarks[p.id];
     if (!source) continue;
     const model = (source.getObjectByName('street-model') || source).clone();
+    // A distant atlas batch may have reduced its visible count. The copy has
+    // independent transforms and no atlas distance callback.
+    if (p.id === 'research_park' || p.id === 'medicine_valley') {
+      model.traverse(mesh => {
+        if (mesh.isInstancedMesh) mesh.count = mesh.instanceMatrix.count;
+      });
+    }
     if (p.id === 'zifeng') model.getObjectByName('gulou')?.removeFromParent();
     if (p.id === 'citywall') {
       model.getObjectByName('illustrated-moat')?.removeFromParent();

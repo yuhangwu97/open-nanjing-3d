@@ -349,7 +349,7 @@ if (mode === 'cruise') cruise.start();
 if (mode === 'metro') metro.open();
 if (mode === 'avenue') explore.avenue();
 if (mode === 'market') explore.market();
-if (['center', 'jiangbei', 'yuhuatai', 'jiangning'].includes(mode)) explore.region(mode);
+if (['center', 'jiangbei', 'yuhuatai', 'jiangning'].includes(mode)) explore.region(mode, params.get('site'));
 if (mode === 'ride') explore.ride();
 if (mode === 'walk') {
   const site = walkSites.find((p) => p.id === params.get('site'));

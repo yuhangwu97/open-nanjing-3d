@@ -12,9 +12,12 @@ import { tourLayout } from './tour-layout.js';
 export const tours = [...east, ...gardens, ...north, ...south, researchPark, medicineValley, xiangshanLake];
 export const tourSpots = {};
 for (const { id, name, district, icon, badge, aliases, tags, height, views, description, visit, tips } of tours) {
-  const { x, z, scale } = tourLayout[id];
+  const { x, z, scale, angle = 0 } = tourLayout[id];
   const base = id === 'zijin_observatory' ? getPurpleMountainHeight(x, z) : 0;
-  const project = ([u, y, v]) => [x + u * scale, base + y * scale, z + v * scale];
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const project = ([u, y, v]) => [
+    x + (c * u + s * v) * scale, base + y * scale, z + (c * v - s * u) * scale,
+  ];
   const subViews = views.map(([label, eye, aim]) => ({ label, cam: project(eye), look: project(aim) }));
   tourSpots[id] = {
     id, name, district, icon, badge, aliases, tags, base, subViews, defaultCam: subViews[0],

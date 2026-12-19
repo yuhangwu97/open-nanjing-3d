@@ -30,3 +30,17 @@
 原始线面按瓦片边界裁切。地标模型以兴趣点或建筑轮廓为参考，建筑立面、植被、灯光和路幅均为艺术化表达。数据用于浏览，不能替代导航或测绘。
 
 雨花台模型参考[雨花台烈士陵园介绍](https://yht.nanjing.gov.cn/rednanjing/hszxmap/202506/t20250611_5583622.html)，取地图中高 43 米的建筑轮廓中心，朝向南侧的倒影池。美龄宫取小红山建筑轮廓中心，参照[国民政府主席官邸](https://zh.wikipedia.org/wiki/国民政府主席官邸)的坐标核对。
+
+## 江北地标定位
+
+[江北路网](https://yuhangwu97.github.io/open-nanjing-3d/?mode=jiangbei)与[山野江北沙盘](https://yuhangwu97.github.io/open-nanjing-3d/?route=north)共用[路网锚点](../../src/data/banks.js)。下表使用上文的局部米制坐标，朝东及朝南为正。它们用于展示建筑和水域所在的街坊，实际出入口请查地图和现场标识。
+
+| 路网定位 | 中心坐标 | 取点方法 |
+| --- | --- | --- |
+| [江北研创园](https://yuhangwu97.github.io/open-nanjing-3d/?mode=jiangbei&site=research_park) | (-13853, 677) | 取团结路东北侧两座相向的 L 形建筑合并外包框中心。沿长边旋转楼群，使正面朝团结路。[孵鹰大厦设计资料](https://www.credaward.com/project/nanjing-itrip-fuying-building/) |
+| [南京生物医药谷](https://yuhangwu97.github.io/open-nanjing-3d/?mode=jiangbei&site=medicine_valley) | (-8855, -15748) | 参照[江北新区商务中心公示图第 2、3 页](https://njna.nanjing.gov.cn/njsjbxqglwyh/202404/P020240430618708034005.pdf#page=2)，以智源路东、探秘路北的地块估算中心，广场朝东。东侧道路在快照中标为药谷大道，公示称星火北路。 |
+| [象山湖公园](https://yuhangwu97.github.io/open-nanjing-3d/?mode=jiangbei&site=xiangshan_lake) | (-15834, -5644) | 取沿山大道和七珍线间的水库外包框中心，便于看清湖岸。公园分布可对照[象山湖公园](https://mapcarta.com/zh/W1230875244)。 |
+
+[沙盘布局](../../src/data/jiangbei.js)以青奥体育公园为参照，按浦口站、珍珠泉和医药谷分段压缩南北距离。老山朝东北延伸，给南麓的象山湖留出观赏空间。园区的机位和模型使用同一个朝向。相邻路段的长度、地标大小和游览连线均作了简化。
+
+六合三站超出了江北路网快照北界，仅在沙盘上按西到东的相对方位布局，依次为[恋山](https://www.amap.com/place/B0FFG4T23M)、[桂子山](https://mapcarta.com/W1081068362)、[金牛湖](https://mapcarta.com/16226840)。远郊坐标取整作示意，未添加超出路网范围的街道定位。

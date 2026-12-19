@@ -1,4 +1,5 @@
 import { craft, contourPath, forest } from './craft.js';
+import { laoshan } from '../data/jiangbei.js';
 import * as THREE from 'three';
 import { mats, wutongCrownMats, lakeShimmerTex } from '../core/materials.js';
 import {
@@ -39,9 +40,8 @@ export default {
 
     // buildLaoshanForestPark
       const group = new THREE.Group();
-      // 响应用户要求：老山坐落江北最左侧 (X = -645, Z = -20)，体量大幅扩建为 148m 宽 × 490m 长的巍峨百里连绵山脉！
-      const LX = -820, LZ = -60;
-      group.position.set(LX, 0, LZ);
+      group.position.set(laoshan.x, 0, laoshan.z);
+      group.rotation.y = laoshan.yaw;
 
       // 0. 老山国家森林公园超大型生态林地台座 (176m x 518m)
       const laoshanBaseRim = new THREE.Mesh(new THREE.BoxGeometry(176, 0.7, 518), mats.platformInlay);
@@ -95,7 +95,10 @@ export default {
         if (h > 2.5) {
           h += (Math.sin(vx * 0.11 + vz * 0.06) * 3.6 + Math.cos(vz * 0.09 - vx * 0.08) * 2.8) * Math.min(1, h / 24);
         }
-        return Math.max(0, h);
+        // A shallow terrace under the temple prevents the hillside from
+        // cutting through its front wall and courtyard.
+        const edge = Math.max(Math.abs(vx + 8) - 10, Math.abs(vz - 94) - 10);
+        return THREE.MathUtils.lerp(68, Math.max(0, h), THREE.MathUtils.smoothstep(edge, 0, 7));
       }
 
       for (let i = 0; i < pos.count; i++) {
@@ -175,7 +178,7 @@ export default {
       // 3. 狮子岭千年古刹【兜率寺】（三进红墙金瓦禅院，Z = 92）
       const templeH = calcLaoshanStripH(-8, 92) + 1.15;
       const temple = new THREE.Group();
-      temple.position.set(-8, templeH - 0.8, 92);
+      temple.position.set(-8, templeH + 0.06, 92);
       const tWall = new THREE.Mesh(new THREE.BoxGeometry(15, 4.4, 11), mats.vermilionRed);
       tWall.position.y = 2.2;
       const tRoof = createChineseRoof(18.0, 13.5, 2.8, mats.imperialYellowGlaze, true);
@@ -216,12 +219,20 @@ export default {
             Math.hypot(x+8,z-92) < 10 || Math.hypot(x-6,z-35)<5) return;
         return calcLaoshanStripH(x,z) + .85;
       }, [0x173f30,0x315c39,0x47733a,0x608440,0x919542], 3720);
-      craft(temple, ({bays}) => bays(0,0,5.55,14,4,5));
+      craft(temple, ({ bays, block, line }) => {
+        block(0, 0, 1, 17, 0.36, 14.8, 0xc3b7a3);
+        bays(0, 0.2, 5.55, 14, 4, 5);
+        for (let i = 0; i < 4; i++) block(0, 0.14 - i*0.04, 8.6 + i*0.45, 6.5, 0.13, 0.46, 0xd5cab0);
+        for (const side of [-1, 1]) {
+          for (let j = 0; j <= 4; j++) block(side*(3.1+j*1.3), .7, 8.1, .22, 1.2, .22, 0xe2d7bf);
+          for (const y of [.5, 1.1]) line([side*3.1,y,8.1], [side*8.3,y,8.1], .08, 0xe2d7bf);
+        }
+      });
       for (let t = 0; t < 180; t++) {
         const tz = -220 + ((t * 31) % 440);
         const tx = ((t * 19) % 88) - 44;
         const ty = calcLaoshanStripH(tx, tz) + 1.15;
-        if (ty < 3.0 || ty > 64 || Math.abs(tx-lane(tz)) < 3.4) continue;
+        if (ty < 3.0 || ty > 64 || Math.abs(tx-lane(tz)) < 3.4 || Math.hypot(tx+8,tz-92)<13) continue;
         const tree = t % 3 === 0 ? createWutongTree(1.05, t) : createChinesePine(1.15, t);
         tree.position.set(tx, ty - 0.2, tz);
         group.add(tree);
