@@ -1,6 +1,6 @@
 # 景点怎么画
 
-沙盘为每座建筑留出观察空间，压缩了地标之间的距离。点开导览中的「主城定位」可以查看地图上的位置和周边道路。93 个定位点中有 28 处带街面模型。其中 18 处复用沙盘模型，另外 10 处结合路网、地形或水岸重新布置。[底图范围和坐标说明](../public/map/README.md)
+沙盘为每座建筑留出观察空间，压缩了地标之间的距离。点开导览中的「主城定位」可以查看地图上的位置和周边道路。102 个定位点中有 31 处带街面模型。其中 19 处复用沙盘模型，另外 12 处结合路网、地形或水岸重新布置。[底图范围和坐标说明](../public/map/README.md)
 
 ## 金陵学府
 
@@ -71,9 +71,25 @@
 
 [定位依据与精度说明](../public/map/README.md#江北地标定位)
 
+## 六合山湖
+
+[六合路网](https://yuhangwu97.github.io/open-nanjing-3d/?mode=liuhe)沿用江北的米制坐标。沙盘压缩了大厂到六合的距离，在三个景点之间保留相同的东西、南北缩放比例。[坐标和地形来源](../public/map/README.md#六合地标与高程)
+
+| 路网定位 | 沙盘机位 | 街面漫游 |
+| --- | --- | --- |
+| [恋山坝上草原](https://yuhangwu97.github.io/open-nanjing-3d/?mode=liuhe&site=lian_shan) | [三峰草甸](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=lian_shan&camera=1) · [草坡营地](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=lian_shan&camera=2) · [山脊小径](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=lian_shan&camera=3) · [恋山花径](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=lian_shan&camera=4) | [山顶营地](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=lian_shan) |
+| [桂子山石柱林](https://yuhangwu97.github.io/open-nanjing-3d/?mode=liuhe&site=guizi_mountain) | [玄武岩石壁](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=guizi_mountain&camera=1) · [栈道仰望](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=guizi_mountain&camera=2) · [多边形柱顶](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=guizi_mountain&camera=3) · [石林小课堂](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=guizi_mountain&camera=4) | [石林前方](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=guizi_mountain) |
+| [金牛湖风景区](https://yuhangwu97.github.io/open-nanjing-3d/?mode=liuhe&site=jinniu_lake) | [金牛湖山色](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=jinniu_lake&camera=1) · [湖上扬帆](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=jinniu_lake&camera=2) · [帆船码头](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=jinniu_lake&camera=3) · [金牛牧童](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=jinniu_lake&camera=4) | [坝上远眺](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=jinniu_lake) |
+
+- [恋山](https://www.njlh.gov.cn/lhgln/lhly/jpxl/202510/t20251028_5677453.html)也写作练山。路网视图按山地高程表现三峰间的起伏。沙盘用草穗、野花、风绳和徒步者标示尺度。山径与帐篷位置为创作，实际登山请按现场指引。
+- [桂子山](https://www.njlh.gov.cn/lhgln/lhly/jqjd/202107/t20210705_3026551.html)的模型用 305 根岩柱表现柱状节理，穿插五棱和六棱断面、横向裂隙、水潭与木栈台。科普牌是为导览绘制的示意图。参见[南京市体育局的景区介绍](https://sports.nanjing.gov.cn/ztzl/njtyxfxcj/tyxx/202607/t20260714_5876703.html)。
+- [金牛湖](https://jinniuhu.cn/web/routes/)的街面模型保留大坝和石金线的相对位置。在沙盘里可以看[帆船码头](https://jinniuhu.cn/web/article/37bf5da3-f11e-4957-9899-a3bbb0be0c0b/)、帆索、浮标、岸边栈道及金牛牧童雕塑。帆船和雕塑经过艺术化缩放，水面反射随距离和画质切换。
+
+![六合地图上的三处景点](liuhe-map.jpg)
+
 ## 园林与山湖
 
-以下 27 个地标每处设置一个总览和两个近景机位。各景围绕最有辨识度的建筑或地貌取景，园林范围、道路距离及邻接关系均有压缩。红山动物园选取大熊猫馆，紫金山天文台选取山上的科普园区，琵琶湖和前湖合并为一处。参考资料用于理解场所和外观，不代表实测尺寸。
+以下 24 个地标每处设置一个总览和两个近景机位。各景围绕最有辨识度的建筑或地貌取景，园林范围、道路距离及邻接关系均有压缩。红山动物园选取大熊猫馆，紫金山天文台选取山上的科普园区，琵琶湖和前湖合并为一处。参考资料用于理解场所和外观，不代表实测尺寸。
 
 | 沙盘地标 | 模型重点 | 参考资料 |
 | --- | --- | --- |
@@ -92,9 +108,6 @@
 | [燕子矶公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yanziji) | 临江峭壁 · 御碑亭 | [南京地方志](https://dfz.nanjing.gov.cn/gzdt/202401/t20240104_4138036.html) |
 | [浦口火车站旧址](https://yuhangwu97.github.io/open-nanjing-3d/?spot=pukou_station) | 风雨廊 · 背影月台 | [南京地方志](https://dfz.nanjing.gov.cn/gzdt/202505/t20250521_5566898.html) |
 | [珍珠泉风景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=pearl_spring) | 泉眼涌珠 · 镜山湖 | [中国江苏网](https://jsnews.jschina.com.cn/shms/201904/t20190404_2280605.shtml) |
-| [金牛湖风景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=jinniu_lake) | 金牛山 · 湖上扬帆 | [南京市体育局](https://sports.nanjing.gov.cn/ztzl/njtyxfxcj/clxm/202307/t20230720_3967208.html) |
-| [恋山坝上草原](https://yuhangwu97.github.io/open-nanjing-3d/?spot=lian_shan) | 三峰草甸 · 山脊小径 | [南京市体育局](https://sports.nanjing.gov.cn/ztzl/njtyxfxcj/tyxx/202501/t20250115_5057079.html) |
-| [桂子山石柱林景区](https://yuhangwu97.github.io/open-nanjing-3d/?spot=guizi_mountain) | 玄武岩 · 柱状节理 | [六合区政府](https://www.njlh.gov.cn/lhgln/lhly/jqjd/202107/t20210705_3026551.html) |
 | [南京市红山森林动物园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=hongshan_zoo) | 大熊猫馆 · 林间栖架 | [江北新区管委会](https://njna.nanjing.gov.cn/jd/tqjd/tpxw/202512/t20251203_5704286.html) |
 | [阳山碑材](https://yuhangwu97.github.io/open-nanjing-3d/?spot=yangshan_stele) | 明代采石场 · 三块碑材 | [南京地方志](https://dfz.nanjing.gov.cn/gzdt/202503/t20250310_5091783.html) |
 | [汤山国家地质公园](https://yuhangwu97.github.io/open-nanjing-3d/?spot=tangshan) | 猿人洞 · 地质岩层 | [南京市农业农村局](https://nyncj.nanjing.gov.cn/nygzdt/202611/t20261116_6040788.html) |

@@ -16,7 +16,7 @@ export function junctions(segments) {
       h = (Math.abs(dz) * s.d) / 2 + 1;
     for (let i = Math.floor((s.x - w) / 90); i <= Math.floor((s.x + w) / 90); i++)
       for (let j = Math.floor((s.z - h) / 90); j <= Math.floor((s.z + h) / 90); j++) {
-        const key = i * 1000 + j;
+        const key = i * 2048 + j;
         if (!cells.has(key)) cells.set(key, []);
         const cell = cells.get(key);
         for (const b of cell) {

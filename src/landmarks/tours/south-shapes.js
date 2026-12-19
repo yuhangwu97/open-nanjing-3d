@@ -60,7 +60,7 @@ export function model(draw, floor = 0x94a263) {
         triangle([u - w, y, v], [u, y, v + 0.12], [u + w, y, v - 0.05], i % 4 ? 0x74c1b0 : 0xd1dfc3);
       }
     }
-    block(0, 0, 0, 79.6, 1, 79.6, floor);
+    if (floor !== null) block(0, 0, 0, 79.6, 1, 79.6, floor);
     draw({ ...parts, group, tree, crag, triangle, quad, ripples, random });
   });
   if (vertices.length) {

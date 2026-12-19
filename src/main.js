@@ -1,4 +1,4 @@
-import { walkSites } from './data/sights.js';
+import { streetModels } from './data/places.js';
 import { citySound } from './core/sound.js';
 import { setupCruise } from './ui/cruise.js';
 import { setupMetro } from './ui/metro.js';
@@ -292,6 +292,8 @@ function animate() {
     metro.update(dt);
     return;
   }
+  // Keep the last atlas frame while street geometry is being prepared.
+  if (explore.loading) return;
   cruise.update(dt);
   // 执行所有注册的动态更新器
   for (let i = 0; i < updaters.length; i++) {
@@ -349,10 +351,10 @@ if (mode === 'cruise') cruise.start();
 if (mode === 'metro') metro.open();
 if (mode === 'avenue') explore.avenue();
 if (mode === 'market') explore.market();
-if (['center', 'jiangbei', 'yuhuatai', 'jiangning'].includes(mode)) explore.region(mode, params.get('site'));
+if (['center', 'jiangbei', 'liuhe', 'yuhuatai', 'jiangning'].includes(mode)) explore.region(mode, params.get('site'));
 if (mode === 'ride') explore.ride();
 if (mode === 'walk') {
-  const site = walkSites.find((p) => p.id === params.get('site'));
+  const site = streetModels.find(p => p.walk && p.id === params.get('site'));
   explore.enter(true, site, Number(params.get('view')));
 }
 animate();

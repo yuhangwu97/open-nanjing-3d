@@ -5,7 +5,9 @@ const get = (id) => document.getElementById('metro-' + id);
 const positions = Object.fromEntries(
   Object.entries(stations).map(([name, { x, z }]) => [
     name,
-    [1910 + x * 0.081, 1760 + Math.min(z, 17500) * 0.082 + Math.max(0, z - 17500) * 0.022],
+    // Bend the long S8 approach into the free space above the city.
+    [1910 + x * 0.081, 1760 + Math.max(-15000, Math.min(z, 17500)) * 0.082
+      + Math.min(0, z + 15000) * 0.015 + Math.max(0, z - 17500) * 0.022],
   ]),
 );
 const service = (name) => lines.filter((line) => line.stops.includes(name));
@@ -23,6 +25,7 @@ const upperLabels = new Set(
     ' ',
   ),
 );
+for (const name of ['信息工程大学', '大厂', '长芦', '六合开发区', '雄州', '方州广场']) upperLabels.add(name);
 const lowerLabels = new Set(
   '春江路 景明佳园 禄口机场 软件大道 竹山路 梦都大街 泰冯路 上海路 下马坊 大行宫 龙江 草场门 雨花台 机场跑道旧址'.split(
     ' ',

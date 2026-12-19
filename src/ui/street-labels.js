@@ -61,6 +61,7 @@ export function streetLabels(names, locate) {
   window.addEventListener('resize', invalidate);
   document.fonts.ready.then(invalidate);
   const regions = {
+    liuhe: ['恋山坝上草原', '桂子山石柱林景区', '金牛湖风景区', '雄州', '程桥', '八百桥', '冶山', '竹镇'],
     jiangbei: ['浦口火车站', '江北研创园', '象山湖公园', '南京生物医药谷', '珍珠泉', '老山', '南京青奥体育公园', '江北新区', '南京长江大桥', '桥北·弘阳广场', '大厂'],
     jiangning: ['牛首山', '江宁方山', '百家湖', '东山', '九龙湖', '南京南站', '秣陵'],
     yuhuatai: ['雨花台风景区', '南京南站', '铁心桥', '板桥', '花神湖', '莲花湖公园'],
@@ -118,9 +119,11 @@ export function streetLabels(names, locate) {
     const mobile = innerWidth <= 700;
     const top = innerHeight <= 550 ? 68 : mobile ? 92 : 103;
     const bottom = mobile ? 140 : 106;
+    const markers = mode === 'liuhe' ? items.filter(({ place }) => place.area === mode)
+      .map(({ place }) => project(place, place.label)).filter(Boolean) : [];
     const placeLabel = labelLayout(innerWidth, innerHeight, top, bottom, [
-      { left: 0, top: 0, right: mobile ? 270 : 340, bottom: mobile ? 110 : 148 },
-    ]);
+      { left: 0, top: 0, right: mobile ? 270 : 360, bottom: mobile ? 110 : 148 },
+    ], markers);
     const altitude = camera.position.y;
     const anchor = selected?.road && project(selected, 0.5);
     if (anchor) selectedRoad.textContent = selected.name;

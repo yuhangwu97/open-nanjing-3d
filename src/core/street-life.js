@@ -8,7 +8,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 function corridors(segments) {
   const edges = [],
     starts = new Map();
-  const key = (x, z) => Math.round(x) * 40000 + Math.round(z);
+  // A north-south span of 97 km needs distinct keys for each metre.
+  const key = (x, z) => Math.round(x) * 131072 + Math.round(z);
   for (const { x, z, w, d, angle } of segments) {
     const length = d - 0.4; // the rendered rectangles overlap by 40 cm
     if (length <= 0) continue;

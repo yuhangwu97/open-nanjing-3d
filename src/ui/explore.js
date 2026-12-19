@@ -84,6 +84,10 @@ export function setupExplore(ctx, sandbox, prepare) {
   let viewIndex = 0;
   const views = el('site-views');
   function destination() {
+    if (selected?.id === 'lian_shan') {
+      const { x, z } = selected;
+      return { x, z, aim: world.groundAt(x,z) + 1.6 - world.groundAt(loc.x, loc.z) };
+    }
     if (!selected?.views) return selected;
     const [x, height, z] = selected.views[viewIndex].look;
     const [dx, dz] = offset(selected, x, z);
@@ -131,16 +135,19 @@ export function setupExplore(ctx, sandbox, prepare) {
       import('../core/streets.js'),
       import('./street-labels.js'),
       Promise.all(
-        ['nanjing', 'jiangbei', 'south'].map(async (name) => {
+        ['nanjing', 'jiangbei', 'south', 'liuhe'].map(async (name) => {
           const r = await fetch('./map/' + name + '.json', { signal: controller.signal });
           if (!r.ok) throw Error('map ' + r.status);
           return r.json();
         }),
       ),
     ])
-      .then(([{ makeStreets }, { streetLabels }, extracts]) => {
+      .then(async ([{ makeStreets }, { streetLabels }, extracts]) => {
         const data = mergeBanks(...extracts);
-        const nextWorld = makeStreets(data, ctx.landmarks);
+        const nextWorld = await makeStreets(data, ctx.landmarks, async message => {
+          status.textContent = message;
+          await new Promise(resolve => setTimeout(resolve, 0));
+        });
         const options = document.createDocumentFragment();
         for (const name of new Set([
           ...Object.values(areas).map((area) => area.name),
@@ -166,7 +173,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     return pending;
   }
   function lens(fov, near) {
-    camera.far = active ? (walking ? 3200 : 30000) : 4500;
+    camera.far = active ? (walking ? 3200 : 48000) : 4500;
     camera.fov = fov;
     camera.near = near;
     camera.updateProjectionMatrix();
@@ -174,7 +181,7 @@ export function setupExplore(ctx, sandbox, prepare) {
   function aerial(x, z, altitude, place) {
     if (streetMode) setMode(null);
     const site = northBank.includes(place) && (place.guide || place.id);
-    streetMode = site ? 'jiangbei' : null;
+    streetMode = site ? place.area || 'jiangbei' : null;
     markArea(streetMode);
     if (site) setMode(streetMode, site);
     world.station(null);
@@ -188,7 +195,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     lens(44, place?.eye ? 0.08 : 0.5);
     controls.enabled = true;
     controls.minDistance = place?.eye ? 2 : 23;
-    controls.maxDistance = 24000;
+    controls.maxDistance = 42000;
     controls.target.set(x * SCALE, 0, z * SCALE);
     camera.position.set(x * SCALE, altitude, z * SCALE + altitude * 0.52);
     if (place?.eye) {
@@ -271,7 +278,11 @@ export function setupExplore(ctx, sandbox, prepare) {
       return;
     }
     const [dx, dz] = camera.aspect < 0.64 && place.portrait ? place.portrait : place.walk;
-    walk(place.x + dx, place.z + dz, place);
+    if (walk(place.x + dx, place.z + dz, place) && place.area === 'liuhe') {
+      streetMode = 'walk';
+      viewIndex = 0;
+      setMode(streetMode, place.id);
+    }
   }
   async function exitStation(name) {
     const p = stations[name];
@@ -354,6 +365,11 @@ export function setupExplore(ctx, sandbox, prepare) {
     if (station === '长江大桥北') {
       excursion.textContent = '去大桥骑行 →';
       excursion.onclick = ride;
+    }
+    if (station === '金牛湖') {
+      excursion.hidden = false;
+      excursion.textContent = '看金牛湖大坝 →';
+      excursion.onclick = () => region('liuhe', 'jinniu_lake');
     }
     if (place?.id === 'bridge' || place?.id === 'fuzimiao' || place?.id === 'laomendong') {
       excursion.hidden = false;
@@ -507,7 +523,8 @@ export function setupExplore(ctx, sandbox, prepare) {
     if (!active) await enter(false);
     if (!active || !area) return;
     input.blur();
-    const focus = id === 'jiangbei' && site && northBank.find(p => (p.guide || p.id) === site);
+    const focus = site && northBank.find(p =>
+      (id === 'jiangbei' || id === p.area) && (p.guide || p.id) === site);
     if (focus) {
       input.value = focus.name;
       aerial(focus.x, focus.z, focus.altitude || 100, focus);
@@ -517,7 +534,15 @@ export function setupExplore(ctx, sandbox, prepare) {
     // On a wide screen frame both river banks rather than empty space west
     // of the last Jiangbei tile. Keep the parks centred on narrow screens.
     const shift = id === 'jiangbei' ? THREE.MathUtils.clamp((camera.aspect - 1) * 6500, 0, 5200) : 0;
-    aerial(area.x + shift, area.z, Math.min(7700, Math.max(area.height, area.span / camera.aspect)));
+    const height = Math.max(area.height, area.span / camera.aspect);
+    if (id === 'liuhe') {
+      // Fit the east-west spread even on portrait phones. Use a steeper
+      // view so the dam and hills read in north-up order.
+      const portrait = THREE.MathUtils.smoothstep(height, 5100, 9300);
+      aerial(area.x + portrait * 350, area.z + portrait * 4950, height);
+      camera.position.z = controls.target.z + height * .17;
+      controls.update();
+    } else aerial(area.x + shift, area.z, Math.min(7700, height));
     markArea(id);
     hint.textContent = area.name + ' · 选择地标或点路面落地';
     setMode(id);
@@ -622,6 +647,7 @@ export function setupExplore(ctx, sandbox, prepare) {
         ctx.summer,
         dt,
         yaw,
+        camera.position.y,
       ),
     );
     if (!walking) {
@@ -722,7 +748,8 @@ export function setupExplore(ctx, sandbox, prepare) {
     reset,
     pauseForCruise,
     restoreMode() {
-      const site = streetMode === 'jiangbei' ? selected?.guide || selected?.id : walking && selected?.views ? selected.id : null;
+      const site = streetMode === 'jiangbei' || streetMode === 'liuhe'
+        ? selected?.guide || selected?.id : walking && streetMode === 'walk' ? selected?.id : null;
       setMode(streetMode, site, walking ? viewIndex : 0);
     },
     get location() {
@@ -734,6 +761,9 @@ export function setupExplore(ctx, sandbox, prepare) {
     },
     get active() {
       return active;
+    },
+    get loading() {
+      return !!pending;
     },
     get walking() {
       return walking;

@@ -1,6 +1,7 @@
 import { bridgePath } from '../data/bridge.js';
 import { lakeScene } from '../landmarks/city/lake.js';
 import { xiangshanPark } from '../landmarks/city/xiangshan.js';
+import { liuheHills, onJinniuDam } from '../landmarks/city/liuhe.js';
 import { qinhuaiBank } from '../landmarks/city/qinhuai-bank.js';
 import { oldQuarter } from '../landmarks/city/streetscape.js';
 import { hillTemple } from '../landmarks/city/temple.js';
@@ -14,7 +15,7 @@ import { riverBridge } from './river-bridge.js';
 import { storefronts } from './market.js';
 import { occupyMarket, market } from '../data/market.js';
 import { trafficSignals } from './signals.js';
-import { bounds, inMap } from '../data/banks.js';
+import { bounds, inMap, originalBounds } from '../data/banks.js';
 import { planeTrees } from './wutong.js';
 import { streetLife } from './street-life.js';
 import { stationEntrance } from './station.js';
@@ -28,12 +29,7 @@ import { instances } from './batches.js';
 import { closest, SCALE } from './street-coordinates.js';
 
 export { closest, SCALE };
-const RES = 4096;
-const { west, east, north, south } = bounds;
-const width = east - west,
-  depth = south - north;
-
-function polygons(ctx, data, fill, joinTiles = false) {
+function polygons(ctx, data, fill, seamWidth = 0) {
   // Only seal pairs of matching clipped edges. Expanding every polygon
   // would cover narrow roads and change the wet/dry shoreline mask.
   const edges = new Set();
@@ -51,7 +47,7 @@ function polygons(ctx, data, fill, joinTiles = false) {
           a = points.at(i - 2),
           b = points.at(i - 1);
         ctx.lineTo(x, z);
-        if (!joinTiles || (a !== x && b !== z) || Math.abs(x - a) + Math.abs(z - b) < 40) continue;
+        if (!seamWidth || (a !== x && b !== z) || Math.abs(x - a) + Math.abs(z - b) < 40) continue;
         const key =
           x === a
             ? [x, Math.min(z, b), x, Math.max(z, b)].join()
@@ -65,27 +61,63 @@ function polygons(ctx, data, fill, joinTiles = false) {
     }
     ctx.fill('evenodd');
   }
-  if (joinTiles) {
+  if (seamWidth) {
     ctx.strokeStyle = fill;
-    ctx.lineWidth = (2 * Math.max(width, depth)) / RES;
+    ctx.lineWidth = seamWidth;
     ctx.stroke(joins);
   }
 }
 
-function ground(group, data, route) {
+async function ground(base, group, data, route, progress) {
+  // Preserve central-city shoreline and walking masks. Extending one
+  // 4096px texture across 97 km would wash out small bridges downtown.
+  const { east, north } = originalBounds;
+  const sheets = [
+    { area: originalBounds, cols: 4096, rows: 4096 },
+    { area: { ...bounds, south: north }, cols: 3072, rows: 2304 },
+    { area: { ...bounds, west: east, north }, cols: 512, rows: 3712 },
+  ].map(sheet => ({ ...sheet, roads: [], water: [], green: [] }));
+  const sheetAt = (x, z) => sheets[z < north ? 1 : x > east ? 2 : 0];
+  // Geometries are clipped to tile edges. Pick a vertex off the seams,
+  // including for segments whose first point lies on a panel boundary.
+  function assign(key, item, coords, start) {
+    for (let i = start; i < coords.length; i += 2) {
+      const x = coords[i], z = coords[i + 1];
+      if ((x !== east && z !== north) || i === coords.length - 2) {
+        sheetAt(x, z)[key].push(item);
+        return;
+      }
+    }
+  }
+  for (const road of data.roads) assign('roads', road, road, 1);
+  for (const key of ['water', 'green']) for (const polygon of data[key]) assign(key, polygon, polygon[0], 0);
+  const avenueStarts = data.names.filter((line) => line[0] === '陵园路');
+  const surface = [];
+  for (const [index, sheet] of sheets.entries()) {
+    await progress('正在绘制道路和水系 ' + (index + 1) + '/' + sheets.length + '…');
+    sheet.sample = groundSheet(base, group, sheet, route, avenueStarts, surface);
+    delete sheet.roads;
+    delete sheet.water;
+    delete sheet.green;
+  }
+  return { surface, terrain: (x, z) => sheetAt(x, z).sample(x, z) };
+}
+
+function groundSheet(base, group, data, route, avenueStarts, surface) {
+  const { cols, rows, area: { west, east, north, south } } = data;
+  const width = east - west, depth = south - north;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = RES;
+  canvas.width = cols;
+  canvas.height = rows;
   const c = canvas.getContext('2d', { willReadFrequently: true });
-  c.scale(RES / width, RES / depth);
+  c.scale(cols / width, rows / depth);
   c.translate(-west, -north);
   c.fillStyle = '#dcd6bd';
   c.fillRect(west, north, width, depth);
   polygons(c, data.green, '#79a979');
-  polygons(c, data.water, '#4096ad', true);
+  polygons(c, data.water, '#4096ad', 2 * Math.max(width / cols, depth / rows));
   c.lineJoin = c.lineCap = 'round';
-  const surface = [],
-    stripes = [];
-  const avenueStarts = data.names.filter((line) => line[0] === '陵园路');
+  const first = surface.length, stripes = [];
   for (const line of data.roads) {
     const avenue = line[0] === 8 && avenueStarts.some((a) => a[1] === line[1] && a[2] === line[2]);
     const w = line[0];
@@ -128,7 +160,7 @@ function ground(group, data, route) {
     new THREE.MeshLambertMaterial({ map }),
   );
   ground.receiveShadow = true;
-  group.add(ground);
+  base.add(ground);
   const plane = new THREE.PlaneGeometry().rotateX(-Math.PI / 2);
   const roadMat = new THREE.MeshLambertMaterial({
     polygonOffset: true,
@@ -149,7 +181,7 @@ function ground(group, data, route) {
     group,
     plane,
     roadMat,
-    surface.filter((r) => !r.elevated),
+    surface.slice(first).filter((r) => !r.elevated),
   );
   drawRoads(
     group,
@@ -163,18 +195,14 @@ function ground(group, data, route) {
     stripes,
   );
   // Read water from the finished map so that bridges stay traversable.
-  const rgb = c.getImageData(0, 0, RES, RES).data;
-  const mask = new Uint8Array(RES * RES);
+  const rgb = c.getImageData(0, 0, cols, rows).data;
+  const mask = new Uint8Array(cols * rows);
   for (let i = 0; i < mask.length; i++) {
     const r = rgb[i * 4],
       b = rgb[i * 4 + 2];
     mask[i] = b - r > 55 ? 1 : r < 115 && b > r ? 2 : rgb[i * 4 + 1] - r > 28 ? 3 : 0;
   }
-  return {
-    surface,
-    terrain: (x, z) =>
-      mask[Math.floor(((z - north) * RES) / depth) * RES + Math.floor(((x - west) * RES) / width)],
-  };
+  return (x, z) => mask[Math.floor((z - north) * rows / depth) * cols + Math.floor((x - west) * cols / width)];
 }
 
 const parks = { zhongshan: mausoleumPark, mingxiaoling: mingPark, meiling: villaPark, music: musicPark };
@@ -258,7 +286,7 @@ function buildings(group, data, terrain) {
       )
     )
       continue;
-    const chunk = Math.floor(minX / 800) * 100 + Math.floor(minZ / 800);
+    const chunk = Math.floor(minX / 800) * 256 + Math.floor(minZ / 800);
     if (!chunks.has(chunk)) chunks.set(chunk, { vertices: [], uv: [], tints: [], tops: [] });
     const { vertices, uv, tints, tops } = chunks.get(chunk);
     const height = line[0],
@@ -335,12 +363,17 @@ function buildings(group, data, terrain) {
   };
 }
 
-export function makeStreets(data, landmarks) {
+export async function makeStreets(data, landmarks, progress = () => {}) {
+  const base = new THREE.Group();
+  base.scale.setScalar(SCALE);
   const group = new THREE.Group();
-  group.scale.setScalar(SCALE);
+  base.add(group);
   const route = bridgePath(data.names);
-  const { terrain, surface } = ground(group, data, route);
+  const { terrain, surface } = await ground(base, group, data, route, progress);
+  await progress('正在生成山地和街区…');
+  const hillHeight = liuheHills(group, data, terrain, streetModels);
   const { walls, inside } = buildings(group, data.buildings, terrain);
+  await progress('正在布置地标…');
   const siteUpdates = [];
   const custom = {
     xuanwu: lakeScene,
@@ -350,6 +383,7 @@ export function makeStreets(data, landmarks) {
   };
   let flock;
   for (const p of streetModels) {
+    if (p.id === 'lian_shan' || p.id === 'jinniu_lake') continue;
     if (p.id === 'xiangshan_lake') {
       group.add(xiangshanPark(p, data, terrain));
       continue;
@@ -382,7 +416,7 @@ export function makeStreets(data, landmarks) {
     const model = (source.getObjectByName('street-model') || source).clone();
     // A distant atlas batch may have reduced its visible count. The copy has
     // independent transforms and no atlas distance callback.
-    if (p.id === 'research_park' || p.id === 'medicine_valley') {
+    if (p.id === 'research_park' || p.id === 'medicine_valley' || p.id === 'guizi_mountain') {
       model.traverse(mesh => {
         if (mesh.isInstancedMesh) mesh.count = mesh.instanceMatrix.count;
       });
@@ -395,6 +429,8 @@ export function makeStreets(data, landmarks) {
     }
     model.position.set(p.x, 0.15, p.z);
     model.scale.setScalar(p.scale);
+    // Hide the atlas plinth just under the park, leaving the pond above it.
+    if (p.id === 'guizi_mountain') model.position.y = -.61 * p.scale;
     if (p.angle) model.rotation.y = p.angle;
     if (p.id === 'zifeng') model.scale.set(1.8, p.scale, 1.8);
     if (p.id === 'citywall') model.scale.set(1.45, 2, 2);
@@ -402,7 +438,7 @@ export function makeStreets(data, landmarks) {
     group.add(model);
   }
   const bridge = riverBridge(group, route, terrain);
-  const groundAt = (x, z) => route.height(x, z) || parkHeight(x, z);
+  const groundAt = (x, z) => hillHeight(x, z) || route.height(x, z) || parkHeight(x, z);
   const free = (x, z) =>
     inMap(x, z, 3) &&
     (terrain(x, z) !== 1 || bridge.route.onDeck(x, z) || onQuay(x, z) || onLakePath(x, z) || onCampus(x, z)) &&
@@ -418,8 +454,9 @@ export function makeStreets(data, landmarks) {
   }
   // Campus grounds supply their own avenues and planting, including over the
   // street extract's small waterways. Keep generated street furniture outside.
-  const outside = (x, z) => !onCampus(x, z) && free(x, z);
+  const outside = (x, z) => !onJinniuDam(x, z) && !onCampus(x, z) && free(x, z);
   const canopy = planeTrees(group, surface, outside);
+  await progress('正在连接路口与车道…');
   const signals = trafficSignals(group, surface);
   const traffic = streetLife(group, surface, outside, signals, groundAt);
   const plantings = gardens(group, terrain, outside);
@@ -435,7 +472,14 @@ export function makeStreets(data, landmarks) {
     (x, z) => terrain(x, z) === 0 && outside(x, z) && clearView(x, z) && signals.clear(x, z),
   );
   let nearestCar;
-  function detail(walking, x, z, night, summer, dt, yaw) {
+  function detail(walking, x, z, night, summer, dt, yaw, altitude) {
+    // At the full network scale a lane is less than one pixel wide. The
+    // three base maps already contain the roads, lakes and vegetation.
+    group.visible = walking || altitude < 6000;
+    if (!group.visible) {
+      nearestCar = null;
+      return;
+    }
     for (const { p, update } of siteUpdates) if (Math.hypot(x - p.x, z - p.z) < 2100) update(night, dt);
     flock?.(x, z, dt);
     bridge.update(x, z, night, dt);
@@ -460,7 +504,7 @@ export function makeStreets(data, landmarks) {
     groundAt,
     terrain,
     bridge: bridge.route,
-    group,
+    group: base,
     station,
     walls,
     free: passable,

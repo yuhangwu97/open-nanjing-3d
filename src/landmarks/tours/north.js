@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { seededRandom } from '../../core/districts.js';
-import { craft, inscription, contourPath } from '../craft.js';
+import { craft, inscription } from '../craft.js';
+import { basalt, meadowDetails } from './liuhe-ridges.js';
+import { createJinniuLake } from './jinniu-lake.js';
 
 const sides = [-1, 1];
 const tau = Math.PI * 2;
@@ -295,113 +297,14 @@ function pearlSpring(kit) {
   }
 }
 
-function jinniuLake(kit) {
-  const { tri, quad, line, puff, block } = kit;
-  const height = (x, z) => 14 * peak(x + 12, z + 20, 13, 10) + 9 * peak(x + 24, z + 14, 12, 12)
-    + 7 * peak(x - 20, z + 27, 15, 9) + 4 * peak(x - 32, z + 22, 11, 24) - 0.8;
-  lakeshore(kit, height, 0x257fa4, 0x69c3d9);
-  jetty(kit, 24, -11, 19);
-  for (let i = 0; i < 8; i++) puff(-32 + i * 7, 0.96, 3 + 3 * Math.sin(i * Math.PI / 7), 0.41, 0.6, 0.41, 0xf58933);
-  // Each boat has a tapered hull, a jib and a cut main sail with a band.
-  for (const [x, z, s, color] of [
-    [-12, 16, 1.28, 0xe5532b], [6, 11, 1, 0xf7be37], [-22, 3, 0.83, 0x1b6da8],
-    [17, 24, 0.82, 0xc73846], [17, 0, 0.65, 0x4bbca0], [0, 29, 0.68, 0x478dc6],
-  ]) {
-    const p = (u, y, v = 0) => [x + u * s, 0.66 + y * s, z + v * s];
-    for (const d of sides) {
-      quad(p(-4,1,d),p(5,1,0),p(3.6,0,0),p(-3,0,d*0.61),color);
-      tri(p(-4,1,d),p(5,1),p(-4,1),0xf9f6e2);
-    }
-    block(x - s * 3.53, 0.66 + 0.5 * s, z, s, s, s * 1.6, color);
-    line(p(0,1), p(0,12.8), 0.09 * s, 0xf4efda);
-    tri(p(-4.3,1.8),p(-0.22,1.8),p(-0.22,6.65),0xfafffb);
-    tri(p(-4.3,1.8),p(-0.22,6.65),p(-2.88,6.65),0xfafffb);
-    quad(p(-2.88,6.65),p(-0.22,6.65),p(-0.22,8.65),p(-2.16,8.65),color);
-    tri(p(-2.16,8.65),p(-0.22,8.65),p(-0.22,12.4),0xfffdf4);
-    tri(p(0.27,2),p(0.27,10),p(4.36,1.39),0xfff8df);
-    line(p(0,12.6), p(4.58,1.09), 0.03 * s, 0xefeddb);
-  }
-}
-
 function meadow(kit) {
-  const { group, base, line, tri, quad, random, puff } = kit;
+  const { base } = kit;
   const hills = (x, z) => 11 * peak(x + 22, z + 12, 12, 15)
     + 13 * peak(x - 5, z + 18, 17, 15) + 8 * peak(x - 21, z - 9, 16, 13)
-    + 3 * peak(x + 4, z - 9, 17, 23) + 0.17;
-  base(0x99aa47);
-  terrain(kit, hills, [0xc9be5d, 0xafb951, 0x96ad48, 0x99aa47, 0xb4ac4c]);
-  const way = [[2,29], [6,15], [2,-2], [7,-9], [5,-18], [-8,-15], [-23,-12]];
-  contourPath(group, way, (x,z) => hills(x,z) + 0.23, 1.55, 0xe3c698);
-  for (let i = 0; i < 740; i++) {
-    const x = random() * 70 - 35, z = random() * 65 - 32;
-    const y = hills(x,z);
-    if (y < 1 || (x > 0 && x < 8 && z > -18)) continue;
-    const h = 0.44 + 0.87 * random();
-    line([x, y - 0.19, z], [x + 0.43, y + h, z], 0.045, 0x8a983e);
-    tri([x - 0.34, y + h * 0.6, z], [x, y - 0.11, z], [x + 0.22, y + 0.21, z], 0x91a93e);
-    if (i % 3 === 0) puff(x + 0.43, y + h, z, 0.26, 0.14, 0.26, i % 2 ? 0xf8f1be : 0xffcd53);
-  }
-  for (const [x, z, color] of [[-8,10,0xe0a34b], [-16,9,0x698171], [19,9,0xf2d9a1]]) {
-    const apex = [x, hills(x,z) + 4.4, z];
-    const point = i => {
-      const u = x + 3 * Math.sin(tau * (i - 0.5) / 8), v = z + 3 * Math.cos(tau * (i - 0.5) / 8);
-      return [u, hills(u,v), v];
-    };
-    for (let i = 0; i < 8; i++) {
-      const a = point(i), b = point(i + 1);
-      tri(a, b, apex, i === 0 ? 0x51382c : color);
-      line(a, apex, 0.05, 0xfff3d7);
-      if (i % 2 === 0) {
-        const u = a[0] * 1.45 - x * 0.45, v = a[2] * 1.45 - z * 0.45;
-        line(apex, [u, hills(u, v), v], 0.034, 0xfff3d7);
-      }
-    }
-    const floor = hills(x,z);
-    const inner = s => [x + 0.7 * s, floor + 1.89, z + 1.75];
-    const outer = s => [x + 1.8 * s, floor + 1.65, z + 4.6];
-    quad(inner(-1), inner(1), outer(1), outer(-1), color);
-    for (const s of sides) {
-      const [u, , v] = outer(s);
-      line(outer(s), [u, hills(u, v), v], 0.06, 0x493831);
-    }
-  }
-}
-
-function basalt(kit) {
-  const { base, quad, tri, random, tree, block, puff } = kit;
-  base(0x979859);
-  const rock = [0x595658, 0x77726f, 0x49464a, 0x85796a, 0x666064, 0x73665c];
-  // Staggered hexagonal joints fit together along a concave cliff. A few
-  // five-sided columns and fallen blocks break up the exposed edge.
-  for (let row = 0; row < 8; row++) {
-    for (let i = -14; i <= 14; i++) {
-      const x = 2.33 * i + (row % 2) * 1.165;
-      const z = -19 + row * 2.02 + x * x * 0.008;
-      const h = 2.8 + 19 * (1 - (row / 7) ** 2) + Math.sin(x * 0.31) * 1.4 + random() * 2.4;
-      const facets = row === 7 && i % 4 === 0 ? 5 : 6;
-      const top = [x + 1.3 * Math.sin(x / 18), h, z - h * 0.095];
-      const point = (j, atTop) => {
-        const a = tau * j / facets, center = atTop ? top : [x, 0.48, z];
-        return [center[0] + 1.33 * Math.sin(a), center[1], center[2] + 1.33 * Math.cos(a)];
-      };
-      const color = rock[Math.floor(random() * rock.length)];
-      for (let j = 0; j < facets; j++) {
-        const a = point(j, true), b = point(j + 1, true);
-        quad(a, b, point(j + 1, false), point(j, false), color);
-        tri(a, b, top, 0xb4a58f);
-      }
-    }
-  }
-  for (let i = 0; i < 55; i++) {
-    const x = 66 * random() - 33;
-    puff(x, 0.78, -3 + 6 * random() + x * x * 0.008, 1.4, 0.96, 1.23, rock[i % 6], i);
-    tree(x, 0.6, -26 - random() * 9, 2.5 + random());
-  }
-  for (const s of sides)
-    for (let i = 0; i < 12; i++) tree(s * (31 + 4 * random()), 0.6, 10 + 2 * i, 2.55);
-  for (let i = -28; i <= 28; i++)
-    block(i, 0.9, 13, 0.97, 0.63, 5, i % 2 ? 0xad855c : 0xac7e56);
-  rail(kit, Array.from({ length: 19 }, (_, i) => [(i - 9) * 3, 1.2, 10.7]), 0x644633);
+    + 3 * peak(x + 4, z - 9, 17, 23) + 0.62;
+  base(0x91a74c);
+  terrain(kit, hills, [0xc3bc5d, 0xafbb53, 0x94af48, 0x9cae4e, 0xb6b855]);
+  meadowDetails(kit, hills);
 }
 
 function hongshan(kit) {
@@ -504,32 +407,39 @@ export const north = [
   },
   {
     id: 'jinniu_lake', name: '金牛湖风景区', district: '六合区', icon: '⛵', height: 19,
-    badge: '金牛山 · 湖上扬帆', aliases: ['金牛湖', '金牛湖景区', '南京金牛湖风景区'], tags: ['青奥', '帆船', '奥帆基地', '金牛山'],
-    description: '从山湾望向湖心，浮标在水面排成一道弧线。三角帆的色带衬着金牛山的绿意，码头旁还有小艇停泊。',
+    badge: '金牛山 · 湖上扬帆', aliases: ['金牛湖', '金牛湖景区', '南京金牛湖风景区', '金牛山水库'],
+    tags: ['青奥', '帆船', '奥帆基地', '金牛山', '金牛牧童', '放牧亭'],
+    description: '金牛山环抱着一弯碧水。西岸的帆船越过浮标，船尾划出白浪。沿湖岸向东，金牛背上的牧童和岸边的亭子渐渐映入眼帘。',
+    tips: '从「湖上扬帆」看风鼓起船帆，到「帆船码头」找救生圈和系船缆绳，再切到「金牛牧童」细看湖边雕塑。',
     views: [
-      ['金牛湖山色', [-31, 38, 65], [0, 4.5, 2]],
-      ['湖上扬帆', [-25, 7.8, 39], [-11, 8.7, 16]],
-      ['帆船码头', [31, 9, 17], [17, 3, 2]],
-    ], create: model(jinniuLake),
+      ['金牛湖山色', [-22, 46, 80], [0, 4, 3]],
+      ['湖上扬帆', [1, 8.4, 40], [-6, 7.9, 16]],
+      ['帆船码头', [-13, 7.3, 15], [-23, 3.2, 0.25]],
+      ['金牛牧童', [5, 5.1, 14.7], [11, 3.6, 0.45]],
+    ], create: createJinniuLake,
   },
   {
     id: 'lian_shan', name: '恋山坝上草原', district: '六合区', icon: '🌾', height: 15,
     badge: '三峰草甸 · 山脊小径', aliases: ['恋山', '练山', '练山草甸', '恋山草甸', '南京六合恋山坝上草原'], tags: ['程桥', '坝上草原', '南京小呼伦贝尔', '露营'],
-    description: '三座山头相连，山脊上的小径绕过草坡。低处散落着野花和帐篷，顺着土路可以望见另一侧的山头。',
+    description: '从恋山木牌旁踏上土径，草穗间露出灰褐色的石头。越过营地，沿着连起三座山头的小路，能看见远处背包客的身影。',
+    tips: '从「恋山花径」沿小路望向山坡，再切到「山脊小径」看三峰之间的鞍部。',
     views: [
       ['三峰草甸', [39, 41, 61], [0, 4, -1]],
-      ['草坡营地', [-11, 7.8, 27], [-10, 4.8, 10]],
+      ['草坡营地', [-11, 7.8, 27], [-10, 4.8, 11]],
       ['山脊小径', [12, 17, 3], [-5, 11, -14]],
+      ['恋山花径', [4.3, 4.1, 32], [4.7, 3.27, 21]],
     ], create: model(meadow),
   },
   {
     id: 'guizi_mountain', name: '桂子山石柱林景区', district: '六合区', icon: '🪨', height: 26,
     badge: '玄武岩 · 柱状节理', aliases: ['桂子山', '桂子山石柱林', '石柱林'], tags: ['火山', '玄武岩', '地质公园', '冶山'],
-    description: '火山熔岩冷却收缩，留下成排的玄武岩石柱。站在木栈道边看纵向节理，再从高处辨认多边形的柱顶。',
+    description: '玄武岩熔岩冷却时收缩开裂，形成了五棱、六棱的石柱。站在水潭旁的栈道上仰看石壁，石柱间还夹着横向的裂缝。',
+    tips: '在「石林小课堂」看示意图，再切换「多边形柱顶」，找一找哪几根岩柱有五条边。',
     views: [
       ['玄武岩石壁', [38, 32, 53], [0, 10, -7]],
       ['栈道仰望', [-8, 3.8, 18], [-4, 12, -9]],
-      ['多边形柱顶', [12, 38, -3], [3, 17, -12]],
+      ['多边形柱顶', [9, 35, -5], [5, 14, -11]],
+      ['石林小课堂', [12.2, 3.7, 22.5], [11, 2.41, 10.2]],
     ], create: model(basalt),
   },
   {
