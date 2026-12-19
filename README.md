@@ -18,6 +18,18 @@
 
 ---
 
+## 南京城市短片 · 金陵一日
+
+[![《金陵一日》封面，晨雾里的鸡鸣寺与玄武湖](public/media/nanjing-a-day.jpg)](https://yuhangwu97.github.io/open-nanjing-3d/film.html)
+
+[观看短片](https://yuhangwu97.github.io/open-nanjing-3d/film.html) · [下载 MP4](https://raw.githubusercontent.com/yuhangwu97/open-nanjing-3d/main/public/media/nanjing-a-day.mp4) · 72 秒 · 1080p · 普通话配音 · 中文字幕
+
+从中山陵的石阶出发，穿过中华门，再去南大北大楼看一眼明城砖。等长江大桥的玉兰灯亮起，坐上画舫，看灯影在秦淮水面上铺开。
+
+在地图工具栏点「短片」进入播放页。选择「金陵学府」可从第 27 秒连看南大、东大、南航和南理工。播放页也能直接打开对应的三维地标。本地启动项目后访问 `/film.html` 即可观看。
+
+短片以项目的[三维模型](docs/landmarks.md)取景，场景比例和游览顺序经过艺术处理。配乐为原创，旁白使用 [Kokoro 中文模型](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)合成。片中城砖的故事见[南京大学对北大楼的介绍](https://www.nju.edu.cn/info/3191/202681.htm)。
+
 ## 金陵漫游
 
 [打开三维地图](https://yuhangwu97.github.io/open-nanjing-3d/) · [查看交互代码](src/ui/atlas.js)

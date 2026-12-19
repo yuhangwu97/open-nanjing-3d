@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>金陵一日 · 南京城市短片</title>
+  <meta name="description" content="72 秒，从钟山晨光到秦淮灯火。跟着三维镜头看南京的山水、城墙和四所大学。">
+  <link rel="icon" href="./mark.svg">
+  <style>
+    :root { color-scheme:dark; --gold:#ffd49a; --dim:#a9bdbc }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at top,#173a40,transparent 75%),#06161d; color:#fff6e1;
+      font:15px/1.6 system-ui,"PingFang SC",sans-serif; min-height:100vh }
+    main { width:min(93%,1160px,126svh); margin:auto; padding:clamp(16px,3vh,36px) 0 }
+    header,footer,h1,a { display:flex; align-items:center; gap:12px }
+    h1 { margin:0 auto 0 0; font:bold clamp(22px,3vw,30px)/1.3 "Songti SC",serif; letter-spacing:.12em }
+    a { text-decoration:none; color:inherit; font-size:14px; gap:6px }
+    a:hover,button:hover { color:var(--gold) }
+    :focus-visible { outline:2px solid var(--gold); outline-offset:4px }
+    header a:last-child { border:1px solid #fff3; padding:6px 14px; border-radius:24px }
+    video { width:100%; aspect-ratio:16/9; display:block; margin:clamp(16px,2vh,24px) 0;
+      background:#06161d; border-radius:8px; box-shadow:0 12px 44px #0004 }
+    nav { display:grid; grid-template-columns:repeat(5,1fr); gap:clamp(5px,1vw,16px) }
+    button { font:inherit; cursor:pointer; padding:0; color:#f3f1e9; border:0; background:none; text-align:left }
+    button::before { display:block; content:""; margin-bottom:8px; aspect-ratio:420/164; border-radius:5px;
+      background:url("./media/chapters.webp") var(--offset) center / 500% auto no-repeat; opacity:.66 }
+    button:hover::before,button[aria-current]::before { opacity:1 }
+    button[aria-current]::before { box-shadow:0 0 0 2px var(--gold) }
+    button[aria-current],footer a { color:var(--gold) }
+    time { margin-right:.75em; font:12px ui-monospace,monospace; color:var(--dim) }
+    footer { justify-content:space-between; margin-top:18px; padding:16px 0; border-top:1px solid #fff2;
+      font-size:13px; color:var(--dim) }
+    summary { cursor:pointer; width:fit-content }
+    details { color:var(--dim); font-size:14px }
+    details p { margin:.6em 0 }
+    #error { color:var(--gold) }
+    @media(max-width:760px),(max-height:510px) {
+      main { width:94% }
+      header,h1 { gap:8px }
+      header img { width:27px; height:27px }
+      header a:last-child { padding:5px 9px }
+      a,button,footer { font-size:clamp(12px,3.4vw,14px) }
+      button { text-align:center }
+      button::before { aspect-ratio:1.6; background-size:800% auto; background-position-x:calc(5.36% + var(--offset) * .8928) }
+      time { display:block; margin:0 0 2px; font-size:11px }
+      footer { flex-wrap:wrap; gap:8px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><img src="./mark.svg" width="36" height="36" alt="">金陵一日</h1>
+      <a href="./media/nanjing-a-day.mp4" download="金陵一日.mp4">下载 MP4 ↓</a>
+      <a href="./">三维地图 ↗</a>
+    </header>
+    <video controls playsinline preload="metadata" poster="./media/nanjing-a-day.jpg"
+           src="./media/nanjing-a-day.mp4" aria-label="金陵一日，普通话旁白，画面含中文字幕"></video>
+    <p id="error" role="alert" hidden>当前无法播放，请用上方「下载 MP4」保存到本地观看。</p>
+    <nav aria-label="从指定章节播放">
+      <button data-start="0" style="--offset:0%" aria-current="true"><time>00:00</time>钟山晨光</button>
+      <button data-start="12" style="--offset:25%"><time>00:12</time>湖城之间</button>
+      <button data-start="27" style="--offset:50%"><time>00:27</time>金陵学府</button>
+      <button data-start="43" style="--offset:75%"><time>00:43</time>大江落日</button>
+      <button data-start="54" style="--offset:100%"><time>00:54</time>秦淮灯火</button>
+    </nav>
+    <footer>
+      <span>01:12 · 三维动画 · AI 普通话旁白</span>
+      <a id="visit" href="./?spot=jiming">漫游鸡鸣寺 ↗</a>
+    </footer>
+    <details>
+      <summary>阅读旁白</summary>
+      <p>清晨的南京，从一抹青色里醒来。沿着中山陵的石阶，去看梧桐深处的蓝瓦。</p>
+      <p>玄武湖的风，吹皱了一湖云影。抬头，鸡鸣寺的塔尖，露出了树梢。到城南，穿过中华门。四道拱门，一重又一重。</p>
+      <p>你看，南大的北大楼，也用明城砖砌成。东大礼堂，托起青色的穹顶。南航的机翼，向天空舒展。南理工的水杉林下，二月兰开了。</p>
+      <p>傍晚，长江大桥上的玉兰灯，一路排向对岸。走到河西，南京眼把晚霞框进了桥里。</p>
+      <p>入夜，把脚步交给秦淮河。坐上画舫，从文德桥下穿过。船头轻轻一拨，灯影就碎成了金。把一天，留给南京。</p>
+    </details>
+  </main>
+  <script>
+    const video = document.querySelector('video');
+    const chapters = [...document.querySelectorAll('nav button')];
+    const visit = document.querySelector('#visit');
+    const error = document.querySelector('#error');
+    const scenes = [
+      [0, 'jiming', '鸡鸣寺'], [6, 'zhongshan', '中山陵'], [12, 'xuanwu', '玄武湖'],
+      [16.5, 'jiming', '鸡鸣寺'], [21, 'citywall', '中华门'], [27, 'nju', '南京大学'],
+      [31.5, 'seu', '东南大学'], [35, 'nuaa', '南京航空航天大学'], [38.5, 'njust', '南京理工大学'],
+      [43, 'bridge', '南京长江大桥'], [48.5, 'qingao', '南京眼'], [54, 'fuzimiao', '夫子庙']
+    ];
+
+    function syncScene() {
+      const t = video.currentTime;
+      const current = chapters.findLast(button => Number(button.dataset.start) <= t);
+      for (const button of chapters) {
+        if (button === current) button.setAttribute('aria-current', 'true');
+        else button.removeAttribute('aria-current');
+      }
+      const [, id, name] = scenes.findLast(([start]) => start <= t);
+      if (visit.dataset.spot !== id) {
+        visit.dataset.spot = id;
+        visit.href = './?spot=' + id;
+        visit.textContent = '漫游' + name + ' ↗';
+      }
+    }
+
+    for (const button of chapters) {
+      button.addEventListener('click', async () => {
+        video.currentTime = Number(button.dataset.start);
+        try {
+          await video.play();
+        } catch (reason) {
+          if (reason.name !== 'AbortError') error.hidden = false;
+        }
+      });
+    }
+    video.addEventListener('timeupdate', syncScene);
+    video.addEventListener('error', () => { error.hidden = false; });
+    video.addEventListener('playing', () => { error.hidden = true; });
+  </script>
+</body>
+</html>
