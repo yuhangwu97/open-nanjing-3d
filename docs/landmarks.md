@@ -55,6 +55,16 @@
 - 沙盘中的护城河与长干桥只在沙盘显示，街面保留底图水系和路面。
 - 摄像机与标注使用沙盘坐标。地标中心、街面落点、地铁出入口和步行范围单独校准。
 
+## 江北园区与象山湖
+
+[山野江北](https://yuhangwu97.github.io/open-nanjing-3d/?route=north)沿线的两处园区分别选取孵鹰大厦和生物医药谷商务中心，展示建筑外观和公共空间。象山湖把山脊、湖岸、栈道和村落缩到同一幅沙盘里。三处都按观赏需要调整了比例和距离。园区参观以园方规定为准。
+
+| 地标与全景 | 近景机位 | 建模参考 |
+| --- | --- | --- |
+| [江北研创园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park) | [全景会议室](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park&camera=2) · [屋顶花园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=research_park&camera=3) | [孵鹰大厦设计资料与实景](https://www.credaward.com/project/nanjing-itrip-fuying-building/) |
+| [南京生物医药谷](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley) | [弧面玻璃帆](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley&camera=2) · [水畔步道](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=medicine_valley&camera=3) | [商务中心建筑设计](https://www.ud-arch.com/zh/2020/02/bpv-business-center-case-study/) · [建成实景](https://www.archina.com/index.php?a=show&g=Works&id=159141&m=index) |
+| [象山湖公园](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake) | [临水望山](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake&camera=2) · [祈福长廊](https://yuhangwu97.github.io/open-nanjing-3d/?route=north&spot=xiangshan_lake&camera=3) | [湖山不老径环线](https://njna.nanjing.gov.cn/ztzl/wlzl/dtsd/202609/t20260929_5919171.html) · [公园景观](https://jsnews.jschina.com.cn/hxms/201710/t20171027_1145444.shtml) |
+
 ## 园林与山湖
 
 以下 27 个地标每处设置一个总览和两个近景机位。各景围绕最有辨识度的建筑或地貌取景，园林范围、道路距离及邻接关系均有压缩。红山动物园选取大熊猫馆，紫金山天文台选取山上的科普园区，琵琶湖和前湖合并为一处。参考资料用于理解场所和外观，不代表实测尺寸。

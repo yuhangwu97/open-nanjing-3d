@@ -68,7 +68,8 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
       }
     }
     if (durEl) durEl.textContent = spot.duration;
-    if (ticketEl) ticketEl.textContent = spot.ticket;
+    document.getElementById('guide-ticket-label').textContent = spot.visit ? '参观提示' : '门票参考';
+    if (ticketEl) ticketEl.textContent = spot.visit || spot.ticket;
     if (timeEl) timeEl.textContent = spot.bestTime;
     if (tipsEl) tipsEl.innerHTML = spot.tips;
 

@@ -33,10 +33,13 @@ export const ROUTES_DB = {
       north: {
         id: 'north',
         title: '⛵ 山野江北',
-        subtitle: '从红山和燕子矶出发，跨江探访浦口与六合',
-        stops: ['hongshan_zoo', 'yanziji', 'bridge', 'pukou_station', 'pearl_spring', 'lian_shan', 'guizi_mountain', 'jinniu_lake'],
+        subtitle: '过长江大桥，看江北园区、老山湖景与六合山野',
+        stops: [
+          'hongshan_zoo', 'yanziji', 'bridge', 'pukou_station', 'research_park', 'xiangshan_lake',
+          'pearl_spring', 'medicine_valley', 'lian_shan', 'guizi_mountain', 'jinniu_lake',
+        ],
         color: 0x237e94,
-        tip: '先在红山看熊猫，再登燕子矶。沿浦口老站的站台走到江北，登上恋山，最后在金牛湖看帆船。',
+        tip: '过江后，先看浦口老站和研创园的空中连桥。沿象山湖栈道赏山色，到珍珠泉看涌泉，再从医药谷的双帆楼一路向北去金牛湖。',
       },
       south: {
         id: 'south',

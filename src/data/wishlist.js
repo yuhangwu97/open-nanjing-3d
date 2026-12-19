@@ -520,6 +520,36 @@ export const LANDMARKS_WISHLIST = [
     maintainer: '社区共建',
     description: '石围泉眼、泉水涟漪、镜山湖竹筏与木码头'
   },
+  {
+    id: 'research_park',
+    district: '浦口区',
+    name: '江北研创园',
+    status: 'implemented',
+    icon: '🏙️',
+    difficulty: '⭐⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '孵鹰大厦、空中连桥、全景会议室与屋顶花园'
+  },
+  {
+    id: 'medicine_valley',
+    district: '浦口区',
+    name: '南京生物医药谷',
+    status: 'implemented',
+    icon: '🏙️',
+    difficulty: '⭐⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '商务中心的双帆塔楼、弧形裙房与水景广场'
+  },
+  {
+    id: 'xiangshan_lake',
+    district: '浦口区',
+    name: '象山湖公园',
+    status: 'implemented',
+    icon: '🏞️',
+    difficulty: '⭐⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '老山南麓的环湖栈道、亲水平台、台地花园和祈福长廊'
+  },
 
   // ================= 六合区 =================
   {
