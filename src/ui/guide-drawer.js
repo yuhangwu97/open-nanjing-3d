@@ -1,15 +1,28 @@
 import { destinations } from '../data/destinations.js';
+
+export function viewLabel(view) {
+  return view.label.replace(/^\p{Extended_Pictographic}\uFE0F?\s+/u, '');
+}
+
 export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
   const guideDrawerEl = document.getElementById('guide-drawer');
   let currentSpot;
+  let currentView = -1;
   let isGuideTextCollapsed = false;
 
   function setGuideDrawerOpen(open) {
     guideDrawerEl.classList.toggle('panel-hidden-right', !open);
     onVisibility(open);
+    syncLink(open);
+  }
+
+  function syncLink(open) {
     const url = new URL(location.href);
     if (open) url.searchParams.set('spot', currentSpot);
     else url.searchParams.delete('spot');
+    // Keep atlas cameras separate from the street-level site/view parameters.
+    if (open && currentView >= 0) url.searchParams.set('camera', currentView + 1);
+    else url.searchParams.delete('camera');
     if (url.href !== location.href) history.replaceState(history.state, '', url);
   }
 
@@ -18,6 +31,7 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
     if (!spot) return;
 
     currentSpot = spotId;
+    currentView = Number.isInteger(customViewIdx) && spot.subViews[customViewIdx] ? customViewIdx : -1;
     setGuideDrawerOpen(true);
     guideDrawerEl.scrollTop = 0;
     const place = destinations.find((p) => (p.guide || p.id) === spotId);
@@ -56,20 +70,20 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
       camBtnsBox.innerHTML = '';
       spot.subViews.forEach((sv, idx) => {
         const b = document.createElement('button');
-        b.className = `subview-btn ${idx === customViewIdx ? 'active' : ''}`;
-        b.textContent = sv.label.replace(/^\p{Extended_Pictographic}\uFE0F?\s+/u, '');
+        b.className = 'subview-btn';
+        b.setAttribute('aria-pressed', idx === currentView);
+        b.textContent = viewLabel(sv);
         b.addEventListener('click', () => {
-          camBtnsBox.querySelectorAll('.subview-btn').forEach(el => el.classList.remove('active'));
-          b.classList.add('active');
+          currentView = idx;
+          for (const button of camBtnsBox.children) button.setAttribute('aria-pressed', button === b);
+          syncLink(true);
           if (onFlyTo) onFlyTo(sv.cam, sv.look);
         });
         camBtnsBox.appendChild(b);
       });
     }
 
-    const targetView = customViewIdx >= 0 && spot.subViews[customViewIdx]
-      ? spot.subViews[customViewIdx]
-      : spot.defaultCam;
+    const targetView = spot.subViews[currentView] || spot.defaultCam;
     if (onFlyTo) onFlyTo(targetView.cam, targetView.look);
   }
 

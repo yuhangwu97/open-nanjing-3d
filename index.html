@@ -26,13 +26,13 @@
       <button id="btn-walk">自由漫游</button>
     </div>
     <div class="paper seasons">
-      <button id="climate-toggle" aria-controls="climate" aria-expanded="false"><span id="time-label">15:30</span><span id="weather-name">晴天</span>⌄</button>
+      <button id="climate-toggle" aria-controls="climate" aria-expanded="false" title="时间、天气与画质"><span id="time-label">15:30</span><span id="weather-name">晴天</span>⌄</button>
       <button id="btn-env-autumn" class="active">深秋</button>
       <button id="btn-env-summer">盛夏</button>
       <button id="btn-env-night">夜游</button>
     </div>
   </header>
-  <section class="paper" id="climate" hidden aria-label="时间与天气">
+  <section class="paper" id="climate" hidden aria-label="时间、天气与画质">
     <div class="row"><strong>模拟时间</strong><output id="time-readout">15:30</output>
       <button id="sun-play" aria-pressed="false">播放</button>
       <select id="sun-rate" aria-label="时间流速"><option value="0.25">0.25×</option><option value="1" selected>1×</option><option value="4">4×</option></select>
@@ -51,6 +51,9 @@
       <button data-weather="fog" aria-pressed="false">薄雾</button>
     </div>
     <label class="weather-cycle"><input type="checkbox" id="auto-weather"> 每 30 秒自动切换天气</label>
+    <label class="quality-option"><input type="checkbox" id="performance-mode">
+      <span>流畅模式<small>关闭实时阴影，降低高分屏渲染负担</small></span>
+    </label>
   </section>
   <div id="street-status" role="status" class="paper" hidden></div>
   <div id="street-labels"></div>
@@ -122,8 +125,8 @@
   <nav id="routes" aria-label="主题路线"></nav>
   <aside id="route-panel" class="paper panel-hidden-left">
     <div class="row"><h2 id="route-title"></h2><button id="btn-hide-route-panel" aria-label="关闭路线">×</button></div>
-    <input type="search" id="spot-search" placeholder="搜索全城地标、看点" aria-label="搜索全城地标、看点">
-    <div id="route-subtitle"></div>
+    <input type="search" id="spot-search" placeholder="搜地标、看点或机位，如「双龙照壁」" aria-label="搜索全城地标、看点或机位" aria-controls="route-steps-list" enterkeyhint="search">
+    <div id="route-subtitle" role="status"></div>
     <div id="route-steps-list"></div>
     <div id="route-tip"></div>
   </aside>

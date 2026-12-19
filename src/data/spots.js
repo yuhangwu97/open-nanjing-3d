@@ -414,7 +414,7 @@ export const SPOTS_DB = {
         subViews: [
           { label: '天下文枢广场', cam: [145, 22, 208], look: [145, 6, 174] },
           { label: '广场两侧牌坊', cam: [112, 18, 196], look: [152, 6, 176] },
-          { label: '泮池与照壁', cam: [145, 19, 158], look: [145, 5, 214] },
+          { label: '泮池与照壁', aliases: ['双龙照壁', '双龙戏珠'], cam: [145, 19, 158], look: [145, 5, 214] },
           { label: '棂星门与大成殿', cam: [178, 30, 212], look: [145, 8, 162] }
         ],
         highlights: [

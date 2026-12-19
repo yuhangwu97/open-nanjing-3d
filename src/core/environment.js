@@ -170,13 +170,17 @@ export function buildLeafParticles(scene, ctx) {
 
   if (ctx && ctx.addUpdater) {
     ctx.addUpdater((dt, elapsed) => {
+      if (ctx.streets) return;
+      leafParticles.visible = leafMat.opacity > 0;
+      if (!leafParticles.visible) return;
+      const step = dt * 60;
       const pos = leafGeo.attributes.position.array;
       for (let i = 0; i < LEAF_COUNT; i++) {
         const idx = i * 3;
         const v = leafVel[i];
-        pos[idx] += Math.sin(elapsed * v.freq + v.phase) * v.amp;
-        pos[idx + 1] -= v.vy;
-        pos[idx + 2] += Math.cos(elapsed * v.freq * 0.8 + v.phase) * (v.amp * 0.7);
+        pos[idx] += Math.sin(elapsed * v.freq + v.phase) * v.amp * step;
+        pos[idx + 1] -= v.vy * step;
+        pos[idx + 2] += Math.cos(elapsed * v.freq * 0.8 + v.phase) * v.amp * 0.7 * step;
         if (pos[idx + 1] < 0.5) {
           pos[idx + 1] = 85 + Math.random() * 15;
           pos[idx] = (Math.random() - 0.5) * 660;
@@ -336,6 +340,7 @@ export function shadeScene(scene, solar, season, cloud, mist, streets, focus, cl
   scene.fog.color.copy(scene.background);
   scene.fog.density=(streets&&!close ? .000032 : .00027)+mist;
   nightStarsMat.opacity=night*(1-cloud);
+  nightStarsMat.visible = nightStarsMat.opacity > 0;
   // Concentrate the shadow map around the subject at street level.
   const shadow = sunLight.shadow;
   const extent = close ? (streets ? 48 : 180) : 1050;

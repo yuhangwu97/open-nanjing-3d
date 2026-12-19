@@ -11,10 +11,12 @@ function behindWall(eye, target, wall) {
 export function setupMapPins(camera, spots, select) {
   const container = document.getElementById('map-pins-container');
   const drawer = document.getElementById('guide-drawer');
+  const panel = document.getElementById('route-panel');
   const pins = [];
   let dirty = true;
   let activeId;
   let visible = true;
+  let all = true;
 
   function addPin(id, name, pos, action) {
     const el = document.createElement('button');
@@ -99,11 +101,15 @@ export function setupMapPins(camera, spots, select) {
   const projection = new Matrix4();
   const previous = new Matrix4();
   const point = new Vector3();
+  const projected = [];
   const invalidate = () => {
     dirty = true;
   };
   window.addEventListener('resize', invalidate);
   document.fonts.ready.then(invalidate);
+  const panels = new ResizeObserver(invalidate);
+  panels.observe(panel);
+  panels.observe(drawer);
 
   function update3DMapPins() {
     if (!visible || document.body.classList.contains('immersive-clean')) return;
@@ -114,18 +120,46 @@ export function setupMapPins(camera, spots, select) {
     if (dirty) {
       for (const pin of pins) pin.el.hidden = false;
       for (const pin of pins) pin.width = pin.el.offsetWidth;
-      pins.sort((a, b) => Number(b.id === activeId) - Number(a.id === activeId) || a.order - b.order);
+      pins.sort((a, b) => a.order - b.order);
       dirty = false;
     }
 
     const compact = innerWidth <= 700 || innerHeight <= 550;
+    // Increase label spacing only at city scale on smaller screens.
+    const sparse = compact && all && !activeId && camera.position.y > 460;
+    const height = sparse ? 45 : compact ? 29 : 31;
+    // Project first so earlier labels also avoid later landmarks.
+    projected.length = 0;
+    for (const pin of [...pins, ...details]) {
+      // A guide owns its local annotations, including while its camera is moving.
+      const distance = camera.position.distanceToSquared(pin.pos);
+      if (
+        (activeId && pin.owner !== activeId) ||
+        (!activeId && !all && !Number.isFinite(pin.order)) ||
+        (pin.wall && behindWall(camera.position, pin.pos, pin.wall)) ||
+        (!pin.id && distance > (activeId ? 310 : 170) ** 2) ||
+        (pin.id && camera.position.y < 100 && distance > 330 ** 2)
+      ) {
+        if (!pin.el.hidden) pin.el.hidden = true;
+        continue;
+      }
+      point.copy(pin.pos).applyMatrix4(projection);
+      if (Math.abs(point.z) > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1) {
+        if (!pin.el.hidden) pin.el.hidden = true;
+        continue;
+      }
+      pin.x = Math.round(((1 + point.x) * innerWidth) / 2);
+      pin.y = Math.round(((1 - point.y) * innerHeight) / 2);
+      projected.push(pin);
+    }
     const place = labelLayout(
       innerWidth,
       innerHeight,
-      innerHeight <= 550 ? 65 : compact ? 104 : 118,
-      compact ? 147 : 113,
+      innerHeight <= 550 ? 65 : compact ? (activeId ? 120 : 78) : 118,
+      compact || innerWidth <= 1020 ? 147 : 113,
       [
         ...(activeId ? [drawer.getBoundingClientRect()] : []),
+        ...(!panel.classList.contains('panel-hidden-left') ? [panel.getBoundingClientRect()] : []),
         {
           left: innerWidth - (compact ? 61 : 91),
           right: innerWidth,
@@ -133,30 +167,18 @@ export function setupMapPins(camera, spots, select) {
           bottom: innerHeight * 0.44 + 157,
         },
       ],
+      projected,
     );
-    for (const pin of [...pins, ...details]) {
-      // A guide owns its local annotations, including while its camera is moving.
-      const distance = camera.position.distanceToSquared(pin.pos);
-      if (
-        (activeId && pin.owner !== activeId) ||
-        (pin.wall && behindWall(camera.position, pin.pos, pin.wall)) ||
-        (!pin.id && distance > (activeId ? 310 : 170) ** 2) ||
-        (pin.id && camera.position.y < 100 && distance > 330 ** 2)
-      ) {
-        pin.el.hidden = true;
-        continue;
-      }
-      point.copy(pin.pos).applyMatrix4(projection);
-      const x = Math.round(((1 + point.x) * innerWidth) / 2);
-      const y = Math.round(((1 - point.y) * innerHeight) / 2);
-      const pos = Math.abs(point.z) <= 1 && place(x, y, pin.width, compact ? 29 : 31);
-      positionLabel(pin.el, pos, x, y);
+    for (const { el, x, y, width } of projected) {
+      positionLabel(el, place(x, y, width + (sparse ? 14 : 0), height), x, y);
     }
   }
 
   return {
     update3DMapPins,
-    updatePinRouteBadges(stops) {
+    updatePinRouteBadges(stops, showAll) {
+      all = showAll;
+      container.classList.toggle('all-spots', all);
       for (const pin of pins) {
         const index = stops.indexOf(pin.id);
         pin.order = index < 0 ? Infinity : index;

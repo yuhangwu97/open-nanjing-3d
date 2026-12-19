@@ -406,6 +406,7 @@ export function addRiverLife(parent, ctx, plaque) {
     gold.emissiveIntensity = 0.08 + 1.19 * night;
     lamp.emissiveIntensity = 0.18 + night * 1.55;
     amber.emissiveIntensity = 0.04 + night * 0.73;
+    if (ctx.streets) return;
     // Schedule passing boats on the same timeline so pausing, dragging and
     // replaying keep the temple gate and the dragon wall clear at each stop.
     const phase = ctx.cruise == null ? elapsed * 0.0105 + 0.1 : 0.256 + ctx.cruise * 0.3;

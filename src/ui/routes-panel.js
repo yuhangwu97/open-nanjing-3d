@@ -1,4 +1,34 @@
 import * as THREE from 'three';
+import { viewLabel } from './guide-drawer.js';
+
+const normalize = (text) => text.normalize('NFKC').toLowerCase().trim();
+
+function searchSpots(spots, query) {
+  const matches = [];
+  const terms = query.split(/\s+/);
+  for (const spot of Object.values(spots)) {
+    const name = normalize(spot.name);
+    const tags = normalize([spot.badge, ...spot.tags].join(' '));
+    const views = spot.subViews.map((view, index) => {
+      const label = normalize(viewLabel(view));
+      const keywords = [label, ...(view.aliases || [])].map(normalize);
+      return { index, keywords };
+    });
+    const hits = views.filter(({ keywords }) =>
+      terms.every((term) => name.includes(term) || keywords.some((word) => word.includes(term))) &&
+      terms.some((term) => keywords.some((word) => word.includes(term))),
+    );
+    const exact = hits.find(({ keywords }) => keywords.includes(query));
+    if (exact || (hits.length && !name.includes(query))) {
+      for (const hit of exact ? [exact] : hits) {
+        matches.push({ id: spot.id, view: hit.index, rank: exact ? 0 : 2 });
+      }
+    } else if (terms.every((term) => name.includes(term) || tags.includes(term))) {
+      matches.push({ id: spot.id, rank: name.includes(query) ? 1 : 3 });
+    }
+  }
+  return matches.sort((a, b) => a.rank - b.rank);
+}
 
 export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview, ctx, closeGuide) {
   const routeCurveGroup = new THREE.Group();
@@ -110,28 +140,27 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
 
     document.getElementById('route-badge').textContent = stops.length + ' 站';
     renderStops();
-    ctx.updatePinRouteBadges(stops);
+    ctx.updatePinRouteBadges(stops, routeId === 'all');
   }
 
   function renderStops() {
-    const query = search.value.trim().toLowerCase();
+    const query = normalize(search.value);
     const route = ROUTES_DB[currentRouteId];
-    const stops = query ? Object.values(SPOTS_DB).filter(spot =>
-      [spot.name, spot.badge, ...spot.tags].join(' ').toLowerCase().includes(query)
-    ).sort((a, b) => Number(b.name.includes(query)) - Number(a.name.includes(query)))
-      .map(spot => spot.id) : route.stops;
+    const stops = query ? searchSpots(SPOTS_DB, query) : route.stops.map(id => ({ id }));
     document.getElementById('route-title').textContent = query ? '全城搜索' :
       currentRouteId === 'all' ? '南京地标' : route.title.slice(route.title.indexOf(' ') + 1);
     document.getElementById('route-subtitle').textContent = query ?
-      (stops.length ? '找到 ' + stops.length + ' 个地标' : '没找到，试试「长江」或「中山陵」') :
+      (stops.length ? '找到 ' + stops.length + ' 个结果' : '没找到，试试「长江」或「中山陵」') :
       '选择地标，飞往现场查看机位与攻略';
     document.getElementById('route-tip').innerHTML = query || currentRouteId === 'all' ? '' : route.tip;
     list.replaceChildren();
-    stops.forEach((id, i) => {
+    stops.forEach(({ id, view }, i) => {
       const spot = SPOTS_DB[id];
       const item = document.createElement('button');
-      item.innerHTML = `<b>${i + 1}</b><span>${spot.name}<small>${spot.duration} · ${spot.badge}</small></span>`;
-      item.onclick = () => onSelectSpot(id);
+      const detail = view === undefined ? spot.duration + ' · ' + spot.badge :
+        '直达机位 · ' + viewLabel(spot.subViews[view]);
+      item.innerHTML = `<b>${i + 1}</b><span>${spot.name}<small>${detail}</small></span>`;
+      item.onclick = () => onSelectSpot(id, view);
       list.append(item);
     });
     routePanelEl.scrollTop = 0;
@@ -139,8 +168,18 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
 
   search.addEventListener('input', renderStops);
   search.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.isComposing) list.firstElementChild?.click();
-
+    if (e.isComposing) return;
+    if (e.key === 'Enter') list.firstElementChild?.click();
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      list.firstElementChild?.focus();
+    }
+  });
+  list.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    if (e.key === 'ArrowUp') (e.target.previousElementSibling || search).focus();
+    else e.target.nextElementSibling?.focus();
   });
 
   for (const tab of tabs) {
@@ -179,11 +218,10 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
 
   if (ctx && ctx.addUpdater) {
     ctx.addUpdater((dt, elapsed) => {
-      if (routeCurveGroup.visible && activeRouteCurve && routePulseMeshes.length > 0) {
+      if (!ctx.streets && routeCurveGroup.visible && activeRouteCurve && routePulseMeshes.length > 0) {
         routePulseMeshes.forEach(item => {
           const u = (item.offset + elapsed * 0.075) % 1.0;
-          const pt = activeRouteCurve.getPointAt(u);
-          item.mesh.position.copy(pt);
+          activeRouteCurve.getPointAt(u, item.mesh.position);
         });
       }
     });

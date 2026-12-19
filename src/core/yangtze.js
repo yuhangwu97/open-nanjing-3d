@@ -402,6 +402,8 @@ export function buildYangtzeRiver(scene, mats, ctx) {
         lakeShimmerTex.offset.y = Math.cos(elapsed * 0.5) * 0.03;
       }
 
+      // Street landmarks share the water textures, but not the atlas boats or glints.
+      if (ctx.streets) return;
       if (yangtzeSparkleGeo && yangtzeSparkleData.length > 0) {
         const spArr = yangtzeSparkleGeo.attributes.position.array;
         for (let i = 0; i < yangtzeSparkleData.length; i++) {

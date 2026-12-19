@@ -1,10 +1,11 @@
 import { Vector3, Matrix4 } from 'three';
 import { destinations } from '../data/destinations.js';
-import { SCALE } from '../core/streets.js';
+import { SCALE } from '../core/street-coordinates.js';
 import { labelLayout, positionLabel } from './label-layout.js';
 
 export function streetLabels(names, locate) {
   const root = document.getElementById('street-labels');
+  const labels = document.createDocumentFragment();
   const items = destinations.map((place) => {
     const node = document.createElement('button');
     node.innerHTML = '<i class="leader"></i><span></span>';
@@ -14,7 +15,7 @@ export function streetLabels(names, locate) {
     node.onclick = () => locate(place.name);
     node.classList.toggle('model', !!place.id);
     node.classList.toggle('water', !!place.water);
-    root.append(node);
+    labels.append(node);
     return { node, place };
   });
   // Only create DOM nodes for visible road names. Use the halfway point by
@@ -22,7 +23,7 @@ export function streetLabels(names, locate) {
   const segments = [];
   const selectedRoad = document.createElement('span');
   selectedRoad.className = 'located-road';
-  root.append(selectedRoad);
+  labels.append(selectedRoad);
   for (const [name, ...line] of names) {
     let len = 0;
     for (let i = 2; i < line.length; i += 2)
@@ -56,6 +57,7 @@ export function streetLabels(names, locate) {
   const invalidate = () => {
     dirty = true;
   };
+  root.replaceChildren(labels);
   window.addEventListener('resize', invalidate);
   document.fonts.ready.then(invalidate);
   const regions = {
@@ -157,14 +159,12 @@ export function streetLabels(names, locate) {
     }
     const shown = new Set(selected ? [selected.name] : []);
     let count = 0;
-    if (altitude <= 1020 && altitude >= 18 && !(selected?.eye && altitude < 55))
+    if (altitude <= 1020 && altitude >= 18 && !(selected?.eye && altitude < 55)) {
+      const radiusSq = (altitude * 3) ** 2;
       for (const road of roads) {
-        if (shown.has(road.name)) continue;
-        if (
-          Math.hypot(road.x * SCALE - camera.position.x, road.z * SCALE - camera.position.z) >
-          altitude * 3
-        )
-          continue;
+        const dx = road.x * SCALE - camera.position.x;
+        const dz = road.z * SCALE - camera.position.z;
+        if (dx * dx + dz * dz > radiusSq || shown.has(road.name)) continue;
         const pt = project(road, 0.5);
         if (!pt) continue;
         const pos = placeLabel(pt.x, pt.y, Math.max(60, road.name.length * 12 + 12), 23, false);
@@ -180,6 +180,9 @@ export function streetLabels(names, locate) {
         positionLabel(label, pos);
         if (count >= (mobile ? 10 : 28)) break;
       }
-    for (let i = count; i < roadLabels.length; i++) roadLabels[i].hidden = true;
+    }
+    for (let i = count; i < roadLabels.length; i++) {
+      if (!roadLabels[i].hidden) roadLabels[i].hidden = true;
+    }
   };
 }

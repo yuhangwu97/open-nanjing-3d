@@ -20,7 +20,7 @@ small { display:block; font-size:11px; font-weight:500; letter-spacing:1px }
 #route-badge { font-size:12px; opacity:.7 }
 .seasons,.tools { padding:5px; gap:1px }
 .seasons button { padding:9px 14px }
-.active,.active:hover,#btn-next-spot,#btn-walk-toggle { background:var(--pine); color:white }
+.active,.active:hover,.subview-btn[aria-pressed="true"],#btn-next-spot,#btn-walk-toggle { background:var(--pine); color:white }
 .tools { right:var(--gap); top:44%; transform:translateY(-50%); font-size:12px }
 .tools button { flex-direction:column; gap:3px; width:100%; padding:11px 9px }
 .tools svg { width:20px }
@@ -62,13 +62,23 @@ li,p { margin:6px 0; font-size:13px; line-height:1.75 }
 .map-pin.local span { color:white; background:#16463fe6; padding:4px 10px }
 .map-pin.active span,.map-pin:hover span { background:var(--red); color:white }
 .map-pin b,#route-steps-list b { width:21px; height:21px; display:grid; place-items:center; flex:none; border-radius:50%; background:var(--pine); color:#fff; font-size:11px }
+.all-spots .map-pin b { background:#e0ebe3; color:var(--pine) }
 #btn-exit-immersive { top:12px; right:12px; padding:9px 15px }
 .hidden,.panel-hidden-left,.panel-hidden-right,.immersive-clean :is(#top-header,#routes,aside,.tools,#map-pins-container) { display:none!important }
 #loading { left:50%; top:50%; transform:translate(-50%,-50%); padding:16px 24px }
-@media(max-width:960px) {
+#loading[role=alert] { width:min(360px,90vw); line-height:1.8 }
+#loading button { background:var(--pine); color:white; margin-top:12px; width:100% }
+body:has(#loading[role=alert]) > :not(#loading) { display:none!important }
+@media(max-width:1020px) {
   .route-pill { padding:10px; gap:6px; font-size:14px }
   .route-pill svg { width:33px }
   #routes { gap:6px }
+}
+@media(max-width:760px) {
+  #routes { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(3px,1vw,7px); padding-inline:2vw }
+  .route-pill { flex-direction:column; font-size:clamp(11px,3vw,14px); gap:3px; padding:7px 0; border-radius:13px }
+  .route-pill svg { width:28px; height:23px }
+  .route-pill small { display:none }
 }
 @media(max-width:700px),(max-height:550px) {
   .brand { padding:6px; gap:5px }
@@ -81,6 +91,8 @@ li,p { margin:6px 0; font-size:13px; line-height:1.75 }
   .tools button { padding:7px 5px }
   .map-pin { font-size:12px }
   .map-pin-inner { padding:4px 8px 4px 4px }
+  .all-spots button .map-pin-inner { padding:5px 9px }
+  .all-spots .map-pin b { display:none }
   aside,#guide-drawer { top:auto; left:12px; right:12px; bottom:12px; width:auto; max-height:48dvh; padding:13px }
   #route-panel { top:76px; bottom:auto; max-height:calc(100dvh - 162px) }
   body:has(#guide-drawer:not(.panel-hidden-right)) #routes { display:none }
@@ -163,10 +175,10 @@ body:not(.streets) :is(.street-bar,.street-foot,.attribution),body:not(.walking)
 }
 @media(max-width:700px){
   #top-header { align-items:flex-start }
-  .seasons { flex-wrap:wrap; max-width:156px; justify-content:center; gap:0 }
+  .seasons button:not(#climate-toggle) { display:none }
   .seasons button { padding:6px; font-size:12px }
-  #climate-toggle { width:100% }
-  #climate { top:94px }
+  #climate-toggle { padding:8px 11px }
+  #climate { top:69px }
   #mini-map { width:96px }
   .street-bar,.walk-head,#street-search { padding:3px; font-size:12px; gap:0 }
   #street-name { width:21vw }
@@ -177,7 +189,7 @@ body:not(.streets) :is(.street-bar,.street-foot,.attribution),body:not(.walking)
   .walk-head button { flex:none }
   #here { text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
   .attribution { font-size:9px }
-  #route-panel { top:100px; max-height:calc(100dvh - 194px) }
+  #route-panel { top:72px; max-height:calc(100dvh - 160px) }
 }
 @media(max-height:550px){
   #climate { top:69px; max-height:calc(100dvh - 80px); overflow:auto }
@@ -199,12 +211,13 @@ body:not(.streets) #street-labels,.walking #street-labels { display:none }
 #street-labels > span.located-road { color:white; background:var(--pine); padding:5px 12px; border-radius:18px; font-size:13px; text-shadow:none }
 #street-labels > span { color:#244644; text-shadow:0 0 3px white,1px 1px white,-1px -1px white; font-size:11px }
 @media(max-width:700px) {
-  body:has(#guide-drawer:not(.panel-hidden-right)) .tools {top:98px}
   #photo-strip { gap:1px }
 }
 
-.weather-cycle { display:flex; align-items:center; gap:6px; margin-top:12px; font-size:13px }
-#auto-weather { accent-color:var(--pine); width:16px; height:16px }
+.weather-cycle,.quality-option { display:flex; align-items:center; gap:6px; margin-top:12px; font-size:13px; cursor:pointer }
+#climate [type=checkbox] { accent-color:var(--pine); width:16px; height:16px }
+.quality-option { border-top:1px solid var(--edge); padding-top:12px; font-weight:600 }
+.quality-option small { letter-spacing:0; color:#57716b; font-size:12px }
 
 #guide-actions { display:flex; gap:6px }
 #guide-actions button { flex:1; background:#1646350c; margin-top:12px }

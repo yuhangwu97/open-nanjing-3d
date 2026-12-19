@@ -7,10 +7,9 @@ import { bounds, inMap, mergeBanks } from '../data/banks.js';
 import { areas, destinations, findPlace } from '../data/destinations.js';
 import { setMode } from './mode.js';
 import { stations, stationLabel } from '../data/metro.js';
-import { streetLabels } from './street-labels.js';
 import { places, bearing } from '../data/places.js';
 import * as THREE from 'three';
-import { closest, makeStreets, SCALE } from '../core/streets.js';
+import { closest, SCALE } from '../core/street-coordinates.js';
 
 const el = (id) => document.getElementById(id);
 const center = places[0];
@@ -48,6 +47,8 @@ export function setupExplore(ctx, sandbox, prepare) {
     () => ctx.sound.bell(),
   );
   let nearby = [],
+    nearbyNames = [],
+    mapDirty = true,
     mapX = Infinity,
     mapZ = Infinity;
   const map = el('mini-map').getContext('2d');
@@ -61,18 +62,20 @@ export function setupExplore(ctx, sandbox, prepare) {
     exitName,
     streetMode = null;
   const excursion = el('station-trip');
+  function showStreets(show) {
+    scene.remove(show ? sandbox : world.group);
+    scene.add(show ? world.group : sandbox);
+  }
   function pauseForCruise() {
     if (!walking) return;
     cycle.hide();
     reset();
     active = walking = false;
-    world.group.visible = false;
-    sandbox.visible = true;
+    showStreets(false);
     document.body.classList.remove('streets', 'walking');
     return () => {
       active = walking = true;
-      world.group.visible = true;
-      sandbox.visible = false;
+      showStreets(true);
       controls.enabled = false;
       document.body.classList.add('streets', 'walking');
     };
@@ -120,38 +123,44 @@ export function setupExplore(ctx, sandbox, prepare) {
   }
   target.onclick = faceTarget;
 
-  async function load() {
-    if (world) return;
-    if (!pending)
-      pending = Promise.all(
+  function load() {
+    const controller = new AbortController();
+    pending = Promise.all([
+      import('../core/streets.js'),
+      import('./street-labels.js'),
+      Promise.all(
         ['nanjing', 'jiangbei', 'south'].map(async (name) => {
-          const r = await fetch('./map/' + name + '.json');
+          const r = await fetch('./map/' + name + '.json', { signal: controller.signal });
           if (!r.ok) throw Error('map ' + r.status);
           return r.json();
         }),
-      )
-        .then((extracts) => mergeBanks(...extracts))
-        .then((data) => {
-          world = makeStreets(data, ctx.landmarks);
-          world.labels = streetLabels(data.names, (name) => {
-            input.value = name;
-            el('street-search').requestSubmit();
-          });
-          world.group.visible = false;
-          scene.add(world.group);
-          const options = document.createDocumentFragment();
-          for (const name of new Set([
-            ...Object.values(areas).map((area) => area.name),
-            ...destinations.flatMap((p) => [p.name, ...(p.aliases || [])]),
-            ...world.names.map((l) => l[0]),
-          ])) {
-            const option = document.createElement('option');
-            option.value = name;
-            options.append(option);
-          }
-          el('street-options').append(options);
-        })
-        .finally(() => (pending = null));
+      ),
+    ])
+      .then(([{ makeStreets }, { streetLabels }, extracts]) => {
+        const data = mergeBanks(...extracts);
+        const nextWorld = makeStreets(data, ctx.landmarks);
+        const options = document.createDocumentFragment();
+        for (const name of new Set([
+          ...Object.values(areas).map((area) => area.name),
+          ...destinations.flatMap((p) => [p.name, ...(p.aliases || [])]),
+          ...nextWorld.names.map((l) => l[0]),
+        ])) {
+          const option = document.createElement('option');
+          option.value = name;
+          options.append(option);
+        }
+        nextWorld.labels = streetLabels(data.names, (name) => {
+          input.value = name;
+          el('street-search').requestSubmit();
+        });
+        el('street-options').replaceChildren(options);
+        world = nextWorld;
+      })
+      .catch((err) => {
+        controller.abort();
+        throw err;
+      })
+      .finally(() => (pending = null));
     return pending;
   }
   function lens(fov, near) {
@@ -194,7 +203,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     status.hidden = false;
     status.textContent = '正在加载南京路网…';
     try {
-      await load();
+      if (!world) await load();
     } catch (err) {
       console.error(err);
       status.textContent = '路网加载失败，请重试';
@@ -210,8 +219,7 @@ export function setupExplore(ctx, sandbox, prepare) {
       min: controls.minDistance,
       max: controls.maxDistance,
     };
-    sandbox.visible = false;
-    world.group.visible = true;
+    showStreets(true);
     active = true;
     document.body.classList.add('streets');
     input.value = place?.name || '';
@@ -236,8 +244,7 @@ export function setupExplore(ctx, sandbox, prepare) {
     markArea(null);
     setMode(null);
     active = false;
-    world.group.visible = false;
-    sandbox.visible = true;
+    showStreets(false);
     document.body.classList.remove('streets');
     lens(40, 1);
     controls.minDistance = previous.min;
@@ -373,7 +380,27 @@ export function setupExplore(ctx, sandbox, prepare) {
   }
   function updateMap() {
     const { x, z } = loc;
-    const street = closest(world.names, x, z);
+    // The inset extends 184 m in each direction, and the road label only
+    // needs a 75 m radius. Both fit in the same 300 m window after an 85 m move.
+    if (Math.hypot(mapX - x, mapZ - z) > 85) {
+      mapX = x;
+      mapZ = z;
+      function inWindow(line) {
+        for (let j = 3; j < line.length; j += 2) {
+          if (
+            Math.max(line[j - 2], line[j]) >= x - 300 &&
+            Math.min(line[j - 2], line[j]) <= x + 300 &&
+            Math.max(line[j - 1], line[j + 1]) >= z - 300 &&
+            Math.min(line[j - 1], line[j + 1]) <= z + 300
+          )
+            return true;
+        }
+        return false;
+      }
+      nearby = world.roads.filter(inWindow);
+      nearbyNames = world.names.filter(inWindow);
+    }
+    const street = closest(nearbyNames, x, z);
     const park = siteAt(x, z);
     const climbed = el('climbed');
     climbed.hidden = selected?.id !== 'zhongshan' || park?.p !== selected || Math.abs(park.x) > 13;
@@ -406,22 +433,6 @@ export function setupExplore(ctx, sandbox, prepare) {
     }
     map.lineCap = 'round';
     // Include paths and unnamed lanes around parks, even when no road has a label.
-    if (Math.hypot(mapX - x, mapZ - z) > 85) {
-      mapX = x;
-      mapZ = z;
-      nearby = world.roads.filter((line) => {
-        for (let j = 3; j < line.length; j += 2) {
-          if (
-            Math.max(line[j - 2], line[j]) >= x - 300 &&
-            Math.min(line[j - 2], line[j]) <= x + 300 &&
-            Math.max(line[j - 1], line[j + 1]) >= z - 300 &&
-            Math.min(line[j - 1], line[j + 1]) <= z + 300
-          )
-            return true;
-        }
-        return false;
-      });
-    }
     for (const line of nearby) {
       map.beginPath();
       for (let i = 1; i < line.length; i += 2) {
@@ -681,8 +692,10 @@ export function setupExplore(ctx, sandbox, prepare) {
     if (selected?.walk)
       direction.style.transform = 'rotate(' + (bearing(destination(), loc).yaw - yaw) + 'rad)';
     arrow.style.transform = 'rotate(' + yaw + 'rad)';
-    if (elapsed - lastUpdate > 0.28) {
+    if (moved > 0) mapDirty = true;
+    if (lastUpdate < 0 || (mapDirty && elapsed - lastUpdate > 0.28)) {
       lastUpdate = elapsed;
+      mapDirty = false;
       updateMap();
     }
   }

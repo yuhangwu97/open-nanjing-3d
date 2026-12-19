@@ -62,16 +62,20 @@ export function setupMetro(explore) {
   const play = get('play'),
     land = get('land'),
     summary = get('summary');
-  drawMap(svg);
-  const train = get('train');
-  const ordered = Object.keys(stations).sort((a, b) => a.localeCompare(b, 'zh-CN'));
-  for (const select of [from, to]) {
-    ordered.forEach((name) => select.add(new Option(name, name)));
-    select.onchange = refresh;
+  let train;
+  from.onchange = to.onchange = refresh;
+  function initMap() {
+    if (train) return;
+    drawMap(svg);
+    const ordered = Object.keys(stations).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    for (const select of [from, to]) {
+      select.replaceChildren(...ordered.map((name) => new Option(name, name)));
+    }
+    get('lines').innerHTML = lines
+      .map((l) => `<span style="--line:${l.color}">${l.id} 号线</span>`)
+      .join('');
+    train = get('train');
   }
-  get('lines').innerHTML = lines
-    .map((l) => `<span style="--line:${l.color}">${l.id} 号线</span>`)
-    .join('');
   let steps = [],
     progress = 0,
     running = false,
@@ -229,6 +233,7 @@ export function setupMetro(explore) {
   };
   function open() {
     if (modal.open) return;
+    initMap();
     from.value = nearestStation(explore.location);
     to.value = from.value === '夫子庙' ? '新街口' : '夫子庙';
     refresh();

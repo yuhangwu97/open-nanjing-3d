@@ -42,7 +42,7 @@
   body:has(aside:not(.panel-hidden-left,.panel-hidden-right)) .modes { display:none }
 }
 @media(max-width:700px){
-  .modes {bottom:84px;font-size:clamp(11px,3.4vw,13px)}
+  .modes {bottom:calc(70px + max(12px,env(safe-area-inset-bottom)));font-size:clamp(11px,3.4vw,13px)}
   .modes button {padding:9px 1.35vw}
   .street-foot {padding:5px;gap:2px}
   .street-foot button {padding:7px}
@@ -81,4 +81,7 @@
   .streets .street-presets { display:flex; margin-bottom:10px }
   .street-presets button { flex:1 }
   .street-presets button.active { background:var(--pine); color:white }
+}
+@media(max-width:700px) {
+  .street-presets { display:flex; margin-bottom:10px }
 }

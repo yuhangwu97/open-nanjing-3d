@@ -46,10 +46,20 @@ scene.fog = new THREE.FogExp2(0xffe3c1, 0.00027);
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 4500);
 camera.position.set(10, 810, 1180);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const loading = document.getElementById('loading');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+} catch (error) {
+  const retry = document.createElement('button');
+  retry.textContent = '重新加载';
+  retry.onclick = () => location.reload();
+  loading.setAttribute('role', 'alert');
+  loading.textContent = '无法启动三维地图。请确认浏览器支持 WebGL 2，并已开启硬件加速。';
+  loading.append(retry);
+  throw error;
+}
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -75,6 +85,9 @@ let walkthroughCtrl = null;
 const ctx = {
   night: 0,
   cruise: null,
+  get streets() {
+    return explore.active;
+  },
   scene,
   camera,
   renderer,
@@ -101,7 +114,25 @@ controls.addEventListener('start', () => {
 // ============================================================================
 // 3. 构建核心环境、地形、水系与交通
 // ============================================================================
-setupLighting(scene,camera);
+const { sunLight } = setupLighting(scene, camera);
+const performanceMode = document.getElementById('performance-mode');
+function applyQuality() {
+  const fast = performanceMode.checked;
+  sunLight.castShadow = renderer.shadowMap.enabled = !fast;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, fast ? 1 : 2));
+}
+// Keep the preference on this device. Private browsing may block storage.
+const qualityKey = 'open-nanjing-3d:performance';
+try {
+  performanceMode.checked = localStorage.getItem(qualityKey) === 'on';
+} catch { /* Use the default quality. */ }
+performanceMode.onchange = () => {
+  applyQuality();
+  try {
+    localStorage.setItem(qualityKey, performanceMode.checked ? 'on' : 'off');
+  } catch { /* The current session can still switch quality. */ }
+};
+applyQuality();
 const sandbox=new THREE.Group();
 scene.add(sandbox);
 buildSandboxTableBase(sandbox, mats);
@@ -152,7 +183,7 @@ buildAtlas(ROUTES_DB);
 pinsCtrl = setupMapPins(camera, SPOTS_DB, (spotId, viewIdx) => {
   selectSpotAndOpenGuide(spotId, viewIdx);
 });
-ctx.updatePinRouteBadges = (stops) => pinsCtrl.updatePinRouteBadges(stops);
+ctx.updatePinRouteBadges = (stops, all) => pinsCtrl.updatePinRouteBadges(stops, all);
 
 guideCtrl = setupGuideDrawer(SPOTS_DB, (camPos, camLook) => {
   flyToCamera(camPos, camLook);
@@ -165,7 +196,7 @@ routesCtrl = setupRoutes(
   sandbox,
   SPOTS_DB,
   ROUTES_DB,
-  (spotId) => selectSpotAndOpenGuide(spotId),
+  selectSpotAndOpenGuide,
   goToFullSandboxOverview,
   ctx,
   () => guideCtrl.setGuideDrawerOpen(false)
@@ -286,10 +317,11 @@ window.addEventListener('resize', () => {
 
 // 初始化默认全览路线并启动主循环
 routesCtrl.rebuild3DRouteSpline('all');
-const initialSpot = new URLSearchParams(location.search).get('spot');
-if (Object.hasOwn(SPOTS_DB, initialSpot)) selectSpotAndOpenGuide(initialSpot);
+const params = new URLSearchParams(location.search);
+const initialSpot = params.get('spot');
+if (Object.hasOwn(SPOTS_DB, initialSpot)) selectSpotAndOpenGuide(initialSpot, Number(params.get('camera')) - 1);
 else goToFullSandboxOverview();
-const mode = new URLSearchParams(location.search).get('mode');
+const mode = params.get('mode');
 if (mode === 'cruise') cruise.start();
 if (mode === 'metro') metro.open();
 if (mode === 'avenue') explore.avenue();
@@ -297,11 +329,10 @@ if (mode === 'market') explore.market();
 if (['center', 'jiangbei', 'yuhuatai', 'jiangning'].includes(mode)) explore.region(mode);
 if (mode === 'ride') explore.ride();
 if (mode === 'walk') {
-  const params = new URLSearchParams(location.search);
   const site = walkSites.find((p) => p.id === params.get('site'));
   explore.enter(true, site, Number(params.get('view')));
 }
 animate();
-document.getElementById('loading').remove();
+loading.remove();
 
 console.log('🌟 Open Nanjing 3D (南京全域景点 3D 沙盘) 初始化成功！欢迎在 GitHub 提交 PR 共建更多金陵地标。');

@@ -18,7 +18,7 @@ export function setupFraming(camera) {
       y = h - height / 2;
     } else if (w <= 700) {
       width = w - 24;
-      height = rect.top - 145;
+      height = rect.top - 120;
       x = w / 2;
       y = rect.top - height / 2;
     } else {

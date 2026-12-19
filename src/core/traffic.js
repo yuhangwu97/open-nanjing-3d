@@ -1,6 +1,104 @@
 import * as THREE from 'three';
-import { mats } from './materials.js';
-import { ZX_OFFSET_X, CITY_ROAD_SEGMENTS } from './constants.js';
+import { CITY_ROAD_SEGMENTS } from './constants.js';
+
+function buildActorBatches(group, mats, vehicles, pedestrians) {
+  const batches = [];
+  function batch(name, geometry, material, count, castShadow = false) {
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    mesh.name = name;
+    mesh.castShadow = castShadow;
+    // A sphere derived from the current poses could cull a later position on the route.
+    mesh.frustumCulled = false;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    group.add(mesh);
+    batches.push(mesh);
+    return mesh;
+  }
+
+  const busCount = vehicles.filter((vehicle) => vehicle.isBus).length;
+  const carCount = vehicles.length - busCount;
+  const paint = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.4 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2, metalness: 0.8 });
+  const carParts = [
+    batch('car bodies', new THREE.BoxGeometry(1.45, 0.58, 3).translate(0, 0.48, 0), paint, carCount),
+    batch('car cabins', new THREE.BoxGeometry(1.25, 0.48, 1.65).translate(0, 0.92, -0.15), glass, carCount),
+  ];
+  const busParts = [
+    batch('bus bodies', new THREE.BoxGeometry(1.7, 1.35, 4.6).translate(0, 0.85, 0), paint, busCount, true),
+    batch(
+      'bus windows',
+      new THREE.BoxGeometry(1.76, 0.55, 4.1).translate(0, 1.05, 0),
+      mats.warmWindowGlow,
+      busCount,
+    ),
+    batch(
+      'bus roof units',
+      new THREE.BoxGeometry(1.2, 0.22, 2.4).translate(0, 1.62, 0),
+      mats.whiteMarble,
+      busCount,
+    ),
+  ];
+  const lightGeometry = new THREE.BoxGeometry(0.28, 0.18, 0.1);
+  const lightCount = vehicles.length * 2;
+  const headlights = batch('headlights', lightGeometry, new THREE.MeshBasicMaterial({ color: 0xfef08a }), lightCount);
+  const taillights = batch('taillights', lightGeometry, new THREE.MeshBasicMaterial({ color: 0xef4444 }), lightCount);
+  const lightOffsets = (z) => [-0.48, 0.48].map((x) => new THREE.Matrix4().makeTranslation(x, 0.52, z));
+  const carLights = { front: lightOffsets(1.52), rear: lightOffsets(-1.52) };
+  const busLights = { front: lightOffsets(2.32), rear: lightOffsets(-2.32) };
+
+  const heads = batch(
+    'pedestrian heads',
+    new THREE.SphereGeometry(0.28, 8, 8).translate(0, 1.28, 0),
+    new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 }),
+    pedestrians.length,
+  );
+  const torsos = batch(
+    'pedestrian clothes',
+    new THREE.CylinderGeometry(0.24, 0.34, 1.05, 8).translate(0, 0.55, 0),
+    new THREE.MeshStandardMaterial({ roughness: 0.6 }),
+    pedestrians.length,
+  );
+  const tint = new THREE.Color();
+  let carIndex = 0;
+  let busIndex = 0;
+  for (const vehicle of vehicles) {
+    vehicle.parts = vehicle.isBus ? busParts : carParts;
+    vehicle.lights = vehicle.isBus ? busLights : carLights;
+    vehicle.bodyIndex = vehicle.isBus ? busIndex++ : carIndex++;
+    vehicle.parts[0].setColorAt(vehicle.bodyIndex, tint.setHex(vehicle.color));
+  }
+  pedestrians.forEach((pedestrian, i) => torsos.setColorAt(i, tint.setHex(pedestrian.color)));
+
+  const lightMatrix = new THREE.Matrix4();
+  return (dt, elapsed) => {
+    for (let i = 0; i < vehicles.length; i++) {
+      const vehicle = vehicles[i];
+      const { mesh, parts, bodyIndex, lights } = vehicle;
+      vehicle.u = (vehicle.u + vehicle.speed * dt) % 1;
+      mesh.position.lerpVectors(vehicle.start, vehicle.end, vehicle.u);
+      mesh.updateMatrix();
+      for (const part of parts) part.setMatrixAt(bodyIndex, mesh.matrix);
+      for (let side = 0; side < 2; side++) {
+        const lightIndex = i * 2 + side;
+        headlights.setMatrixAt(lightIndex, lightMatrix.multiplyMatrices(mesh.matrix, lights.front[side]));
+        taillights.setMatrixAt(lightIndex, lightMatrix.multiplyMatrices(mesh.matrix, lights.rear[side]));
+      }
+    }
+    for (let i = 0; i < pedestrians.length; i++) {
+      const pedestrian = pedestrians[i];
+      const { mesh } = pedestrian;
+      pedestrian.u += pedestrian.dir * pedestrian.speed * dt;
+      if (pedestrian.u > 1) { pedestrian.u = 1; pedestrian.dir = -1; }
+      if (pedestrian.u < 0) { pedestrian.u = 0; pedestrian.dir = 1; }
+      mesh.position.lerpVectors(pedestrian.p1, pedestrian.p2, pedestrian.u);
+      mesh.position.y += Math.abs(Math.sin(elapsed * 7.5 + pedestrian.phase)) * 0.18;
+      mesh.updateMatrix();
+      heads.setMatrixAt(i, mesh.matrix);
+      torsos.setMatrixAt(i, mesh.matrix);
+    }
+    for (const mesh of batches) mesh.instanceMatrix.needsUpdate = true;
+  };
+}
 
 export function buildCityTrafficAndPedestrians(scene, mats) {
       const animatedCityCars = [];
@@ -62,39 +160,6 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
 
       // 2. 构建精致 3D 城市汽车与公交车模型，100% 严格行驶在 CITY_ROAD_SEGMENTS 机动车道内！
       const carPalette = [0xef4444, 0x3b82f6, 0xf59e0b, 0x10b981, 0xf8fafc, 0x8b5cf6, 0x06b6d4];
-      const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-      const taillightMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-      const cabinGlassMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2, metalness: 0.8 });
-
-      function createRoadVehicle(isBus, colorHex) {
-        const veh = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3, metalness: 0.4 });
-        if (isBus) {
-          const busBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.35, 4.6), bodyMat);
-          busBody.position.y = 0.85;
-          busBody.castShadow = true;
-          const busWin = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.55, 4.1), mats.warmWindowGlow);
-          busWin.position.y = 1.05;
-          const roofAc = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 2.4), mats.whiteMarble);
-          roofAc.position.y = 1.62;
-          veh.add(busBody, busWin, roofAc);
-        } else {
-          const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.58, 3.0), bodyMat);
-          chassis.position.y = 0.48;
-          const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.48, 1.65), cabinGlassMat);
-          cabin.position.set(0, 0.92, -0.15);
-          veh.add(chassis, cabin);
-        }
-        const halfL = isBus ? 2.32 : 1.52;
-        [-0.48, 0.48].forEach(lx => {
-          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.1), headlightMat);
-          hl.position.set(lx, 0.52, halfL);
-          const tl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.1), taillightMat);
-          tl.position.set(lx, 0.52, -halfL);
-          veh.add(hl, tl);
-        });
-        return veh;
-      }
 
       // 将 CITY_ROAD_SEGMENTS 与南京南站二层高架落客车道统一纳入机动车道发车系统
       const allMotorCorridors = [
@@ -111,16 +176,16 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
 
         for (let i = 0; i < cor.count; i++) {
           const forward = i % 2 === 0;
-          const isBus = i % 5 === 0;
-          const veh = createRoadVehicle(isBus, carPalette[(cIdx + i) % carPalette.length]);
+          const veh = new THREE.Group();
           const laneShift = rightVec.clone().multiplyScalar(forward ? cor.laneOffset : -cor.laneOffset);
           const startPos = cor.p1.clone().add(laneShift);
           const endPos = cor.p2.clone().add(laneShift);
           veh.rotation.y = forward ? rotFwd : rotBwd;
-          trafficGroup.add(veh);
 
           animatedCityCars.push({
             mesh: veh,
+            isBus: i % 5 === 0,
+            color: carPalette[(cIdx + i) % carPalette.length],
             start: forward ? startPos : endPos,
             end: forward ? endPos : startPos,
             u: (i / cor.count + cIdx * 0.13) % 1.0,
@@ -135,23 +200,7 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
       // (C) 古鸡鸣寺樱花大道人行道
       // (D) 中山陵墓道 (X = 522 / 528, Z = 16 ~ -24)
       // (E) 南京眼步行桥面及青奥步廊 (Z = 140)
-      const headGeo = new THREE.SphereGeometry(0.28, 8, 8);
-      const torsoGeo = new THREE.CylinderGeometry(0.24, 0.34, 1.05, 8);
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 });
       const clothColors = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b, 0xec4899, 0x8b5cf6, 0xf8fafc, 0x06b6d4];
-      const clothMats = clothColors.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
-
-      function createPedestrian(cIdx) {
-        const p = new THREE.Group();
-        const torso = new THREE.Mesh(torsoGeo, clothMats[cIdx % clothMats.length]);
-        torso.position.y = 0.55;
-        const head = new THREE.Mesh(headGeo, skinMat);
-        head.position.y = 1.28;
-        p.add(torso, head);
-        p.scale.setScalar(1.15);
-        return p;
-      }
-
       const pedestrianWalkways = [];
 
       // (A) 将每一条城市道路两侧的人行道 (offset = ±5.8m, Y = 0.28) 注册为严格的行人步道
@@ -199,11 +248,12 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
         const dirVec = wk.p2.clone().sub(wk.p1).normalize();
         const rightVec = new THREE.Vector3(-dirVec.z, 0, dirVec.x);
         for (let i = 0; i < wk.count; i++) {
-          const ped = createPedestrian(wIdx * 3 + i);
-          trafficGroup.add(ped);
+          const ped = new THREE.Group();
+          ped.scale.setScalar(1.15);
           const latShift = rightVec.clone().multiplyScalar(((i % 3) - 1) * 0.42);
           animatedPedestrians.push({
             mesh: ped,
+            color: clothColors[(wIdx * 3 + i) % clothColors.length],
             p1: wk.p1.clone().add(latShift),
             p2: wk.p2.clone().add(latShift),
             u: (i / wk.count + wIdx * 0.17) % 1.0,
@@ -214,29 +264,15 @@ export function buildCityTrafficAndPedestrians(scene, mats) {
         }
       });
 
+      const update = buildActorBatches(trafficGroup, mats, animatedCityCars, animatedPedestrians);
+      update(0, 0);
       scene.add(trafficGroup);
-      return { animatedCityCars, animatedPedestrians };
+      return { animatedCityCars, animatedPedestrians, update };
     }
 
 export function setupTraffic(scene, mats, ctx) {
-  const data = buildCityTrafficAndPedestrians(scene, mats);
-  if (ctx && ctx.addUpdater && data) {
-    ctx.addUpdater((dt, elapsed) => {
-      if (data.animatedCityCars) {
-        data.animatedCityCars.forEach(car => {
-          car.u = (car.u + car.speed * dt) % 1.0;
-          car.mesh.position.lerpVectors(car.start, car.end, car.u);
-        });
-      }
-      if (data.animatedPedestrians) {
-        data.animatedPedestrians.forEach(ped => {
-          ped.u += ped.dir * ped.speed * dt;
-          if (ped.u > 1.0) { ped.u = 1.0; ped.dir = -1; }
-          if (ped.u < 0.0) { ped.u = 0.0; ped.dir = 1; }
-          ped.mesh.position.lerpVectors(ped.p1, ped.p2, ped.u);
-          ped.mesh.position.y += Math.abs(Math.sin(elapsed * 7.5 + ped.phase)) * 0.18;
-        });
-      }
-    });
-  }
+  const { update } = buildCityTrafficAndPedestrians(scene, mats);
+  ctx?.addUpdater?.((dt, elapsed) => {
+    if (!ctx.streets) update(dt, elapsed);
+  });
 }
