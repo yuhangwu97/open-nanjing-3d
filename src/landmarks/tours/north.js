@@ -440,7 +440,15 @@ export const north = [
       ['栈道仰望', [-8, 3.8, 18], [-4, 12, -9]],
       ['多边形柱顶', [9, 35, -5], [5, 14, -11]],
       ['石林小课堂', [12.2, 3.7, 22.5], [11, 2.41, 10.2]],
-    ], create: model(basalt),
+    ],
+    create: model(({ base, group }) => {
+      // Keep the square display base in the atlas only. The street map
+      // supplies a curved clearing, a path and the actual park perimeter.
+      base(0x829452);
+      const forest = model(basalt)();
+      forest.name = 'street-model';
+      group.add(forest);
+    }),
   },
   {
     id: 'hongshan_zoo', name: '南京市红山森林动物园', district: '玄武区', icon: '🐼', height: 15,

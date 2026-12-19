@@ -255,8 +255,7 @@ function geologyPanel({ group, block, line, quad }) {
 }
 
 export function basalt(kit) {
-  const { base, tree, block, random, line, puff } = kit;
-  base(0x829452);
+  const { tree, block, random, line, puff } = kit;
   cliff(kit);
   pool(kit);
   // An interpretation stop interrupts the handrail of the viewing platform.

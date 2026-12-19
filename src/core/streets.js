@@ -429,8 +429,8 @@ export async function makeStreets(data, landmarks, progress = () => {}) {
     }
     model.position.set(p.x, 0.15, p.z);
     model.scale.setScalar(p.scale);
-    // Hide the atlas plinth just under the park, leaving the pond above it.
-    if (p.id === 'guizi_mountain') model.position.y = -.61 * p.scale;
+    // Set the foot of the columns on the clearing, below the pond surface.
+    if (p.id === 'guizi_mountain') model.position.y = -.6 * p.scale;
     if (p.angle) model.rotation.y = p.angle;
     if (p.id === 'zifeng') model.scale.set(1.8, p.scale, 1.8);
     if (p.id === 'citywall') model.scale.set(1.45, 2, 2);
