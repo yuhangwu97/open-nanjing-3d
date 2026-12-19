@@ -19,6 +19,7 @@ import { streetLife } from './street-life.js';
 import { stationEntrance } from './station.js';
 import { gardens, clearView } from './gardens.js';
 import { streetModels, occupies } from '../data/places.js';
+import { onCampus } from '../data/campuses.js';
 import { avenues } from './avenues.js';
 import * as THREE from 'three';
 import { facadeTexture } from './city.js';
@@ -179,10 +180,14 @@ const parks = { zhongshan: mausoleumPark, mingxiaoling: mingPark, meiling: villa
 
 // A mapped building can occupy a passage which is traversable in the new model.
 // Clear those footprints independently of pedestrian collision checks.
-function replacesBuilding(p, x, z) {
+function replacesBuilding(p, x, z, halfWidth, halfDepth) {
   if (p.clears) {
     if (Math.abs(x - p.x) > 1500 || Math.abs(z - p.z) > 900) return false;
     const local = toSite(p, x, z);
+    if (p.blocks) {
+      const c = Math.abs(Math.cos(p.angle)), s = Math.abs(Math.sin(p.angle));
+      return p.clears(local.x, local.z, halfWidth * c + halfDepth * s, halfWidth * s + halfDepth * c);
+    }
     return p.clears(local.x, local.z);
   }
   if (!parks[p.id]) return occupies(p, x, z);
@@ -244,7 +249,7 @@ function buildings(group, data, terrain) {
       streetModels.some(
         (p) =>
           p.id &&
-          (replacesBuilding(p, cx, cz) ||
+          (replacesBuilding(p, cx, cz, (maxX - minX) / 2, (maxZ - minZ) / 2) ||
             Math.hypot(
               p.x - THREE.MathUtils.clamp(p.x, minX, maxX),
               p.z - THREE.MathUtils.clamp(p.z, minZ, maxZ),
@@ -388,7 +393,7 @@ export function makeStreets(data, landmarks) {
   const groundAt = (x, z) => route.height(x, z) || parkHeight(x, z);
   const free = (x, z) =>
     inMap(x, z, 3) &&
-    (terrain(x, z) !== 1 || bridge.route.onDeck(x, z) || onQuay(x, z) || onLakePath(x, z)) &&
+    (terrain(x, z) !== 1 || bridge.route.onDeck(x, z) || onQuay(x, z) || onLakePath(x, z) || onCampus(x, z)) &&
     !route.railing(x, z) &&
     !inside(x, z) &&
     !occupyMarket(x, z) &&
@@ -399,20 +404,23 @@ export function makeStreets(data, landmarks) {
     entrance = displayEntrance(...args);
     return entrance?.yaw;
   }
-  const canopy = planeTrees(group, surface, free);
+  // Campus grounds supply their own avenues and planting, including over the
+  // street extract's small waterways. Keep generated street furniture outside.
+  const outside = (x, z) => !onCampus(x, z) && free(x, z);
+  const canopy = planeTrees(group, surface, outside);
   const signals = trafficSignals(group, surface);
-  const traffic = streetLife(group, surface, free, signals, groundAt);
-  const plantings = gardens(group, terrain, free);
+  const traffic = streetLife(group, surface, outside, signals, groundAt);
+  const plantings = gardens(group, terrain, outside);
   const shops = storefronts(
     group,
     surface,
-    (x, z) => terrain(x, z) === 0 && free(x, z) && signals.clear(x, z) && clearView(x, z),
+    (x, z) => terrain(x, z) === 0 && outside(x, z) && signals.clear(x, z) && clearView(x, z),
   );
   const passable = (x, z) => free(x, z) && !shops.inside(x, z);
   const streetscape = avenues(
     group,
     surface,
-    (x, z) => terrain(x, z) === 0 && free(x, z) && clearView(x, z) && signals.clear(x, z),
+    (x, z) => terrain(x, z) === 0 && outside(x, z) && clearView(x, z) && signals.clear(x, z),
   );
   let nearestCar;
   function detail(walking, x, z, night, summer, dt, yaw) {

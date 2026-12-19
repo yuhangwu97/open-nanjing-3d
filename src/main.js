@@ -170,10 +170,20 @@ function selectSpotAndOpenGuide(spotId, customViewIdx = -1) {
   if (routesCtrl) routesCtrl.setRoutePanelOpen(false);
 }
 
-function goToFullSandboxOverview() {
-  flyToCamera([10, 890, 1435], [10, 8, 146]);
+function goToFullSandboxOverview(routeId) {
   if (guideCtrl) guideCtrl.setGuideDrawerOpen(false);
-  if (routesCtrl) routesCtrl.setRoutePanelOpen(false);
+  routesCtrl?.setRoutePanelOpen(Boolean(routeId));
+  if (routeId === 'campus') {
+    // Fit the 530-unit campus corridor between the itinerary and toolbar.
+    // On phones the itinerary overlays the map and can be dismissed.
+    const compact = innerWidth <= 700 || innerHeight <= 550 || innerWidth - 490 < innerHeight * 0.4;
+    const left = compact ? 0 : document.getElementById('route-panel').getBoundingClientRect().right;
+    const right = compact ? 0 : 94;
+    const focal = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    const distance = THREE.MathUtils.clamp(630 * focal / (innerWidth - left - right) + 90, 630, 3200);
+    const x = 210 - (left - right) * distance / (2 * focal);
+    flyToCamera([x, distance * 0.78, 65 + distance * 0.63], [x, 6, 65]);
+  } else flyToCamera([10, 890, 1435], [10, 8, 146]);
 }
 
 // ============================================================================
@@ -230,7 +240,7 @@ const metro = setupMetro(explore);
 const cruise = setupCruise(ctx, climate, routesCtrl, explore, stopMotion);
 setupFraming(camera);
 const overviewBtn = document.getElementById('btn-sandbox-overview');
-if (overviewBtn) overviewBtn.addEventListener('click', goToFullSandboxOverview);
+if (overviewBtn) overviewBtn.addEventListener('click', () => goToFullSandboxOverview());
 
 function stepRouteSpot(delta) {
   const currentRouteId = routesCtrl ? routesCtrl.getCurrentRouteId() : 'all';
@@ -316,11 +326,17 @@ window.addEventListener('resize', () => {
 });
 
 // 初始化默认全览路线并启动主循环
-routesCtrl.rebuild3DRouteSpline('all');
 const params = new URLSearchParams(location.search);
 const initialSpot = params.get('spot');
+const requestedRoute = params.get('route');
+const initialRoute = Object.hasOwn(ROUTES_DB, requestedRoute) ? requestedRoute :
+  ROUTES_DB.campus.stops.includes(initialSpot) ? 'campus' : 'all';
+routesCtrl.rebuild3DRouteSpline(initialRoute);
+if (initialRoute === 'night') ctx.applyEnvironmentMode('night');
 if (Object.hasOwn(SPOTS_DB, initialSpot)) selectSpotAndOpenGuide(initialSpot, Number(params.get('camera')) - 1);
-else goToFullSandboxOverview();
+else goToFullSandboxOverview(initialRoute !== 'all' && !params.has('mode') ? initialRoute : null);
+// Deep links should paint the requested camera immediately, even on a slow GPU.
+if (initialSpot || requestedRoute || params.has('mode')) stopMotion();
 const mode = params.get('mode');
 if (mode === 'cruise') cruise.start();
 if (mode === 'metro') metro.open();

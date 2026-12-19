@@ -1,4 +1,5 @@
 import { site, toSite, zhongshanSites, groundAt } from './zhongshan.js';
+import { campusSites } from './campuses.js';
 
 // Local z points out of the front entrance. The west lake gate and the
 // riverside viewpoints use the street projection directly, in metres.
@@ -169,7 +170,7 @@ const bridge = site('bridge', '南京长江大桥', -3630, -7425.45, 1.033, {
   clears: () => false,
 });
 export const citySights = [confucius, mendong, lake, jiming, bridge];
-export const walkSites = [...zhongshanSites, ...citySights];
+export const walkSites = [...zhongshanSites, ...citySights, ...campusSites];
 export function parkHeight(x, z) {
   if (Math.abs(x - temple.x) < 82 && Math.abs(z - temple.z) < 120) {
     const local = toSite(temple, x, z);

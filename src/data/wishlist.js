@@ -77,6 +77,26 @@ export const LANDMARKS_WISHLIST = [
     description: '三拱八柱、金字门额、石狮与一段中轴院落'
   },
   {
+    id: 'seu',
+    district: '玄武区',
+    name: '东南大学四牌楼校区',
+    status: 'implemented',
+    icon: '🏛️',
+    difficulty: '⭐⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '大礼堂铜穹顶、爱奥尼柱廊、涌泉池与南门'
+  },
+  {
+    id: 'njust',
+    district: '玄武区',
+    name: '南京理工大学孝陵卫校区',
+    status: 'implemented',
+    icon: '🌸',
+    difficulty: '⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '二道门与校训、二号路、水杉林与二月兰'
+  },
+  {
     id: 'linggu_temple',
     district: '玄武区',
     name: '灵谷寺 · 无梁殿 & 灵谷塔',
@@ -159,6 +179,16 @@ export const LANDMARKS_WISHLIST = [
     description: '九层八角玻璃塔、钢架、翼板与渐变夜灯'
   },
   {
+    id: 'nuaa',
+    district: '秦淮区',
+    name: '南京航空航天大学明故宫校区',
+    status: 'implemented',
+    icon: '✈️',
+    difficulty: '⭐⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '南京航空航天馆、室外机坪、御河石桥与航空史景墙'
+  },
+  {
     id: 'bailuzhou_park',
     district: '秦淮区',
     name: '白鹭洲公园',
@@ -201,6 +231,16 @@ export const LANDMARKS_WISHLIST = [
     description: '金瓦绿边、重檐、翼楼与山前石阶'
   },
   {
+    id: 'nju',
+    district: '鼓楼区',
+    name: '南京大学鼓楼校区',
+    status: 'implemented',
+    icon: '🏫',
+    difficulty: '⭐⭐⭐',
+    maintainer: '社区共建',
+    description: '北大楼十字脊、红星与爬山虎、南草坪和东、西大楼'
+  },
+  {
     id: 'yihe_road',
     district: '鼓楼区',
     name: '颐和路民国公馆区',
@@ -209,16 +249,6 @@ export const LANDMARKS_WISHLIST = [
     difficulty: '⭐⭐⭐',
     maintainer: '待认领',
     description: '一条颐和路，半部民国史；黄墙灰瓦庭院、法式梧桐林荫大道'
-  },
-  {
-    id: 'nju_gulou',
-    district: '鼓楼区',
-    name: '南京大学鼓楼校区北大楼',
-    status: 'waiting',
-    icon: '🏫',
-    difficulty: '⭐⭐⭐',
-    maintainer: '待认领',
-    description: '金陵大学旧址地标，百年青砖红顶中西合璧式塔楼，爬满深碧常春藤'
   },
 
   // ================= 建邺区 =================

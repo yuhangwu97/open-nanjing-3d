@@ -37,6 +37,7 @@ aside { top:calc(var(--gap) + 78px); left:var(--gap); width:min(365px,100vw - 24
 .row { justify-content:space-between }
 .row button { flex:none; background:#17392c0e; padding:6px 11px }
 h2 { font: bold 20px/1.35 "Songti SC",serif; margin:0 auto 0 0 }
+#guide-name small { margin-top:3px; color:#57716b; font:500 13px/1.4 system-ui,sans-serif; letter-spacing:0 }
 h3 { font-size:14px; color:var(--red); margin:16px 0 7px }
 #spot-search,dl,#mausoleum-walk-box { background:#1646350c; border-radius:12px; padding:12px; width:100%; margin:12px 0; accent-color:var(--pine) }
 #route-subtitle,#route-tip { color:#57716b; font-size:13px }
@@ -69,14 +70,14 @@ li,p { margin:6px 0; font-size:13px; line-height:1.75 }
 #loading[role=alert] { width:min(360px,90vw); line-height:1.8 }
 #loading button { background:var(--pine); color:white; margin-top:12px; width:100% }
 body:has(#loading[role=alert]) > :not(#loading) { display:none!important }
-@media(max-width:1020px) {
+@media(max-width:1200px) {
   .route-pill { padding:10px; gap:6px; font-size:14px }
   .route-pill svg { width:33px }
   #routes { gap:6px }
 }
-@media(max-width:760px) {
-  #routes { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(3px,1vw,7px); padding-inline:2vw }
-  .route-pill { flex-direction:column; font-size:clamp(11px,3vw,14px); gap:3px; padding:7px 0; border-radius:13px }
+@media(max-width:900px) {
+  #routes { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:.75vw; padding-inline:1.25vw }
+  .route-pill { flex-direction:column; font-size:clamp(10px,3vw,14px); gap:3px; padding:7px 0; border-radius:clamp(9px,3vw,13px) }
   .route-pill svg { width:28px; height:23px }
   .route-pill small { display:none }
 }

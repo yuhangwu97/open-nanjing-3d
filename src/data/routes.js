@@ -1,15 +1,24 @@
 export const ROUTES_DB = {
       all: {
         id: 'all',
-        title: '🌟 金陵二十六景',
+        title: '🌟 金陵三十景',
         subtitle: '主城文博 · 鸡鸣寺紫峰 · 栖霞红枫 · 河西江北 · 南站机场 · 名山圣境',
         stops: [
           'laoshan', 'bridge', 'yuejiang_tower', 'xuanwu', 'jiming', 'zifeng', 'qixiashan', 'zhongshan', 'mingxiaoling', 'meiling', 'nanbo', 'presidential_palace',
           'fuzimiao', 'citywall', 'baoen_temple', 'yuhuatai', 'nanzhan', 'fangshan', 'niushoushan', 'lukou_airport',
-          'yuzui', 'fifthbridge', 'qingao', 'aoti', 'qingao_arena', 'memorial'
+          'yuzui', 'fifthbridge', 'qingao', 'aoti', 'qingao_arena', 'memorial',
+          'nju', 'seu', 'nuaa', 'njust'
         ],
         color: 0xf59e0b,
         tip: '从江北到城南，选择一站查看建筑和取景机位。'
+      },
+      campus: {
+        id: 'campus',
+        title: '🎓 金陵学府',
+        subtitle: '南大鼓楼 → 东大四牌楼 → 南航明故宫 → 南理工孝陵卫',
+        stops: ['nju', 'seu', 'nuaa', 'njust'],
+        color: 0x8d50ab,
+        tip: '沿线向东，从北大楼和大礼堂看起，经过航空航天馆，到水杉林下赏二月兰。每站都可以切换到街面漫游。',
       },
       hub: {
         id: 'hub',

@@ -1,4 +1,5 @@
 import { labelLayout, positionLabel } from './label-layout.js';
+import { campusPins } from '../data/campuses.js';
 import { Matrix4, Vector3 } from 'three';
 
 function behindWall(eye, target, wall) {
@@ -37,6 +38,7 @@ export function setupMapPins(camera, spots, select) {
 
   // Local labels are in the illustrated model coordinates, not street metres.
   const details = [
+    ...campusPins,
     // From Changjiang Road the gatehouse hides the courtyard behind it.
     ['presidential_palace', '内院', 147, 2, -8, { z: 4, left: 138, right: 156, height: 8.2 }],
     ['baoen_temple', '大报恩寺遗址', 43, 2, 275],

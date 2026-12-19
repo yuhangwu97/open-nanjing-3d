@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { campusSpots } from './campuses.js';
 
 export const SPOTS_DB = {
       yuhuatai: {
@@ -647,9 +648,6 @@ export const SPOTS_DB = {
           '<b>古寺与石塔</b>　明镜湖的亭子在山门一侧。越过黄墙和灰瓦，能看到五层八角的舍利塔。'
         ],
         tips: '从明镜湖看山门，再沿寺旁的石塔向上看枫林。'
-      }
+      },
+      ...campusSpots,
     };
-
-    // ============================================================================
-    // 14. 5条精选 3D 发光流光旅游路线规划系统 (3D Animated Route Splines)
-    // ============================================================================

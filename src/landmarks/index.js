@@ -32,6 +32,9 @@ import { createPresidential } from './presidential.js';
 import { createBaoen } from './baoen.js';
 import { createYuejiang } from './yuejiang.js';
 import { lionHill } from './lion-hill.js';
+import { campuses } from '../data/campuses.js';
+import { campusLayout } from '../data/campus-layout.js';
+import { campusModel } from './campuses/overview.js';
 
 // The same model is scaled for the illustrated atlas and cloned at metre scale on the street map.
 function site(id, name, create, scale) {
@@ -49,6 +52,8 @@ function site(id, name, create, scale) {
 }
 
 export const landmarks = [
+  ...campuses.map(({ id, school, create }) =>
+    site(id, school, () => campusModel(id, create), campusLayout[id].scale)),
   site('yuhuatai', '雨花台风景区', createMemorialAxis, 0.42),
   site('presidential_palace', '总统府', createPresidential, 0.65),
   site('baoen_temple', '大报恩寺', createBaoen, 0.45),

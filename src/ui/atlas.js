@@ -1,6 +1,7 @@
 // Line drawings on the route selector double as landmarks at small sizes.
 const routes = {
   all: ['全城漫游', '#135a53', 'M1 34L14 21l6 5L35 9l21 25M2 40q16-5 26 0t26 0M13 16a6 6 0 1 1 10-6'],
+  campus: ['金陵学府', '#704782', 'M2 16 28 5l26 11-26 11zM12 21v11q16 11 32 0V21M28 16l21 2v13m-2 6 2-6 2 6'],
   classic: ['钟山文博', '#925236', 'M4 39h48M9 35h38M13 31V19h30v12M23 31v-9h10v9M4 18Q20 17 28 6q8 11 24 12zM17 12h22M28 6V2'],
   modern: ['河西滨江', '#355e80', 'M2 34h52M10 39h32M17 35V7m22 28V7M2 32L17 10l11 22 11-22 15 22M17 19l6 13m16-13-6 13'],
   culture: ['古城寻迹', '#99532d', 'M28 2v6L16 14h24L28 8M21 14v5l-8 4h30l-8-4v-5M19 23v5L9 33h38l-10-5v-5M16 33v7h24v-7M7 40h42'],

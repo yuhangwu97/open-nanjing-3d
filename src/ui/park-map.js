@@ -16,7 +16,15 @@ export function drawPark(map, park) {
   function building(z, w, d) {
     map.fillRect(-w / 2, z - d / 2, w, d);
   }
-  if (p.id === 'fuzimiao') {
+  if (p.blocks) {
+    map.fillStyle = '#80ae88';
+    map.fillRect(-55, -32, 110, 100);
+    map.fillStyle = '#e4ddba';
+    map.fillRect(-4, 0, 8, 68);
+    map.fillStyle = '#e8c990';
+    for (const [left, right, back, front] of p.blocks)
+      map.fillRect(left, back, right - left, front - back);
+  } else if (p.id === 'fuzimiao') {
     building(-45.5, 37, 25);
     building(-5.5, 21, 5);
     building(22, 18, 5);

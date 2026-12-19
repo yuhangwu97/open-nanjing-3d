@@ -1,6 +1,17 @@
 # 景点怎么画
 
-沙盘为每座建筑留出观察空间，压缩了地标之间的距离。点开导览中的「主城定位」可以查看地图上的位置和周边道路。86 个定位点中有 21 处带街面模型。其中 12 处直接复用沙盘模型，另外 9 处结合路网、地形或水岸重新布置。[底图范围和坐标说明](../public/map/README.md)
+沙盘为每座建筑留出观察空间，压缩了地标之间的距离。点开导览中的「主城定位」可以查看地图上的位置和周边道路。90 个定位点中有 25 处带街面模型。其中 16 处复用沙盘模型，另外 9 处结合路网、地形或水岸重新布置。[底图范围和坐标说明](../public/map/README.md)
+
+## 金陵学府
+
+[四校路线](https://yuhangwu97.github.io/open-nanjing-3d/?route=campus)在每校提供 4 个沙盘机位与 3 个步行视角。[校园模型](../src/landmarks/campuses/)选取代表性建筑和一段周边景观。为让步行时能看清细部，校内平面、楼间距和建筑比例均作了艺术化调整，不能用于测量或入校导航。
+
+| 校区与街面入口 | 取景与建模 | 参考资料 |
+| --- | --- | --- |
+| [南大 · 鼓楼](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=nju) | 南草坪两侧是东、西大楼。正面看北大楼的青砖墙和窗间爬山虎，升高机位可见塔楼十字脊与红星。 | [南大档案馆的北大楼介绍](https://dawww.nju.edu.cn/info/1201/10711.htm)、[南大校报的金陵大学建筑群介绍](https://xiaobao.nju.edu.cn/d5/53/c18184a316755/page.htm) |
+| [东大 · 四牌楼](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=seu) | 沿南门、涌泉池看向大礼堂。四根爱奥尼式立柱的柱头带有涡卷，山花后可见带肋铜穹顶和八角窗亭。 | [东南大学校友总会的四牌楼校区图文](https://seuaa.seu.edu.cn/2023/1228/c51495a477423/pagem.htm) |
+| [南航 · 明故宫](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=nuaa) | 御河、梧桐树廊、航空史景墙和弧形拱顶展馆集中在一段路上。室外机坪上的两架飞机只作示意。 | [南京航空航天馆简介](https://njhkhtg.nuaa.edu.cn/18246/list.htm)、[南航的航空航天史话](https://newsweb.nuaa.edu.cn/2020/1222/c733a225991/page.htm) |
+| [南理工 · 孝陵卫](https://yuhangwu97.github.io/open-nanjing-3d/?mode=walk&site=njust) | 从校名石沿二号路望向二道门和校训。转到水杉林下，近看成片的四瓣二月兰。 | [南理工的校园参观路线](https://zs.njust.edu.cn/c7/ed/c15357a313325/page.htm)、[二月兰文化节](https://zs.njust.edu.cn/e4/8a/c12822a255114/page.htm) |
 
 ## 金陵五景
 

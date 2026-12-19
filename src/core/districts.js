@@ -1,8 +1,10 @@
 import { CITY_ROAD_SEGMENTS, YANGTZE_MAIN_CURVE, getYangtzeHalfWidth } from './constants.js';
+import { campusLayout } from '../data/campus-layout.js';
 
 // These are illustration coordinates, not geographic parcels. Reserve space
 // for the larger footprints (railway platforms, parks and approach ramps).
 const protectedAreas = [
+  ...Object.values(campusLayout).map(({ x, z, scale }) => [x, z + 18 * scale, 55 * scale, 50 * scale]),
   [-145, -310, 34, 170],
   [-131, -44, 51, 36],
   [-158, 50, 79, 73],

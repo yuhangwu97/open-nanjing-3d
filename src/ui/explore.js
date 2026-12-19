@@ -1,5 +1,6 @@
 import { drawPark } from './park-map.js';
 import { citySights, westGate } from '../data/sights.js';
+import { campusSites } from '../data/campuses.js';
 import { offset, toSite, zhongshanSites, siteAt, stepsAt } from '../data/zhongshan.js';
 import { setupRide } from './ride.js';
 import { atMarket } from '../data/market.js';
@@ -92,7 +93,8 @@ export function setupExplore(ctx, sandbox, prepare) {
     views.replaceChildren();
     views.hidden = !place?.views;
     if (views.hidden) return;
-    const items = walking ? place.views : citySights.includes(place) ? citySights : zhongshanSites;
+    const group = campusSites.includes(place) ? campusSites : citySights.includes(place) ? citySights : zhongshanSites;
+    const items = walking ? place.views : group;
     items.forEach((item, index) => {
       const b = document.createElement('button');
       b.textContent = item.title || item.short || (item.id === 'bridge' ? '长江大桥' : item.name);
@@ -446,7 +448,7 @@ export function setupExplore(ctx, sandbox, prepare) {
       map.stroke();
     }
     if (park) drawPark(map, park);
-    for (const place of citySights) {
+    for (const place of [...citySights, ...campusSites]) {
       const p = place.id === 'xuanwu' ? { ...westGate, id: place.id } : place;
       if (Math.hypot(x - p.x, z - p.z) < 510) drawPark(map, { p, ...toSite(p, x, z) });
     }

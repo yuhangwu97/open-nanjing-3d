@@ -51,7 +51,14 @@ export function setupGuideDrawer(SPOTS_DB, onFlyTo, onExplore, onVisibility) {
     const hlBox = document.getElementById('guide-highlights');
     const walkBox = document.getElementById('mausoleum-walk-box');
 
-    if (nameEl) nameEl.textContent = spot.name;
+    if (nameEl) {
+      nameEl.textContent = spot.school || spot.name;
+      if (spot.school) {
+        const caption = document.createElement('small');
+        caption.textContent = spot.campus + '校区 · ' + spot.landmark;
+        nameEl.append(caption);
+      }
+    }
     if (durEl) durEl.textContent = spot.duration;
     if (ticketEl) ticketEl.textContent = spot.ticket;
     if (timeEl) timeEl.textContent = spot.bestTime;

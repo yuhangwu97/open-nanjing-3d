@@ -6,8 +6,12 @@ const normalize = (text) => text.normalize('NFKC').toLowerCase().trim();
 function searchSpots(spots, query) {
   const matches = [];
   const terms = query.split(/\s+/);
+  // 「南大」 is also part of 「东南大学」. Prefer an explicit alias when present.
+  const owner = Object.values(spots).find(spot => spot.aliases?.some(a => normalize(a) === query));
+  if (owner) return [{ id: owner.id }];
   for (const spot of Object.values(spots)) {
     const name = normalize(spot.name);
+    const named = (term) => name.includes(term) || spot.aliases?.some(a => normalize(a) === term);
     const tags = normalize([spot.badge, ...spot.tags].join(' '));
     const views = spot.subViews.map((view, index) => {
       const label = normalize(viewLabel(view));
@@ -15,7 +19,7 @@ function searchSpots(spots, query) {
       return { index, keywords };
     });
     const hits = views.filter(({ keywords }) =>
-      terms.every((term) => name.includes(term) || keywords.some((word) => word.includes(term))) &&
+      terms.every((term) => named(term) || keywords.some((word) => word.includes(term))) &&
       terms.some((term) => keywords.some((word) => word.includes(term))),
     );
     const exact = hits.find(({ keywords }) => keywords.includes(query));
@@ -70,6 +74,10 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
     routeCurveGroup.clear();
     for (const resource of resources) resource.dispose();
     currentRouteId = routeId;
+    const url = new URL(location.href);
+    if (routeId === 'all') url.searchParams.delete('route');
+    else url.searchParams.set('route', routeId);
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
     search.value = '';
     for (const tab of tabs) {
       const selected = tab.dataset.route === routeId;
@@ -151,7 +159,7 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
       currentRouteId === 'all' ? '南京地标' : route.title.slice(route.title.indexOf(' ') + 1);
     document.getElementById('route-subtitle').textContent = query ?
       (stops.length ? '找到 ' + stops.length + ' 个结果' : '没找到，试试「长江」或「中山陵」') :
-      '选择地标，飞往现场查看机位与攻略';
+      currentRouteId === 'campus' ? route.subtitle : '选择地标，飞往现场查看机位与攻略';
     document.getElementById('route-tip').innerHTML = query || currentRouteId === 'all' ? '' : route.tip;
     list.replaceChildren();
     stops.forEach(({ id, view }, i) => {
@@ -187,8 +195,7 @@ export function setupRoutes(scene, SPOTS_DB, ROUTES_DB, onSelectSpot, onOverview
       const id = tab.dataset.route;
       rebuild3DRouteSpline(id);
       if (id === 'night') ctx.applyEnvironmentMode('night');
-      onOverview();
-      setRoutePanelOpen(true);
+      onOverview(id);
       tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
   }
